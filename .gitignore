@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Contexto del caso (solo uso local, no versionar)
+contexto/
+La_memoria_economica_ML.pdf
+guia_rag_historia_economia/
+ejemplo/
+
+# Índice persistente de ChromaDB (generado)
+.chroma_economia/
