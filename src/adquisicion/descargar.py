@@ -1,0 +1,153 @@
+"""Descarga las fuentes declaradas en config/fuentes.yaml y registra su procedencia.
+
+Se ejecuta una sola vez, antes de usar la aplicación: el RAG trabaja después
+únicamente con los ficheros locales de data/raw/. Por cada fichero se anota en
+data/raw/manifiesto.csv la URL de origen, la fecha de descarga, el tamaño y
+el hash SHA-256, de modo que cualquier cifra pueda rastrearse hasta su origen.
+
+Uso (desde la raíz del proyecto):
+    python -m src.adquisicion.descargar                  # descarga lo que falte
+    python -m src.adquisicion.descargar --solo es_pib    # solo esas fuentes
+    python -m src.adquisicion.descargar --forzar         # vuelve a descargar todo
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import requests
+import yaml
+
+RAIZ = Path(__file__).resolve().parents[2]
+REGISTRO = RAIZ / "config" / "fuentes.yaml"
+DIR_RAW = RAIZ / "data" / "raw"
+MANIFIESTO = DIR_RAW / "manifiesto.csv"
+
+CAMPOS_MANIFIESTO = [
+    "id", "institucion", "conjunto", "descripcion", "url", "fichero",
+    "fecha_descarga", "bytes", "sha256", "tipo_contenido", "licencia",
+]
+CAMPOS_OBLIGATORIOS = ["id", "institucion", "descripcion", "url", "carpeta", "fichero", "licencia"]
+
+CABECERAS = {"User-Agent": "Caso-RAG-descargas/1.0"}
+TIEMPO_ESPERA = 120
+REINTENTOS = 3
+
+
+def leer_registro(ruta: Path = REGISTRO) -> list[dict]:
+    fuentes = yaml.safe_load(ruta.read_text(encoding="utf-8"))["fuentes"]
+    ids = set()
+    for fuente in fuentes:
+        faltan = [c for c in CAMPOS_OBLIGATORIOS if not fuente.get(c)]
+        if faltan:
+            raise ValueError(f"Fuente {fuente.get('id', '?')}: faltan campos {faltan}")
+        if fuente["id"] in ids:
+            raise ValueError(f"Identificador duplicado en el registro: {fuente['id']}")
+        ids.add(fuente["id"])
+    return fuentes
+
+
+def leer_manifiesto() -> dict[str, dict]:
+    if not MANIFIESTO.exists():
+        return {}
+    with MANIFIESTO.open(encoding="utf-8", newline="") as f:
+        return {fila["id"]: fila for fila in csv.DictReader(f)}
+
+
+def escribir_manifiesto(filas: dict[str, dict]) -> None:
+    MANIFIESTO.parent.mkdir(parents=True, exist_ok=True)
+    with MANIFIESTO.open("w", encoding="utf-8", newline="") as f:
+        escritor = csv.DictWriter(f, fieldnames=CAMPOS_MANIFIESTO)
+        escritor.writeheader()
+        for id_ in sorted(filas):
+            escritor.writerow(filas[id_])
+
+
+def descargar(url: str) -> requests.Response:
+    for intento in range(1, REINTENTOS + 1):
+        try:
+            respuesta = requests.get(url, headers=CABECERAS, timeout=TIEMPO_ESPERA)
+            respuesta.raise_for_status()
+            if not respuesta.content:
+                raise ValueError("respuesta vacía")
+            return respuesta
+        except (requests.RequestException, ValueError) as error:
+            if intento == REINTENTOS:
+                raise
+            print(f"    intento {intento} fallido ({error}); reintentando...")
+            time.sleep(2 * intento)
+    raise AssertionError("inalcanzable")
+
+
+def procesar(fuente: dict, manifiesto: dict[str, dict], forzar: bool) -> str:
+    destino = DIR_RAW / fuente["carpeta"] / fuente["fichero"]
+    relativo = destino.relative_to(DIR_RAW).as_posix()
+
+    previo = manifiesto.get(fuente["id"])
+    if not forzar and destino.exists() and previo and previo["url"] == fuente["url"]:
+        # Mismo origen: se conserva la descarga original y se refrescan solo los textos descriptivos.
+        previo.update({c: fuente.get(c, "") for c in ("institucion", "conjunto", "descripcion", "licencia")})
+        return "existente"
+
+    respuesta = descargar(fuente["url"])
+    tipo = respuesta.headers.get("Content-Type", "")
+    if "html" in tipo:
+        raise ValueError(f"se esperaba un fichero de datos y se recibió {tipo}")
+
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    temporal = destino.with_suffix(destino.suffix + ".part")
+    temporal.write_bytes(respuesta.content)
+    temporal.replace(destino)
+
+    manifiesto[fuente["id"]] = {
+        "id": fuente["id"],
+        "institucion": fuente["institucion"],
+        "conjunto": fuente.get("conjunto", ""),
+        "descripcion": fuente["descripcion"],
+        "url": fuente["url"],
+        "fichero": relativo,
+        "fecha_descarga": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "bytes": len(respuesta.content),
+        "sha256": hashlib.sha256(respuesta.content).hexdigest(),
+        "tipo_contenido": tipo,
+        "licencia": fuente["licencia"],
+    }
+    return "descargado"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Descarga las fuentes del registro y actualiza el manifiesto.")
+    parser.add_argument("--solo", nargs="+", metavar="ID", help="descargar solo estos identificadores")
+    parser.add_argument("--forzar", action="store_true", help="volver a descargar aunque el fichero exista")
+    args = parser.parse_args()
+
+    fuentes = leer_registro()
+    if args.solo:
+        desconocidos = set(args.solo) - {f["id"] for f in fuentes}
+        if desconocidos:
+            parser.error(f"identificadores no registrados: {', '.join(sorted(desconocidos))}")
+        fuentes = [f for f in fuentes if f["id"] in args.solo]
+
+    manifiesto = leer_manifiesto()
+    errores = 0
+    for fuente in fuentes:
+        try:
+            estado = procesar(fuente, manifiesto, args.forzar)
+            print(f"[{estado:>10}] {fuente['id']}")
+        except Exception as error:  # se informa y se continúa con el resto
+            errores += 1
+            print(f"[     ERROR] {fuente['id']}: {error}", file=sys.stderr)
+        escribir_manifiesto(manifiesto)  # se guarda tras cada fuente
+
+    print(f"\n{len(fuentes) - errores} correctas, {errores} con error. Manifiesto: {MANIFIESTO.relative_to(RAIZ)}")
+    return 1 if errores else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

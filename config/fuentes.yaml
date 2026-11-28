@@ -1,0 +1,215 @@
+# Registro de fuentes descargables.
+#
+# Cada entrada describe un fichero que se descarga UNA VEZ, antes de usar la
+# aplicación (el enunciado prohíbe llamar a APIs durante la recuperación).
+# El script src/adquisicion/descargar.py lo guarda en data/raw/<carpeta>/<fichero>
+# y registra URL, fecha de descarga y hash en data/raw/manifiesto.csv.
+#
+# Campos:
+#   id           identificador único y estable de la fuente
+#   institucion  organismo que publica el dato
+#   conjunto     base de datos o dataset de origen
+#   descripcion  qué contiene el fichero (indicador, unidad, cobertura)
+#   url          URL exacta de descarga
+#   carpeta      subcarpeta dentro de data/raw/
+#   fichero      nombre del fichero descargado
+#   licencia     condiciones de reutilización
+
+fuentes:
+
+  # ---------------------------------------------------------------------------
+  # Banco Mundial - World Development Indicators (WDI)
+  # Descarga CSV en ZIP con todos los países y agregados (Mundo, zona euro,
+  # regiones, grupos de renta) desde 1960. El ZIP incluye dos ficheros de
+  # metadatos: definición del indicador y clasificación de países por región.
+  # Documentación: https://datahelpdesk.worldbank.org/knowledgebase/articles/889392
+  # ---------------------------------------------------------------------------
+
+  - id: wb_pib_nominal
+    institucion: Banco Mundial
+    conjunto: World Development Indicators
+    descripcion: PIB nominal (US$ corrientes) - NY.GDP.MKTP.CD
+    url: https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.CD?downloadformat=csv
+    carpeta: banco_mundial
+    fichero: NY.GDP.MKTP.CD.zip
+    licencia: CC BY 4.0
+
+  - id: wb_pib_real
+    institucion: Banco Mundial
+    conjunto: World Development Indicators
+    descripcion: PIB real (US$ constantes de 2015) - NY.GDP.MKTP.KD
+    url: https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.KD?downloadformat=csv
+    carpeta: banco_mundial
+    fichero: NY.GDP.MKTP.KD.zip
+    licencia: CC BY 4.0
+
+  - id: wb_pib_real_crec
+    institucion: Banco Mundial
+    conjunto: World Development Indicators
+    descripcion: Crecimiento del PIB real (% anual) - NY.GDP.MKTP.KD.ZG
+    url: https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.KD.ZG?downloadformat=csv
+    carpeta: banco_mundial
+    fichero: NY.GDP.MKTP.KD.ZG.zip
+    licencia: CC BY 4.0
+
+  - id: wb_pib_pc_nominal
+    institucion: Banco Mundial
+    conjunto: World Development Indicators
+    descripcion: PIB por habitante nominal (US$ corrientes) - NY.GDP.PCAP.CD
+    url: https://api.worldbank.org/v2/country/all/indicator/NY.GDP.PCAP.CD?downloadformat=csv
+    carpeta: banco_mundial
+    fichero: NY.GDP.PCAP.CD.zip
+    licencia: CC BY 4.0
+
+  - id: wb_pib_pc_real
+    institucion: Banco Mundial
+    conjunto: World Development Indicators
+    descripcion: PIB real por habitante (US$ constantes de 2015) - NY.GDP.PCAP.KD
+    url: https://api.worldbank.org/v2/country/all/indicator/NY.GDP.PCAP.KD?downloadformat=csv
+    carpeta: banco_mundial
+    fichero: NY.GDP.PCAP.KD.zip
+    licencia: CC BY 4.0
+
+  - id: wb_inflacion
+    institucion: Banco Mundial
+    conjunto: World Development Indicators
+    descripcion: Inflación, precios al consumidor (% anual) - FP.CPI.TOTL.ZG
+    url: https://api.worldbank.org/v2/country/all/indicator/FP.CPI.TOTL.ZG?downloadformat=csv
+    carpeta: banco_mundial
+    fichero: FP.CPI.TOTL.ZG.zip
+    licencia: CC BY 4.0
+
+  - id: wb_desempleo
+    institucion: Banco Mundial
+    conjunto: World Development Indicators
+    descripcion: Desempleo (% de la población activa, estimación modelada OIT) - SL.UEM.TOTL.ZS
+    url: https://api.worldbank.org/v2/country/all/indicator/SL.UEM.TOTL.ZS?downloadformat=csv
+    carpeta: banco_mundial
+    fichero: SL.UEM.TOTL.ZS.zip
+    licencia: CC BY 4.0
+
+  - id: wb_deuda_publica
+    institucion: Banco Mundial
+    conjunto: World Development Indicators
+    descripcion: Deuda del gobierno central (% del PIB) - GC.DOD.TOTL.GD.ZS
+    url: https://api.worldbank.org/v2/country/all/indicator/GC.DOD.TOTL.GD.ZS?downloadformat=csv
+    carpeta: banco_mundial
+    fichero: GC.DOD.TOTL.GD.ZS.zip
+    licencia: CC BY 4.0
+
+  - id: wb_comercio
+    institucion: Banco Mundial
+    conjunto: World Development Indicators
+    descripcion: Comercio de bienes y servicios (% del PIB) - NE.TRD.GNFS.ZS
+    url: https://api.worldbank.org/v2/country/all/indicator/NE.TRD.GNFS.ZS?downloadformat=csv
+    carpeta: banco_mundial
+    fichero: NE.TRD.GNFS.ZS.zip
+    licencia: CC BY 4.0
+
+  - id: wb_poblacion
+    institucion: Banco Mundial
+    conjunto: World Development Indicators
+    descripcion: Población total - SP.POP.TOTL (necesaria para ponderar agregados)
+    url: https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?downloadformat=csv
+    carpeta: banco_mundial
+    fichero: SP.POP.TOTL.zip
+    licencia: CC BY 4.0
+
+  # ---------------------------------------------------------------------------
+  # Eurostat - API SDMX 2.1, formato SDMX-CSV
+  # La ruta es <dataset>/<clave>; la clave filtra dimensiones separadas por
+  # puntos ("+" = varios valores, vacío = todos). Se dejan todos los países
+  # (último campo vacío) para poder responder sobre cualquier país europeo.
+  # Agregados: EA21 = zona euro actual, EA20 = composición anterior,
+  # EU27_2020 = UE-27 sin Reino Unido.
+  # Documentación: https://wikis.ec.europa.eu/display/EUROSTATHELP/API+SDMX+2.1+-+data+query
+  # ---------------------------------------------------------------------------
+
+  - id: es_desempleo
+    institucion: Eurostat
+    conjunto: une_rt_a (Unemployment by sex and age - annual data)
+    descripcion: Tasa de paro anual (% población activa), total y jóvenes 15-24, 15-74 años
+    url: https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/une_rt_a/A.Y15-74+Y15-24.PC_ACT.T.?format=SDMX-CSV&compressed=false
+    carpeta: eurostat
+    fichero: une_rt_a.csv
+    licencia: Reutilización permitida citando la fuente (Decisión 2011/833/UE)
+
+  - id: es_pib
+    institucion: Eurostat
+    conjunto: nama_10_gdp (GDP and main components - annual)
+    descripcion: PIB nominal (M EUR corrientes), PIB real (M EUR encadenados, base 2010) y crecimiento real (%)
+    url: https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10_gdp/A.CLV10_MEUR+CLV_PCH_PRE+CP_MEUR.B1GQ.?format=SDMX-CSV&compressed=false
+    carpeta: eurostat
+    fichero: nama_10_gdp.csv
+    licencia: Reutilización permitida citando la fuente (Decisión 2011/833/UE)
+
+  - id: es_pib_trimestral
+    institucion: Eurostat
+    conjunto: namq_10_gdp (GDP and main components - quarterly)
+    descripcion: PIB real trimestral (M EUR encadenados, base 2010, desestacionalizado y corregido de calendario)
+    url: https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/namq_10_gdp/Q.CLV10_MEUR.SCA.B1GQ.?format=SDMX-CSV&compressed=false
+    carpeta: eurostat
+    fichero: namq_10_gdp.csv
+    licencia: Reutilización permitida citando la fuente (Decisión 2011/833/UE)
+
+  - id: es_pib_pc
+    institucion: Eurostat
+    conjunto: nama_10_pc (Main GDP aggregates per capita)
+    descripcion: PIB por habitante nominal (EUR corrientes) y real (EUR encadenados, base 2010)
+    url: https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10_pc/A.CLV10_EUR_HAB+CP_EUR_HAB.B1GQ.?format=SDMX-CSV&compressed=false
+    carpeta: eurostat
+    fichero: nama_10_pc.csv
+    licencia: Reutilización permitida citando la fuente (Decisión 2011/833/UE)
+
+  - id: es_inflacion
+    institucion: Eurostat
+    conjunto: prc_hicp_aind (HICP - annual data)
+    descripcion: Inflación IPCA, tasa de variación media anual (%), índice general
+    url: https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/prc_hicp_aind/A.RCH_A_AVG.CP00.?format=SDMX-CSV&compressed=false
+    carpeta: eurostat
+    fichero: prc_hicp_aind.csv
+    licencia: Reutilización permitida citando la fuente (Decisión 2011/833/UE)
+
+  - id: es_deuda_publica
+    institucion: Eurostat
+    conjunto: gov_10dd_edpt1 (Government deficit/surplus, debt - EDP)
+    descripcion: Deuda bruta de las administraciones públicas (% del PIB), definición de Maastricht
+    url: https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/gov_10dd_edpt1/A.PC_GDP.S13.GD.?format=SDMX-CSV&compressed=false
+    carpeta: eurostat
+    fichero: gov_10dd_edpt1.csv
+    licencia: Reutilización permitida citando la fuente (Decisión 2011/833/UE)
+
+  # ---------------------------------------------------------------------------
+  # Series históricas largas (cubren el periodo anterior a 1960)
+  # ---------------------------------------------------------------------------
+
+  # Maddison Project Database 2023 (Universidad de Groningen), publicada en
+  # DataverseNL (doi:10.34894/INZBF2). Hojas: GDPpc, Population, Full data
+  # (formato largo: countrycode, country, region, year, gdppc, pop) y
+  # Regional data (8 regiones + Mundo, desde 1820).
+  # Unidades: PIB por habitante real en dólares internacionales de 2011 (PPA);
+  # población en miles. Exige citar los trabajos originales (hoja Notes).
+  - id: maddison_2023
+    institucion: Universidad de Groningen - Maddison Project
+    conjunto: Maddison Project Database 2023
+    descripcion: PIB real por habitante (US$ internacionales de 2011, PPA) y población (miles), 169 países y 8 regiones + Mundo, desde el año 1 hasta 2022
+    url: https://dataverse.nl/api/access/datafile/421302
+    carpeta: maddison
+    fichero: mpd2023_web.xlsx
+    licencia: CC BY 4.0
+
+  # Jordà-Schularick-Taylor Macrohistory Database, release 6.
+  # Panel anual de 18 economías avanzadas (incluye España, EE. UU., Reino
+  # Unido, Alemania, Francia, Italia y Japón), 1870-2020. Variables útiles:
+  # rgdpmad (PIB real pc, base Maddison), gdp (PIB nominal, moneda local),
+  # cpi (IPC), unemp (paro %), debtgdp (deuda pública/PIB), imports y exports
+  # (nominal, moneda local), crisisJST (indicador de crisis bancaria).
+  # Cita requerida: Jordà, Schularick y Taylor (2017), NBER Macroeconomics Annual.
+  - id: jst_macrohistory_r6
+    institucion: Jordà, Schularick y Taylor - Macrohistory Lab
+    conjunto: JST Macrohistory Database, release 6
+    descripcion: Panel anual de 18 economías avanzadas, 1870-2020 (PIB real y nominal, IPC, paro, deuda pública/PIB, comercio, crisis bancarias)
+    url: https://www.macrohistory.net/app/download/9834512569/JSTdatasetR6.xlsx
+    carpeta: jst
+    fichero: JSTdatasetR6.xlsx
+    licencia: CC BY-NC-SA 4.0
