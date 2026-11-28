@@ -234,3 +234,7 @@ ejemplo/
 # Base de datos generada por src/preparacion/normalizar.py (se reconstruye desde data/raw/)
 data/processed/*.sqlite
 data/processed/*.tmp
+
+# Configuración personal de Claude Code (recordatorios locales)
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
