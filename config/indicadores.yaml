@@ -1,0 +1,343 @@
+# Catálogo de indicadores: qué serie de cada fuente se carga y cómo se interpreta.
+#
+# Principio: cada indicador pertenece a UNA fuente. Si dos fuentes miden lo
+# mismo (p. ej. PIB real por habitante en Banco Mundial, Eurostat, Maddison y
+# JST), son indicadores distintos que comparten "concepto". La capa de consulta
+# puede así mostrar todas las cifras y sus diferencias sin elegir una en silencio.
+#
+# Campos:
+#   id              identificador estable del indicador
+#   fuente          id de config/fuentes.yaml del que procede
+#   concepto        magnitud económica común entre fuentes (vocabulario cerrado)
+#   nombre          nombre legible
+#   unidad          unidad tal como se almacena el valor
+#   precios         nominal | real | (vacío si no aplica)
+#   anio_base       año de referencia de precios o índice, si aplica
+#   frecuencia      anual | trimestral
+#   definicion      definición breve y advertencias de comparabilidad
+#   origen          cómo localizar la serie en el fichero original. Para JST admite
+#                   operaciones declarativas: factor (multiplicar), divisor
+#                   (columna por la que dividir la suma de "columna") y
+#                   operacion: variacion_anual (tasa respecto al año anterior)
+#   transformacion  (opcional) cálculo aplicado, en texto legible; si falta,
+#                   el valor almacenado es el original sin modificar
+
+indicadores:
+
+  # ===========================================================================
+  # Banco Mundial - World Development Indicators
+  # origen.serie = código del indicador (columna "Indicator Code")
+  # ===========================================================================
+
+  - id: WB_PIB_NOMINAL
+    fuente: wb_pib_nominal
+    concepto: PIB nominal
+    nombre: PIB nominal en dólares corrientes
+    unidad: US$ corrientes
+    precios: nominal
+    frecuencia: anual
+    definicion: Producto interior bruto a precios de comprador, convertido a dólares con tipos de cambio oficiales de cada año.
+    origen: {serie: NY.GDP.MKTP.CD}
+
+  - id: WB_PIB_REAL
+    fuente: wb_pib_real
+    concepto: PIB real
+    nombre: PIB real en dólares constantes de 2015
+    unidad: US$ constantes de 2015
+    precios: real
+    anio_base: 2015
+    frecuencia: anual
+    definicion: PIB a precios constantes de 2015 convertido a dólares con el tipo de cambio de 2015.
+    origen: {serie: NY.GDP.MKTP.KD}
+
+  - id: WB_PIB_REAL_CREC
+    fuente: wb_pib_real_crec
+    concepto: Crecimiento del PIB real
+    nombre: Crecimiento anual del PIB real
+    unidad: '% anual'
+    precios: real
+    frecuencia: anual
+    definicion: Tasa de variación anual del PIB a precios constantes en moneda local.
+    origen: {serie: NY.GDP.MKTP.KD.ZG}
+
+  - id: WB_PIB_PC_NOMINAL
+    fuente: wb_pib_pc_nominal
+    concepto: PIB por habitante nominal
+    nombre: PIB por habitante en dólares corrientes
+    unidad: US$ corrientes por habitante
+    precios: nominal
+    frecuencia: anual
+    definicion: PIB nominal en dólares dividido por la población a mitad de año.
+    origen: {serie: NY.GDP.PCAP.CD}
+
+  - id: WB_PIB_PC_REAL
+    fuente: wb_pib_pc_real
+    concepto: PIB real por habitante
+    nombre: PIB real por habitante en dólares constantes de 2015
+    unidad: US$ constantes de 2015 por habitante
+    precios: real
+    anio_base: 2015
+    frecuencia: anual
+    definicion: PIB a precios constantes de 2015 dividido por la población a mitad de año.
+    origen: {serie: NY.GDP.PCAP.KD}
+
+  - id: WB_INFLACION
+    fuente: wb_inflacion
+    concepto: Inflación
+    nombre: Inflación de precios al consumo
+    unidad: '% anual'
+    frecuencia: anual
+    definicion: Variación porcentual anual del índice de precios al consumo (fórmula de Laspeyres). Media anual, no variación diciembre sobre diciembre.
+    origen: {serie: FP.CPI.TOTL.ZG}
+
+  - id: WB_DESEMPLEO
+    fuente: wb_desempleo
+    concepto: Desempleo
+    nombre: Tasa de desempleo (estimación modelada de la OIT)
+    unidad: '% de la población activa'
+    frecuencia: anual
+    definicion: Estimación modelada de la OIT; puede diferir de las cifras nacionales oficiales y de Eurostat.
+    origen: {serie: SL.UEM.TOTL.ZS}
+
+  - id: WB_DEUDA_PUBLICA
+    fuente: wb_deuda_publica
+    concepto: Deuda pública
+    nombre: Deuda del gobierno central
+    unidad: '% del PIB'
+    frecuencia: anual
+    definicion: Deuda bruta del gobierno central únicamente; no incluye administraciones regionales ni locales, por lo que no es comparable con la deuda de Maastricht de Eurostat.
+    origen: {serie: GC.DOD.TOTL.GD.ZS}
+
+  - id: WB_COMERCIO
+    fuente: wb_comercio
+    concepto: Comercio exterior
+    nombre: Comercio de bienes y servicios
+    unidad: '% del PIB'
+    frecuencia: anual
+    definicion: Suma de exportaciones e importaciones de bienes y servicios como porcentaje del PIB.
+    origen: {serie: NE.TRD.GNFS.ZS}
+
+  - id: WB_POBLACION
+    fuente: wb_poblacion
+    concepto: Población
+    nombre: Población total
+    unidad: personas
+    frecuencia: anual
+    definicion: Población residente a mitad de año, con independencia de su situación legal o nacionalidad.
+    origen: {serie: SP.POP.TOTL}
+
+  # ===========================================================================
+  # Eurostat
+  # origen.filtro = valores exactos de las columnas de dimensión del SDMX-CSV
+  # ===========================================================================
+
+  - id: ES_DESEMPLEO
+    fuente: es_desempleo
+    concepto: Desempleo
+    nombre: Tasa de paro (15-74 años)
+    unidad: '% de la población activa'
+    frecuencia: anual
+    definicion: Tasa de paro armonizada según la Encuesta de Población Activa de la UE, población de 15 a 74 años.
+    origen: {filtro: {age: Y15-74, unit: PC_ACT, sex: T}}
+
+  - id: ES_DESEMPLEO_JUVENIL
+    fuente: es_desempleo
+    concepto: Desempleo juvenil
+    nombre: Tasa de paro juvenil (15-24 años)
+    unidad: '% de la población activa'
+    frecuencia: anual
+    definicion: Tasa de paro armonizada de la población activa de 15 a 24 años.
+    origen: {filtro: {age: Y15-24, unit: PC_ACT, sex: T}}
+
+  - id: ES_PIB_NOMINAL
+    fuente: es_pib
+    concepto: PIB nominal
+    nombre: PIB a precios corrientes
+    unidad: millones de euros corrientes
+    precios: nominal
+    frecuencia: anual
+    definicion: PIB a precios de mercado, SEC 2010. Para años anteriores a 1999 la expresión en euros depende de la conversión aplicada por Eurostat (ECU); revisar su metodología antes de comparar niveles con años del euro.
+    origen: {filtro: {unit: CP_MEUR, na_item: B1GQ}}
+
+  - id: ES_PIB_REAL
+    fuente: es_pib
+    concepto: PIB real
+    nombre: PIB en volumen encadenado (base 2010)
+    unidad: millones de euros, volúmenes encadenados de 2010
+    precios: real
+    anio_base: 2010
+    frecuencia: anual
+    definicion: PIB a precios del año anterior encadenados con referencia 2010. Los volúmenes encadenados no son aditivos entre componentes.
+    origen: {filtro: {unit: CLV10_MEUR, na_item: B1GQ}}
+
+  - id: ES_PIB_REAL_CREC
+    fuente: es_pib
+    concepto: Crecimiento del PIB real
+    nombre: Crecimiento anual del PIB en volumen
+    unidad: '% sobre el año anterior'
+    precios: real
+    frecuencia: anual
+    definicion: Variación porcentual del PIB en volumen encadenado respecto al año anterior.
+    origen: {filtro: {unit: CLV_PCH_PRE, na_item: B1GQ}}
+
+  - id: ES_PIB_REAL_TRIM
+    fuente: es_pib_trimestral
+    concepto: PIB real
+    nombre: PIB trimestral en volumen encadenado (base 2010), desestacionalizado
+    unidad: millones de euros, volúmenes encadenados de 2010
+    precios: real
+    anio_base: 2010
+    frecuencia: trimestral
+    definicion: PIB trimestral en volumen, corregido de estacionalidad y calendario. Útil para episodios cortos (p. ej. pandemia de 2020).
+    origen: {filtro: {unit: CLV10_MEUR, s_adj: SCA, na_item: B1GQ}}
+
+  - id: ES_PIB_PC_NOMINAL
+    fuente: es_pib_pc
+    concepto: PIB por habitante nominal
+    nombre: PIB por habitante a precios corrientes
+    unidad: euros corrientes por habitante
+    precios: nominal
+    frecuencia: anual
+    definicion: PIB a precios corrientes dividido por la población residente.
+    origen: {filtro: {unit: CP_EUR_HAB, na_item: B1GQ}}
+
+  - id: ES_PIB_PC_REAL
+    fuente: es_pib_pc
+    concepto: PIB real por habitante
+    nombre: PIB por habitante en volumen encadenado (base 2010)
+    unidad: euros por habitante, volúmenes encadenados de 2010
+    precios: real
+    anio_base: 2010
+    frecuencia: anual
+    definicion: PIB en volumen encadenado con referencia 2010 dividido por la población residente.
+    origen: {filtro: {unit: CLV10_EUR_HAB, na_item: B1GQ}}
+
+  - id: ES_INFLACION
+    fuente: es_inflacion
+    concepto: Inflación
+    nombre: Inflación IPCA (media anual)
+    unidad: '% anual'
+    frecuencia: anual
+    definicion: Tasa de variación media anual del Índice de Precios de Consumo Armonizado, índice general. No es la variación interanual de diciembre.
+    origen: {filtro: {unit: RCH_A_AVG, coicop: CP00}}
+
+  - id: ES_DEUDA_PUBLICA
+    fuente: es_deuda_publica
+    concepto: Deuda pública
+    nombre: Deuda de las administraciones públicas (Maastricht)
+    unidad: '% del PIB'
+    frecuencia: anual
+    definicion: Deuda bruta consolidada del conjunto de administraciones públicas (S13) a valor nominal, según el Procedimiento de Déficit Excesivo.
+    origen: {filtro: {unit: PC_GDP, sector: S13, na_item: GD}}
+
+  # ===========================================================================
+  # Maddison Project Database 2023
+  # origen.columna = columna de la hoja "Full data" (países) y bloque
+  # equivalente de la hoja "Regional data" (8 regiones + Mundo).
+  # ===========================================================================
+
+  - id: MPD_PIB_PC_REAL
+    fuente: maddison_2023
+    concepto: PIB real por habitante
+    nombre: PIB real por habitante (Maddison)
+    unidad: dólares internacionales de 2011 (PPA) por habitante
+    precios: real
+    anio_base: 2011
+    frecuencia: anual
+    definicion: Estimación histórica de largo plazo en paridad de poder adquisitivo de 2011. Adecuada para comparar niveles de vida entre países y épocas; no coincide con las series en US$ de mercado.
+    origen: {columna: gdppc}
+
+  - id: MPD_POBLACION
+    fuente: maddison_2023
+    concepto: Población
+    nombre: Población (Maddison)
+    unidad: miles de personas
+    frecuencia: anual
+    definicion: Población a mitad de año según el Maddison Project.
+    origen: {columna: pop}
+
+  # ===========================================================================
+  # Jordà-Schularick-Taylor Macrohistory Database R6
+  # origen.columna = columna del fichero. No se cargan en bruto gdp, imports
+  # ni exports: están en moneda local con escala distinta por país (p. ej.
+  # España en millones de pesetas incluso tras 2002), sin documentar en el
+  # fichero. Se usan solo en cocientes, donde moneda y escala se cancelan.
+  # ===========================================================================
+
+  - id: JST_PIB_PC_REAL
+    fuente: jst_macrohistory_r6
+    concepto: PIB real por habitante
+    nombre: PIB real por habitante (JST, base Maddison 1990)
+    unidad: dólares internacionales de 1990 (Geary-Khamis, PPA) por habitante
+    precios: real
+    anio_base: 1990
+    frecuencia: anual
+    definicion: Serie rgdpmad de JST, basada en la versión 2010 de Maddison. No es comparable en nivel con MPD 2023 (base 2011).
+    origen: {columna: rgdpmad}
+
+  - id: JST_IPC
+    fuente: jst_macrohistory_r6
+    concepto: Índice de precios al consumo
+    nombre: Índice de precios al consumo (JST)
+    unidad: índice (1990 = 100)
+    anio_base: 1990
+    frecuencia: anual
+    definicion: Índice de precios al consumo empalmado históricamente.
+    origen: {columna: cpi}
+
+  - id: JST_INFLACION
+    fuente: jst_macrohistory_r6
+    concepto: Inflación
+    nombre: Inflación calculada a partir del IPC (JST)
+    unidad: '% anual'
+    frecuencia: anual
+    definicion: Variación anual del IPC de JST. Solo se calcula cuando existen el año y el anterior.
+    origen: {columna: cpi, operacion: variacion_anual}
+    transformacion: 100 * (cpi[t] / cpi[t-1] - 1)
+
+  - id: JST_DESEMPLEO
+    fuente: jst_macrohistory_r6
+    concepto: Desempleo
+    nombre: Tasa de desempleo (JST)
+    unidad: '% de la población activa'
+    frecuencia: anual
+    definicion: Series históricas nacionales empalmadas; las definiciones anteriores a la posguerra no son homogéneas con las actuales.
+    origen: {columna: unemp}
+
+  - id: JST_DEUDA_PUBLICA
+    fuente: jst_macrohistory_r6
+    concepto: Deuda pública
+    nombre: Deuda pública (JST)
+    unidad: '% del PIB'
+    frecuencia: anual
+    definicion: Deuda pública sobre PIB; la cobertura institucional varía por país y periodo.
+    origen: {columna: debtgdp, factor: 100}
+    transformacion: 100 * debtgdp (el original es un cociente)
+
+  - id: JST_COMERCIO
+    fuente: jst_macrohistory_r6
+    concepto: Comercio exterior
+    nombre: Comercio exterior (JST)
+    unidad: '% del PIB'
+    frecuencia: anual
+    definicion: Exportaciones más importaciones sobre PIB, todo en moneda local nominal.
+    origen: {columna: [imports, exports], divisor: gdp, factor: 100}
+    transformacion: 100 * (imports + exports) / gdp
+
+  - id: JST_POBLACION
+    fuente: jst_macrohistory_r6
+    concepto: Población
+    nombre: Población (JST)
+    unidad: miles de personas
+    frecuencia: anual
+    definicion: Población según JST.
+    origen: {columna: pop}
+
+  - id: JST_CRISIS_BANCARIA
+    fuente: jst_macrohistory_r6
+    concepto: Crisis bancaria
+    nombre: Inicio de crisis bancaria sistémica (JST)
+    unidad: indicador (1 = año de inicio de crisis, 0 = no)
+    frecuencia: anual
+    definicion: Cronología de crisis financieras sistémicas de JST (variable crisisJST).
+    origen: {columna: crisisJST}

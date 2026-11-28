@@ -1,0 +1,76 @@
+# Ámbitos geográficos agregados y su composición.
+#
+# Países: se identifican por su código ISO 3166-1 alfa-3 (ESP, USA...), común
+# a todas las fuentes, y su nombre en español se obtiene de pycountry.
+#
+# Agregados: cada fuente calcula los suyos con su propia metodología y
+# composición, así que NUNCA se fusionan aunque tengan nombres parecidos
+# (la "zona euro" del Banco Mundial no es la EA21 de Eurostat). Su
+# identificador lleva el prefijo de la fuente: WB:, ESTAT:, MPD:.
+#
+# La composición de las regiones y grupos de renta del Banco Mundial y de las
+# regiones de Maddison se lee de los propios ficheros descargados. La de los
+# agregados de Eurostat se declara aquí (fuente: glosario de Eurostat).
+
+nombres_es:
+  # Países sin traducción en pycountry (códigos no ISO o Estados desaparecidos)
+  XKX: Kosovo
+  CHI: Islas del Canal
+  CSK: Checoslovaquia
+  SUN: Unión Soviética (antigua URSS)
+  YUG: Yugoslavia (antigua)
+  # Banco Mundial (códigos de agregado del WDI)
+  WB:WLD: Mundo
+  WB:EMU: Zona del euro (Banco Mundial)
+  WB:EUU: Unión Europea (Banco Mundial)
+  WB:ECS: Europa y Asia Central
+  WB:EAS: Asia oriental y el Pacífico
+  WB:SAS: Asia meridional
+  WB:LCN: América Latina y el Caribe
+  WB:MEA: Oriente Medio, Norte de África, Afganistán y Pakistán
+  WB:SSF: África subsahariana
+  WB:NAC: América del Norte
+  WB:OED: Miembros de la OCDE
+  WB:HIC: Países de ingreso alto
+  WB:UMC: Países de ingreso mediano alto
+  WB:LMC: Países de ingreso mediano bajo
+  WB:LIC: Países de ingreso bajo
+  WB:MIC: Países de ingreso mediano
+  WB:LMY: Países de ingreso bajo y mediano
+  WB:CEB: Europa central y países bálticos
+  WB:ARB: Mundo árabe
+  # Eurostat
+  ESTAT:EA: Zona del euro (composición cambiante)
+  ESTAT:EA12: Zona del euro, 12 países (2001-2006)
+  ESTAT:EA19: Zona del euro, 19 países (2015-2022)
+  ESTAT:EA20: Zona del euro, 20 países (2023-2025)
+  ESTAT:EA21: Zona del euro, 21 países (desde 2026)
+  ESTAT:EU27_2020: Unión Europea, 27 países (desde 2020)
+  ESTAT:EU28: Unión Europea, 28 países (2013-2020)
+  ESTAT:EEA: Espacio Económico Europeo
+  # Maddison Project
+  MPD:WORLD: Mundo (Maddison)
+  MPD:EAST_ASIA: Asia oriental
+  MPD:EASTERN_EUROPE: Europa del Este
+  MPD:LATIN_AMERICA: América Latina
+  MPD:MIDDLE_EAST_AND_NORTH_AFRICA: Oriente Medio y Norte de África
+  MPD:SOUTH_AND_SOUTH_EAST_ASIA: Asia meridional y sudoriental
+  MPD:SUB_SAHARAN_AFRICA: África subsahariana
+  MPD:WESTERN_EUROPE: Europa occidental
+  MPD:WESTERN_OFFSHOOTS: Ramificaciones occidentales (EE. UU., Canadá, Australia, Nueva Zelanda)
+
+# Composición de los agregados de Eurostat (ISO alfa-3).
+# Los agregados de composición fija (EA19, EA20...) calculan toda la serie
+# histórica con los mismos países, aunque no fueran miembros en esos años.
+composicion_eurostat:
+  ESTAT:EA12: [AUT, BEL, DEU, ESP, FIN, FRA, GRC, IRL, ITA, LUX, NLD, PRT]
+  ESTAT:EA19: [AUT, BEL, CYP, DEU, ESP, EST, FIN, FRA, GRC, IRL, ITA, LTU, LUX, LVA, MLT, NLD, PRT, SVK, SVN]
+  ESTAT:EA20: [AUT, BEL, CYP, DEU, ESP, EST, FIN, FRA, GRC, HRV, IRL, ITA, LTU, LUX, LVA, MLT, NLD, PRT, SVK, SVN]
+  ESTAT:EA21: [AUT, BEL, BGR, CYP, DEU, ESP, EST, FIN, FRA, GRC, HRV, IRL, ITA, LTU, LUX, LVA, MLT, NLD, PRT, SVK, SVN]
+  ESTAT:EU27_2020: [AUT, BEL, BGR, CYP, CZE, DEU, DNK, ESP, EST, FIN, FRA, GRC, HRV, HUN, IRL, ITA, LTU, LUX, LVA, MLT, NLD, POL, PRT, ROU, SVK, SVN, SWE]
+
+# Códigos de país de Eurostat que no son ISO alfa-2.
+eurostat_a_iso3:
+  EL: GRC
+  UK: GBR
+  XK: XKX

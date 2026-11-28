@@ -230,3 +230,7 @@ ejemplo/
 
 # Índice persistente de ChromaDB (generado)
 .chroma_economia/
+
+# Base de datos generada por src/preparacion/normalizar.py (se reconstruye desde data/raw/)
+data/processed/*.sqlite
+data/processed/*.tmp

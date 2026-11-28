@@ -3,3 +3,8 @@ faiss-cpu>=1.9,<2
 openpyxl
 pypdf
 sentence-transformers
+pyyaml
+requests
+pandas
+pycountry
+pytest
