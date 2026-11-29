@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
-import io
+import json
 import math
 import re
 import sqlite3
@@ -61,6 +61,11 @@ def lineas_texto(fichero: str, miembro: str | None = None) -> list[str]:
 
 
 @lru_cache(maxsize=None)
+def json_dbnomics(fichero: str) -> list[dict]:
+    return json.loads((DIR_RAW / fichero).read_text(encoding="utf-8"))["series"]["docs"]
+
+
+@lru_cache(maxsize=None)
 def hoja(fichero: str, nombre: str | int = 0) -> pd.DataFrame:
     return pd.read_excel(DIR_RAW / fichero, sheet_name=nombre, header=None)
 
@@ -80,11 +85,16 @@ def valor_original(obs: sqlite3.Row) -> list[float]:
         fila = next(csv.reader([lineas[int(m[2]) - 1]]))
         return [float(fila[cabecera.index(m[3])])]
 
-    if m := re.fullmatch(r"(.+\.csv), línea (\d+)", ubicacion):  # Eurostat
+    if m := re.fullmatch(r"(.+\.csv), línea (\d+)", ubicacion):  # Eurostat (OBS_VALUE) o FRED (última columna)
         lineas = lineas_texto(fichero)
         cabecera = next(csv.reader([lineas[0]]))
         fila = next(csv.reader([lineas[int(m[2]) - 1]]))
-        return [float(fila[cabecera.index("OBS_VALUE")])]
+        columna = cabecera.index("OBS_VALUE") if "OBS_VALUE" in cabecera else len(cabecera) - 1
+        return [float(fila[columna])]
+
+    if m := re.fullmatch(r".+\.json, serie (\S+), periodo (\S+)", ubicacion):  # DBnomics
+        serie = next(s for s in json_dbnomics(fichero) if s["series_code"] == m[1])
+        return [float(serie["value"][serie["period"].index(m[2])])]
 
     if m := re.fullmatch(r".+, hoja '(.+)', celda ([A-Z]+\d+)", ubicacion):  # Maddison
         return [celda_excel(fichero, m[1], m[2])]

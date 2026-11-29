@@ -12,6 +12,8 @@ Caso_RAG/
 │   └── ambitos.yaml      # Nombres de agregados y composición de los de Eurostat
 ├── data/
 │   ├── raw/          # Fuentes originales sin modificar + manifiesto.csv de procedencia
+│   │   ├── documentos/   # PDF, TXT y HTML del corpus documental
+│   │   └── restringido/  # Fuentes sin permiso de redistribución (no se versiona)
 │   └── processed/    # economia.sqlite (generada, no se versiona)
 ├── docs/             # Documentación: arquitectura, decisiones, inventario de fuentes
 ├── notebooks/        # Exploración y análisis
@@ -48,6 +50,11 @@ python -m src.adquisicion.descargar --forzar         # vuelve a descargarlo todo
 - Los ficheros se guardan sin modificar en `data/raw/<institución>/`.
 - [data/raw/manifiesto.csv](data/raw/manifiesto.csv) registra por cada fichero la URL de origen, la fecha de descarga (UTC), el tamaño, el hash SHA-256 y la licencia.
 - Los ficheros ya descargados no se vuelven a pedir, para conservar su fecha de descarga original. Si cambia la URL de una fuente en el registro, se descarga de nuevo.
+- **Licencias.** Solo se publican en el repositorio las fuentes de dominio público o con permiso explícito de reutilización. Las demás llevan `redistribuible: false`, se guardan obligatoriamente en `data/raw/restringido/` (excluida de git) y quien clone el repositorio las obtiene con el mismo script; el hash del manifiesto garantiza que son idénticas.
+
+### Corpus documental
+
+43 documentos (PDF, TXT y HTML) en inglés y español, clasificados por los cinco hitos del anexo 2 del enunciado (campo `hitos` de cada entrada en `fuentes.yaml`): discursos e informes de la Reserva Federal, el BCE, el Banco de España, la Comisión Europea, el FMI y el Gobierno de EE. UU., y textos sobre la historia económica de España (Plan de Estabilización, Pactos de la Moncloa, adhesión a la CEE). Las páginas HTML se guardan sin modificar; el texto se extrae en la fase de indexación.
 
 ## Normalización de series
 

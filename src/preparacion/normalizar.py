@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import csv
 import gettext
+import json
 import math
 import re
 import sqlite3
@@ -193,7 +194,11 @@ def clave_region(nombre: str) -> str:
 # ---------------------------------------------------------------------------
 
 def es_numero(valor) -> bool:
-    return valor is not None and not (isinstance(valor, float) and math.isnan(valor)) and math.isfinite(float(valor))
+    """True si el valor es un número finito. Textos como "NA" o "." cuentan como ausentes."""
+    try:
+        return valor is not None and math.isfinite(float(valor))
+    except (TypeError, ValueError):
+        return False
 
 
 def leer_banco_mundial(ruta: Path, indicadores: list[dict], ambitos: Ambitos) -> list[tuple]:
@@ -354,6 +359,53 @@ def leer_jst(ruta: Path, indicadores: list[dict], ambitos: Ambitos) -> list[tupl
     return observaciones
 
 
+def leer_fred(ruta: Path, indicadores: list[dict], ambitos: Ambitos) -> list[tuple]:
+    """CSV de FRED: observation_date + una columna por serie. Se usa para precios de referencia
+    internacionales, que no pertenecen a ningún territorio."""
+    datos = pd.read_csv(ruta, dtype=str, keep_default_na=False)
+    if not datos["observation_date"].str.endswith("-01-01").all():
+        raise ValueError(f"{ruta.name}: se esperaban observaciones anuales (fechas AAAA-01-01)")
+    ambito = ambitos.agregado("MERCADO:INTERNACIONAL", "International market (benchmark price)", "FRED",
+                              "Precio de referencia internacional; no corresponde a un territorio.")
+    observaciones = []
+    for indicador in indicadores:
+        columna = indicador["origen"]["columna"]
+        for i, fila in datos.iterrows():
+            if fila[columna] in ("", "."):  # FRED marca los valores ausentes con "."
+                continue
+            anio = int(fila["observation_date"][:4])
+            observaciones.append((indicador["id"], ambito, str(anio), anio, None, float(fila[columna]), None,
+                                  f"{ruta.name}, línea {i + 2}"))
+    return observaciones
+
+
+def leer_dbnomics(ruta: Path, indicadores: list[dict], ambitos: Ambitos) -> list[tuple]:
+    """JSON de la API de DBnomics: una serie por país, con listas paralelas de periodos y valores."""
+    datos = json.loads(ruta.read_text(encoding="utf-8"))["series"]
+    if datos["num_found"] > len(datos["docs"]):
+        raise ValueError(f"{ruta.name}: la descarga está incompleta ({len(datos['docs'])} de {datos['num_found']} series)")
+    proveedor = "Fondo Monetario Internacional"
+    observaciones = []
+    for indicador in indicadores:
+        codigo = indicador["origen"]["indicador"]
+        series = [s for s in datos["docs"] if s["dimensions"].get("INDICATOR") == codigo]
+        if not series:
+            raise ValueError(f"{ruta.name}: no hay series con INDICATOR={codigo}")
+        for serie in series:
+            area = serie["dimensions"]["REF_AREA"]
+            pais = pycountry.countries.get(alpha_2=area) if len(area) == 2 else None
+            if pais:
+                amb = ambitos.pais(pais.alpha_3)
+            else:
+                nombre = serie["series_name"].split(" – ")[1] if " – " in serie["series_name"] else area
+                amb = ambitos.agregado(f"FMI:{area}", nombre, proveedor)
+            for periodo, valor in zip(serie["period"], serie["value"]):
+                if es_numero(valor):
+                    observaciones.append((indicador["id"], amb, periodo, int(periodo), None, float(valor), None,
+                                          f"{ruta.name}, serie {serie['series_code']}, periodo {periodo}"))
+    return observaciones
+
+
 # ---------------------------------------------------------------------------
 # Construcción de la base de datos
 # ---------------------------------------------------------------------------
@@ -388,7 +440,7 @@ def main() -> int:
             pendientes.append(fuente_id)
             continue
         ruta = DIR_RAW / manifiesto[fuente_id]["fichero"]
-        carpeta = registro[fuente_id]["carpeta"]
+        carpeta = Path(registro[fuente_id]["carpeta"]).name  # "restringido/fred" -> "fred"
         if carpeta == "banco_mundial":
             nuevas = leer_banco_mundial(ruta, inds, ambitos)
         elif carpeta == "eurostat":
@@ -397,6 +449,10 @@ def main() -> int:
             nuevas = leer_maddison(ruta, inds, ambitos)
         elif carpeta == "jst":
             nuevas = leer_jst(ruta, inds, ambitos)
+        elif carpeta == "fred":
+            nuevas = leer_fred(ruta, inds, ambitos)
+        elif carpeta == "fmi":
+            nuevas = leer_dbnomics(ruta, inds, ambitos)
         else:
             raise ValueError(f"No hay lector para la carpeta '{carpeta}' ({fuente_id})")
         print(f"  {fuente_id:<22} {len(nuevas):>8} observaciones")
