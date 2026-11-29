@@ -273,7 +273,8 @@ fuentes:
     hitos: [h1]
     institucion: Project Gutenberg
     descripcion: Crítica de Keynes al Tratado de Versalles y a las reparaciones de guerra alemanas
-    url: https://www.gutenberg.org/cache/epub/15776/pg15776.txt
+    # Espejo oficial de la fundación PGLAF: www.gutenberg.org devolvía 503 (mantenimiento)
+    url: https://gutenberg.pglaf.org/1/5/7/7/15776/15776-0.txt
     carpeta: documentos
     fichero: keynes_consecuencias_paz_1919.txt
     formato: txt
