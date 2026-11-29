@@ -13,6 +13,8 @@
 # agregados de Eurostat se declara aquí (fuente: glosario de Eurostat).
 
 nombres_es:
+  # Ámbito no territorial para precios de referencia internacionales (petróleo)
+  MERCADO:INTERNACIONAL: Mercado internacional (precio de referencia)
   # Países sin traducción en pycountry (códigos no ISO o Estados desaparecidos)
   XKX: Kosovo
   CHI: Islas del Canal

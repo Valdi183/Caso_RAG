@@ -238,3 +238,6 @@ data/processed/*.tmp
 # Configuración personal de Claude Code (recordatorios locales)
 .claude/settings.local.json
 .claude/scheduled_tasks.lock
+
+# Fuentes cuya licencia no permite redistribuirlas (se descargan con el script)
+data/raw/restringido/

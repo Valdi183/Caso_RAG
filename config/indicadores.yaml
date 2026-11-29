@@ -341,3 +341,69 @@ indicadores:
     frecuencia: anual
     definicion: Cronología de crisis financieras sistémicas de JST (variable crisisJST).
     origen: {columna: crisisJST}
+
+  - id: JST_TIPO_CORTO
+    fuente: jst_macrohistory_r6
+    concepto: Tipo de interés a corto plazo
+    nombre: Tipo de interés nominal a corto plazo (JST)
+    unidad: '% anual'
+    precios: nominal
+    frecuencia: anual
+    definicion: Tipo de interés nominal a corto plazo (variable stir de JST); el instrumento de referencia varía por país y época.
+    origen: {columna: stir}
+
+  - id: JST_TIPO_LARGO
+    fuente: jst_macrohistory_r6
+    concepto: Tipo de interés a largo plazo
+    nombre: Tipo de interés nominal a largo plazo (JST)
+    unidad: '% anual'
+    precios: nominal
+    frecuencia: anual
+    definicion: Tipo de interés nominal a largo plazo, generalmente de la deuda pública (variable ltrate de JST).
+    origen: {columna: ltrate}
+
+  - id: JST_TIPO_CAMBIO_USD
+    fuente: jst_macrohistory_r6
+    concepto: Tipo de cambio frente al dólar
+    nombre: Tipo de cambio frente al dólar, fin de año (JST)
+    unidad: unidades de moneda nacional histórica por dólar
+    frecuencia: anual
+    definicion: >-
+      Variable xrusd de JST. Para los países del euro se expresa en la moneda nacional
+      anterior al euro convertida con el tipo irrevocable (España en pesetas: 119,56 en 2008,
+      que equivale a 166,386 pesetas por euro / 1,3917 dólares por euro a 31 de diciembre).
+    origen: {columna: xrusd}
+
+  # ===========================================================================
+  # FRED (Federal Reserve Bank of St. Louis)
+  # origen.columna = columna del CSV de FRED (identificador de la serie)
+  # ===========================================================================
+
+  - id: FRED_PETROLEO_WTI
+    fuente: fred_petroleo_wti
+    concepto: Precio del petróleo
+    nombre: Precio del petróleo crudo WTI (media anual)
+    unidad: US$ corrientes por barril
+    precios: nominal
+    frecuencia: anual
+    definicion: >-
+      Precio al contado del West Texas Intermediate, referencia internacional del crudo.
+      FRED calcula la media anual a partir de los datos mensuales (parámetros de la URL de
+      descarga). Precio nominal: para comparar épocas hay que deflactarlo.
+    origen: {columna: WTISPLC}
+
+  # ===========================================================================
+  # FMI - Historical Public Debt Database (vía DBnomics)
+  # origen.indicador = código INDICATOR de las series de DBnomics
+  # ===========================================================================
+
+  - id: FMI_DEUDA_PUBLICA_HIST
+    fuente: fmi_deuda_historica
+    concepto: Deuda pública
+    nombre: Deuda pública bruta (FMI, base histórica)
+    unidad: '% del PIB'
+    frecuencia: anual
+    definicion: >-
+      Deuda pública bruta sobre PIB de la Historical Public Debt Database del FMI (hasta 2015).
+      La cobertura institucional (gobierno central o general) varía por país y periodo.
+    origen: {indicador: GGXWDG_GDP}

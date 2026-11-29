@@ -31,13 +31,18 @@ MANIFIESTO = DIR_RAW / "manifiesto.csv"
 
 CAMPOS_MANIFIESTO = [
     "id", "institucion", "conjunto", "descripcion", "url", "fichero",
-    "fecha_descarga", "bytes", "sha256", "tipo_contenido", "licencia",
+    "fecha_descarga", "bytes", "sha256", "tipo_contenido", "licencia", "redistribuible",
 ]
 CAMPOS_OBLIGATORIOS = ["id", "institucion", "descripcion", "url", "carpeta", "fichero", "licencia"]
+CAMPOS_DESCRIPTIVOS = ("institucion", "conjunto", "descripcion", "licencia")
+
+# Las fuentes que no se pueden redistribuir se guardan aquí, carpeta excluida de git.
+CARPETA_RESTRINGIDA = "restringido"
 
 CABECERAS = {"User-Agent": "Caso-RAG-descargas/1.0"}
 TIEMPO_ESPERA = 120
 REINTENTOS = 3
+PAUSA_ENTRE_DESCARGAS = 1  # segundos, por cortesía con los servidores
 
 
 def leer_registro(ruta: Path = REGISTRO) -> list[dict]:
@@ -50,7 +55,15 @@ def leer_registro(ruta: Path = REGISTRO) -> list[dict]:
         if fuente["id"] in ids:
             raise ValueError(f"Identificador duplicado en el registro: {fuente['id']}")
         ids.add(fuente["id"])
+        restringida = fuente["carpeta"].split("/")[0] == CARPETA_RESTRINGIDA
+        if es_redistribuible(fuente) == restringida:
+            raise ValueError(f"Fuente {fuente['id']}: las fuentes con redistribuible: false deben ir "
+                             f"(solo ellas) en la carpeta '{CARPETA_RESTRINGIDA}/', que git ignora")
     return fuentes
+
+
+def es_redistribuible(fuente: dict) -> bool:
+    return fuente.get("redistribuible", True) is not False
 
 
 def leer_manifiesto() -> dict[str, dict]:
@@ -63,7 +76,7 @@ def leer_manifiesto() -> dict[str, dict]:
 def escribir_manifiesto(filas: dict[str, dict]) -> None:
     MANIFIESTO.parent.mkdir(parents=True, exist_ok=True)
     with MANIFIESTO.open("w", encoding="utf-8", newline="") as f:
-        escritor = csv.DictWriter(f, fieldnames=CAMPOS_MANIFIESTO)
+        escritor = csv.DictWriter(f, fieldnames=CAMPOS_MANIFIESTO, restval="")
         escritor.writeheader()
         for id_ in sorted(filas):
             escritor.writerow(filas[id_])
@@ -92,13 +105,16 @@ def procesar(fuente: dict, manifiesto: dict[str, dict], forzar: bool) -> str:
     previo = manifiesto.get(fuente["id"])
     if not forzar and destino.exists() and previo and previo["url"] == fuente["url"]:
         # Mismo origen: se conserva la descarga original y se refrescan solo los textos descriptivos.
-        previo.update({c: fuente.get(c, "") for c in ("institucion", "conjunto", "descripcion", "licencia")})
+        previo.update({c: fuente.get(c, "") for c in CAMPOS_DESCRIPTIVOS})
+        previo["redistribuible"] = "sí" if es_redistribuible(fuente) else "no"
         return "existente"
 
     respuesta = descargar(fuente["url"])
     tipo = respuesta.headers.get("Content-Type", "")
-    if "html" in tipo:
+    if "html" in tipo and fuente.get("formato") != "html":
         raise ValueError(f"se esperaba un fichero de datos y se recibió {tipo}")
+    if fuente.get("formato") == "pdf" and not respuesta.content.startswith(b"%PDF"):
+        raise ValueError(f"se esperaba un PDF y se recibió {tipo}")
 
     destino.parent.mkdir(parents=True, exist_ok=True)
     temporal = destino.with_suffix(destino.suffix + ".part")
@@ -117,7 +133,9 @@ def procesar(fuente: dict, manifiesto: dict[str, dict], forzar: bool) -> str:
         "sha256": hashlib.sha256(respuesta.content).hexdigest(),
         "tipo_contenido": tipo,
         "licencia": fuente["licencia"],
+        "redistribuible": "sí" if es_redistribuible(fuente) else "no",
     }
+    time.sleep(PAUSA_ENTRE_DESCARGAS)
     return "descargado"
 
 
