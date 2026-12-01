@@ -1,0 +1,464 @@
+"""Extrae el texto de los documentos del corpus y lo divide en fragmentos trazables.
+
+Cada documento declarado en config/fuentes.yaml (tipo: documento) se convierte
+en una secuencia de "unidades" (oraciones) que conservan su procedencia
+(página del PDF o párrafo del texto extraído) y se agrupan en fragmentos de
+tamaño adecuado para el modelo de embeddings:
+
+- PDF: texto de cada página con PyMuPDF, quitando cabeceras y pies repetidos,
+  líneas de índice ("Capítulo 3 ....... 45") y guiones de corte de línea, y
+  reparando las ligaduras tipográficas partidas ("fi nancial"). Si una página
+  sale ilegible (codificación de la tipografía rota), se prueba con pypdf; si
+  tampoco es legible, se descarta y se informa.
+- HTML: contenido principal con trafilatura (sin menús, pies ni avisos).
+- TXT: el texto entre las marcas de inicio y fin de Project Gutenberg.
+
+Los tamaños se miden en tokens del propio modelo de embeddings, no en
+caracteres: un texto con muchas cifras o siglas tiene muchos más tokens por
+carácter que la prosa, y lo que supera el límite del modelo se perdería. Los
+fragmentos se cortan preferentemente al final de un párrafo; si un párrafo es
+demasiado largo se corta entre oraciones y el fragmento siguiente repite las
+últimas oraciones (solapamiento) para no perder el contexto.
+"""
+
+from __future__ import annotations
+
+import re
+from collections import Counter
+from dataclasses import dataclass, field
+from functools import lru_cache
+from pathlib import Path
+
+from src.adquisicion.descargar import DIR_RAW, leer_registro
+
+MODELO_EMBEDDINGS = "intfloat/multilingual-e5-base"
+MAX_TOKENS = 512        # longitud máxima de entrada del modelo (incluye los tokens especiales)
+OBJETIVO_TOKENS = 250   # a partir de aquí se cierra el fragmento al acabar un párrafo
+SOLAPE_TOKENS = 50      # oraciones repetidas cuando el corte cae dentro de un párrafo
+MINIMO_TOKENS = 50      # un resto final más corto se une al fragmento anterior
+MARGEN_TOKENS = 8       # la suma de tokens por oración puede diferir en alguno del texto unido
+
+PROPORCION_LETRAS = 0.4  # por debajo, el fragmento es una tabla de cifras y se descarta
+# Legibilidad = proporción de palabras funcionales (the, of, de, la...). La prosa
+# normal está entre 0,2 y 0,5; el texto con la codificación rota, por debajo de 0,03.
+LEGIBILIDAD_DUDOSA = 0.10    # por debajo se prueba otro extractor
+LEGIBILIDAD_MINIMA = 0.03    # por debajo el texto se descarta
+PALABRAS_PARA_JUZGAR = 40    # con menos palabras la medida no es fiable y no se aplica
+
+PALABRAS_FUNCIONALES = frozenset("""
+the of and to in a is that for it as was with by on are be this which or from at an not have has
+were but their its they these been more than also had would will
+de la que el en y a los del se las por un para con no una su al lo como más pero sus le ya o este
+porque esta entre cuando muy sin sobre también hasta hay donde desde todo durante todos les ni
+contra otros ese eso ante ellos e esto antes algunos unos otro otras otra tanto esa estos mucho
+nada muchos cual poco estas algunas algo es son fue ha han
+""".split())
+
+# Fin de oración: signo final, comillas o paréntesis de cierre opcionales y un
+# espacio seguido de mayúscula o cifra. Se corta en el espacio (grupo 1), de modo
+# que las oraciones unidas con un espacio reproducen el párrafo exacto.
+FIN_ORACION = re.compile(r"[.!?…:;][\"'»”)\]]*(\s+)(?=[\"'«“(¿¡]?[A-ZÁÉÍÓÚÑÜ0-9])")
+LINEA_INDICE = re.compile(r"(\.\s?){4,}\s*\d+\s*$|…{2,}")
+LINEA_NUMERICA = re.compile(r"[\d\s.,%–-]+")
+# Ligadura tipográfica (fi, fl, ff, ffi, ffl, Th) seguida de un espacio espurio.
+LIGADURA = re.compile(r"\b(\w*(?:ffi|ffl|fi|fl|ff|Th)) ([a-záéíóúñü]\w*)")
+PALABRA = re.compile(r"[^\W\d_]+")
+
+
+@dataclass(frozen=True)
+class Unidad:
+    texto: str
+    posicion: int          # página del PDF o número de párrafo del texto extraído
+    fin_parrafo: bool
+    tokens: int
+
+
+@dataclass(frozen=True)
+class Fragmento:
+    fragmento_id: str
+    fuente_id: str
+    orden: int
+    texto: str
+    ubicacion: str
+    desde: int
+    hasta: int
+
+
+@dataclass
+class Extraccion:
+    bloques: list[list[str]]                 # páginas (PDF) o párrafos (HTML, TXT), cada uno con sus párrafos
+    paginas_pypdf: list[int] = field(default_factory=list)       # leídas con pypdf por ser ilegibles con PyMuPDF
+    paginas_descartadas: list[int] = field(default_factory=list)  # ilegibles con ambos extractores
+
+
+def documentos(registro: list[dict] | None = None) -> list[dict]:
+    return [f for f in (registro or leer_registro()) if f.get("tipo") == "documento"]
+
+
+def ruta_documento(fuente: dict) -> Path:
+    return DIR_RAW / fuente["carpeta"] / fuente["fichero"]
+
+
+def autor(fuente: dict) -> str:
+    return fuente.get("autor") or fuente["institucion"]
+
+
+def referencia(fuente: dict) -> str:
+    """«Título (autor, fecha)». Las síntesis históricas sin fecha de publicación la omiten."""
+    datos = ", ".join(str(d) for d in (autor(fuente), fuente.get("fecha")) if d)
+    return f"{fuente['titulo']} ({datos})"
+
+
+def texto_pasaje(fuente: dict, texto: str) -> str:
+    """Texto que se convierte en vector: el modelo e5 exige el prefijo «passage: ».
+
+    Se antepone el título, el autor y la fecha del documento para que el
+    fragmento conserve su contexto (un párrafo suelto de un informe no dice
+    de qué año ni de qué institución es).
+    """
+    return f"passage: {referencia(fuente)}. {texto}"
+
+
+def legibilidad(texto: str) -> tuple[float, int]:
+    """Proporción de palabras funcionales y número de palabras (separadas por espacios).
+
+    Se separa por espacios y no por cualquier signo porque el texto con la
+    codificación rota a veces sustituye los espacios por otro carácter
+    ("ristory2of2the2iighties"), y así no cuenta como legible.
+    """
+    palabras = [p.strip(".,;:()[]«»“”\"'¿?¡!").lower() for p in texto.split()]
+    palabras = [p for p in palabras if p and not LINEA_NUMERICA.fullmatch(p)]
+    if not palabras:
+        return 0.0, 0
+    return sum(p in PALABRAS_FUNCIONALES for p in palabras) / len(palabras), len(palabras)
+
+
+def ilegible(texto: str, umbral: float = LEGIBILIDAD_MINIMA) -> bool:
+    proporcion, palabras = legibilidad(texto)
+    return palabras >= PALABRAS_PARA_JUZGAR and proporcion < umbral
+
+
+# --- Tokens -----------------------------------------------------------------
+
+@lru_cache(maxsize=1)
+def tokenizador():
+    from transformers import AutoTokenizer
+
+    return AutoTokenizer.from_pretrained(MODELO_EMBEDDINGS)
+
+
+def contar_tokens(textos: list[str]) -> list[int]:
+    """Tokens de cada texto, sin los especiales de inicio y fin."""
+    if not textos:
+        return []
+    return [len(ids) for ids in tokenizador()(textos, add_special_tokens=False)["input_ids"]]
+
+
+def presupuesto(fuente: dict) -> int:
+    """Tokens disponibles para el texto del fragmento tras la cabecera y los especiales."""
+    return MAX_TOKENS - 2 - contar_tokens([texto_pasaje(fuente, "")])[0] - MARGEN_TOKENS
+
+
+# --- Extracción --------------------------------------------------------------
+
+def extraer(fuente: dict) -> Extraccion:
+    """Texto del documento por bloques (páginas o párrafos), ya limpio y reparado."""
+    extraccion = extraer_bruto(fuente)
+    if fuente["formato"] == "pdf":
+        vocabulario = vocabulario_corpus()
+        extraccion = Extraccion([[reparar_ligaduras(p, vocabulario) for p in b] for b in extraccion.bloques],
+                                extraccion.paginas_pypdf, extraccion.paginas_descartadas)
+    return extraccion
+
+
+_extracciones: dict[str, Extraccion] = {}
+
+
+def extraer_bruto(fuente: dict) -> Extraccion:
+    if fuente["id"] not in _extracciones:
+        ruta = ruta_documento(fuente)
+        match fuente["formato"]:
+            case "pdf":
+                _extracciones[fuente["id"]] = paginas_pdf(ruta)
+            case "html":
+                _extracciones[fuente["id"]] = Extraccion([[p] for p in parrafos_html(ruta)])
+            case "txt":
+                _extracciones[fuente["id"]] = Extraccion([[p] for p in parrafos_txt(ruta)])
+            case _:
+                raise ValueError(f"{fuente['id']}: formato no soportado {fuente['formato']}")
+    return _extracciones[fuente["id"]]
+
+
+def paginas_pdf(ruta: Path) -> Extraccion:
+    """Párrafos de cada página, sin cabeceras ni pies repetidos.
+
+    Se usa PyMuPDF porque pypdf pierde los espacios entre palabras en algunos
+    PDF (p. ej. EMU@10 de la Comisión Europea). Pero PyMuPDF interpreta mal la
+    codificación de la tipografía de otros (el informe de la FDIC: "History of
+    the Eighties" sale como "ristory2of2the2iighties"): en las páginas con
+    legibilidad dudosa se prueba pypdf y se queda el texto más legible.
+    """
+    import pymupdf
+    from pypdf import PdfReader
+
+    with pymupdf.open(ruta) as pdf:
+        paginas = [[b[4].translate(CARACTERES_PRIVADOS) for b in p.get_text("blocks") if b[6] == 0] for p in pdf]
+    lector = None
+    alternativas: dict[int, list[str]] = {}  # página → líneas de pypdf
+    for n, bloques in enumerate(paginas):
+        proporcion, palabras = legibilidad(" ".join(bloques))
+        if palabras >= PALABRAS_PARA_JUZGAR and proporcion < LEGIBILIDAD_DUDOSA:
+            lector = lector or PdfReader(ruta)
+            texto = (lector.pages[n].extract_text() or "").translate(CARACTERES_PRIVADOS)
+            if legibilidad(texto)[0] > proporcion:
+                alternativas[n] = texto.splitlines()
+
+    firma = lambda texto: re.sub(r"\d+", "#", normalizar(texto).lower())  # noqa: E731
+    repetidos = repeticiones([[firma(b) for b in bs] for n, bs in enumerate(paginas) if n not in alternativas])
+    repetidas = repeticiones([[firma(l) for l in ls] for ls in alternativas.values()])
+
+    resultado = Extraccion([], paginas_pypdf=[n + 1 for n in sorted(alternativas)])
+    for n, bloques in enumerate(paginas):
+        if n in alternativas:
+            lineas = [l for l in alternativas[n] if firma(l) not in repetidas and linea_util(l)]
+            parrafos = parrafos_por_lineas(lineas)
+        else:
+            parrafos = []
+            for bloque in bloques:
+                if firma(bloque) not in repetidos:
+                    if parrafo := unir_lineas([l for l in bloque.splitlines() if linea_util(l)]):
+                        parrafos.append(parrafo)
+        if ilegible(" ".join(parrafos)):
+            resultado.paginas_descartadas.append(n + 1)
+            parrafos = []  # la página se conserva vacía para no alterar la numeración
+        resultado.bloques.append(parrafos)
+    return resultado
+
+
+def repeticiones(paginas: list[list[str]]) -> set[str]:
+    """Textos que aparecen en muchas páginas: cabeceras y pies."""
+    if len(paginas) < 8:
+        return set()
+    apariciones = Counter(f for firmas in paginas for f in set(firmas) if f)
+    return {f for f, n in apariciones.items() if n >= max(4, 0.25 * len(paginas))}
+
+
+def linea_util(linea: str) -> bool:
+    linea = linea.strip()
+    return bool(linea) and not LINEA_INDICE.search(linea) and not LINEA_NUMERICA.fullmatch(linea)
+
+
+def unir_lineas(lineas: list[str]) -> str:
+    """Une las líneas de un bloque reparando las palabras cortadas con guion a final de línea."""
+    texto = ""
+    for linea in (l.strip() for l in lineas):
+        if texto.endswith("-") and linea[:1].islower():
+            texto = texto[:-1] + linea
+        else:
+            texto = f"{texto} {linea}".strip()
+    return normalizar(texto)
+
+
+def parrafos_por_lineas(lineas: list[str]) -> list[str]:
+    """Reconstruye párrafos a partir de líneas sueltas (pypdf no da bloques).
+
+    Una línea que acaba en punto y es más corta que la mayoría cierra párrafo.
+    """
+    if not lineas:
+        return []
+    ancho = sorted(len(l.strip()) for l in lineas)[len(lineas) // 2]
+    parrafos, actual = [], []
+    for linea in lineas:
+        actual.append(linea)
+        if re.search(r"[.!?:»”\"]$", linea.strip()) and len(linea.strip()) < 0.8 * ancho:
+            parrafos.append(unir_lineas(actual))
+            actual = []
+    if actual:
+        parrafos.append(unir_lineas(actual))
+    return [p for p in parrafos if p]
+
+
+@lru_cache(maxsize=1)
+def vocabulario_corpus() -> frozenset[str]:
+    """Palabras que aparecen al menos dos veces en el corpus (en minúsculas)."""
+    palabras = Counter()
+    for fuente in documentos():
+        for bloque in extraer_bruto(fuente).bloques:
+            for parrafo in bloque:
+                palabras.update(PALABRA.findall(parrafo.lower()))
+    return frozenset(p for p, n in palabras.items() if n >= 2)
+
+
+def reparar_ligaduras(texto: str, vocabulario: frozenset[str]) -> str:
+    """Une «fi nancial» → «financial» solo si la palabra unida existe en el corpus.
+
+    Algunos PDF (FCIC, BCE) dejan un espacio tras las ligaduras tipográficas. Unir
+    a ciegas estropearía «staff calculations» u «off the»; por eso se exige que la
+    palabra resultante aparezca completa en algún otro lugar del corpus.
+    """
+    def unir(m: re.Match) -> str:
+        return m[1] + m[2] if (m[1] + m[2]).lower() in vocabulario else m[0]
+    return LIGADURA.sub(unir, texto)
+
+
+# Algunos PDF (el informe de la FCIC, con la tipografía Minion Pro) codifican las
+# cifras de estilo antiguo y ciertos signos en la zona Unicode de uso privado de
+# Adobe; sin esta tabla, «$31 billion» se extraería como « billion».
+CARACTERES_PRIVADOS = {0xF643 + i: str(i) for i in range(10)} | {
+    0xF642: "%", 0xF653: "$", 0xF64E: "€", 0xF6BA: "-", 0xF6B0: "", 0xF6B1: "", 0xF0B7: "•",
+}
+
+
+def parrafos_html(ruta: Path) -> list[str]:
+    import trafilatura
+
+    arbol = trafilatura.load_html(ruta.read_bytes())  # detecta la codificación de la página
+    # Las páginas antiguas de la Reserva Federal maquetan el discurso dentro de una
+    # tabla; trafilatura la trataría como una única celda y perdería los párrafos.
+    for tabla in arbol.xpath("//table[.//p]"):
+        for elemento in [tabla, *tabla.xpath(".//tbody | .//tr | .//td | .//th")]:
+            elemento.tag = "div"
+    texto = trafilatura.extract(arbol, output_format="txt", include_comments=False,
+                                include_tables=True, include_links=False, deduplicate=False)
+    if not texto:
+        raise ValueError(f"{ruta.name}: trafilatura no encontró contenido principal")
+    parrafos = (normalizar(RUIDO_EN_LINEA.sub("", p).strip(" |")) for p in texto.splitlines())
+    return [p for p in parrafos if p and not RUIDO_HTML.search(p)]
+
+
+# Restos de navegación y avisos de las webs de origen que trafilatura conserva.
+RUIDO_HTML = re.compile(
+    r"^(“Milestones in the History of U\.S\. Foreign Relations” has been retired"
+    r"|Watch Live$|Return to top|Media contacts$|Reproduction is permitted provided"
+    r"|European Central Bank$|Directorate General Communications$|- (Sonnemannstrasse|60314|\+49|media@))")
+RUIDO_EN_LINEA = re.compile(r"\s*Return to text\s*")
+
+
+def parrafos_txt(ruta: Path) -> list[str]:
+    texto = ruta.read_text(encoding="utf-8-sig")
+    inicio = re.search(r"^\*\*\* ?START OF.*\*\*\*$", texto, re.M)
+    fin = re.search(r"^\*\*\* ?END OF.*\*\*\*$", texto, re.M)
+    if inicio and fin:
+        texto = texto[inicio.end():fin.start()]
+    return [normalizar(p) for p in re.split(r"\n\s*\n", texto) if normalizar(p)]
+
+
+def normalizar(texto: str) -> str:
+    return re.sub(r"\s+", " ", texto.replace("­", "")).strip()
+
+
+# --- Fragmentación -----------------------------------------------------------
+
+def unidades(bloques: list[list[str]], limite: int) -> list[Unidad]:
+    """Divide cada párrafo en oraciones; las que superan el límite, en tramos de palabras."""
+    piezas = [(posicion, o, i == len(os_) - 1)
+              for posicion, parrafos in enumerate(bloques, 1) for parrafo in parrafos
+              for os_ in [oraciones(normalizar(parrafo))] for i, o in enumerate(os_)]
+    resultado = []
+    for (posicion, oracion, fin), tokens in zip(piezas, contar_tokens([o for _, o, _ in piezas])):
+        trozos = [(oracion, tokens)] if tokens <= limite else partir(oracion)
+        for j, (trozo, n) in enumerate(trozos):
+            resultado.append(Unidad(trozo, posicion, fin and j == len(trozos) - 1, n))
+    return resultado
+
+
+def oraciones(parrafo: str) -> list[str]:
+    resultado, inicio = [], 0
+    for m in FIN_ORACION.finditer(parrafo):
+        resultado.append(parrafo[inicio:m.start(1)])
+        inicio = m.end(1)
+    resultado.append(parrafo[inicio:])
+    return [o for o in resultado if o]
+
+
+def partir(oracion: str) -> list[tuple[str, int]]:
+    """Corta una oración demasiado larga (tablas, listas) en tramos de ~OBJETIVO_TOKENS."""
+    palabras = oracion.split()
+    trozos, actual, n = [], [], 0
+    for palabra, tokens in zip(palabras, contar_tokens(palabras)):
+        if actual and n + tokens > OBJETIVO_TOKENS:
+            trozos.append(" ".join(actual))
+            actual, n = [], 0
+        actual.append(palabra)
+        n += tokens
+    if actual:
+        trozos.append(" ".join(actual))
+    return list(zip(trozos, contar_tokens(trozos)))
+
+
+def fragmentar(fuente: dict, extraccion: Extraccion) -> tuple[list[Fragmento], int]:
+    """Agrupa las unidades en fragmentos. Devuelve los fragmentos y cuántos se descartaron."""
+    maximo = presupuesto(fuente)
+    grupos: list[list[Unidad]] = []
+    actual: list[Unidad] = []
+    largo = lambda us: sum(u.tokens for u in us)  # noqa: E731
+
+    for unidad in unidades(extraccion.bloques, maximo):
+        if largo(actual) + unidad.tokens > maximo:
+            nuevas = [u for u in actual if u not in grupos[-1]] if grupos else actual
+            if nuevas:
+                grupos.append(actual)
+                actual = solape(actual) if not actual[-1].fin_parrafo else []
+            if largo(actual) + unidad.tokens > maximo:
+                actual = []  # el solapamiento no cabe junto a esta oración
+        actual.append(unidad)
+        if largo(actual) >= OBJETIVO_TOKENS and unidad.fin_parrafo:
+            grupos.append(actual)
+            actual = []
+    resto = [u for u in actual if not grupos or u not in grupos[-1]]
+    if resto:
+        if grupos and largo(resto) < MINIMO_TOKENS and largo(grupos[-1]) + largo(resto) <= maximo:
+            grupos[-1] = grupos[-1] + resto
+        else:
+            grupos.append(actual)
+
+    fragmentos, descartados = [], 0
+    for grupo in grupos:
+        texto = componer(grupo)
+        if sum(c.isalpha() for c in texto) < PROPORCION_LETRAS * len(texto) or ilegible(texto):
+            descartados += 1
+            continue
+        desde, hasta = grupo[0].posicion, grupo[-1].posicion
+        orden = len(fragmentos) + 1
+        fragmentos.append(Fragmento(
+            fragmento_id=f"{fuente['id']}:{orden:04d}", fuente_id=fuente["id"], orden=orden,
+            texto=texto, ubicacion=describir(fuente["formato"], desde, hasta), desde=desde, hasta=hasta))
+    return fragmentos, descartados
+
+
+def solape(grupo: list[Unidad]) -> list[Unidad]:
+    """Últimas oraciones del grupo que caben en SOLAPE_TOKENS (nunca el grupo entero)."""
+    cola = []
+    for unidad in reversed(grupo[1:]):
+        if sum(u.tokens for u in cola) + unidad.tokens > SOLAPE_TOKENS:
+            break
+        cola.insert(0, unidad)
+    return cola
+
+
+def componer(grupo: list[Unidad]) -> str:
+    partes = []
+    for i, unidad in enumerate(grupo):
+        partes.append(unidad.texto)
+        if i < len(grupo) - 1:
+            partes.append("\n" if unidad.fin_parrafo else " ")
+    return "".join(partes)
+
+
+def describir(formato: str, desde: int, hasta: int) -> str:
+    nombre = ("página", "páginas") if formato == "pdf" else ("párrafo", "párrafos")
+    return f"{nombre[0]} {desde}" if desde == hasta else f"{nombre[1]} {desde}–{hasta}"
+
+
+def texto_extraido(fuente: dict, extraccion: Extraccion) -> str:
+    """Texto extraído en un formato legible, numerado como las ubicaciones de los fragmentos."""
+    cabecera = f"# {referencia(fuente)}\n"
+    if fuente["formato"] == "pdf":
+        def titulo(n: int) -> str:
+            if n in extraccion.paginas_descartadas:
+                return f"=== página {n} (descartada: texto ilegible) ==="
+            return f"=== página {n} (extraída con pypdf) ===" if n in extraccion.paginas_pypdf else f"=== página {n} ==="
+        cuerpo = "\n\n".join(titulo(n) + "\n" + "\n".join(b) for n, b in enumerate(extraccion.bloques, 1))
+    else:
+        cuerpo = "\n\n".join(f"[{n}] {b[0]}" for n, b in enumerate(extraccion.bloques, 1))
+    return cabecera + "\n" + cuerpo + "\n"

@@ -235,6 +235,11 @@ ejemplo/
 data/processed/*.sqlite
 data/processed/*.tmp
 
+# Base vectorial y texto extraído, generados por src/indexacion/indexar.py
+# (contienen texto de fuentes restringidas; se reconstruyen desde data/raw/)
+data/processed/chroma/
+data/processed/textos/
+
 # Configuración personal de Claude Code (recordatorios locales)
 .claude/settings.local.json
 .claude/scheduled_tasks.lock

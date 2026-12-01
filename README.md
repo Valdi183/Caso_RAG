@@ -14,12 +14,13 @@ Caso_RAG/
 │   ├── raw/          # Fuentes originales sin modificar + manifiesto.csv de procedencia
 │   │   ├── documentos/   # PDF, TXT y HTML del corpus documental
 │   │   └── restringido/  # Fuentes sin permiso de redistribución (no se versiona)
-│   └── processed/    # economia.sqlite (generada, no se versiona)
+│   └── processed/    # economia.sqlite, chroma/ y textos/ (generados, no se versionan)
 ├── docs/             # Documentación: arquitectura, decisiones, inventario de fuentes
 ├── notebooks/        # Exploración y análisis
 ├── src/
 │   ├── adquisicion/  # Descarga de fuentes y manifiesto
-│   └── preparacion/  # Normalización a SQLite
+│   ├── preparacion/  # Normalización a SQLite
+│   └── indexacion/   # Extracción de texto, fragmentación y base vectorial (Chroma)
 ├── tests/            # Pruebas automáticas y batería de evaluación
 ├── rag.py            # Código de referencia del profesor (punto de partida)
 ├── requirements.txt  # Dependencias de Python
@@ -83,3 +84,28 @@ Criterios de diseño:
 - **La base no se versiona**: se reconstruye en segundos a partir de `data/raw/`, que sí está en el repositorio.
 
 Los tests comprueban, para una muestra de cada indicador, que el valor de la base coincide con la celda original indicada en `ubicacion` (o se reproduce aplicando la transformación declarada), y que los ficheros no han cambiado desde su descarga.
+
+## Indexación del corpus documental
+
+```bash
+python -m src.indexacion.indexar                  # construye data/processed/chroma (~20-25 min en CPU)
+python -m src.indexacion.buscar "¿Por qué abandonó Nixon la convertibilidad del dólar?"
+python -m src.indexacion.buscar "inflación y salarios" --hito h3 --idioma es -k 8
+```
+
+El script extrae el texto de los 43 documentos, lo divide en fragmentos y guarda sus embeddings en una base vectorial **Chroma** con la procedencia de cada fragmento. Igual que la SQLite, la base no se versiona (incluye texto de fuentes restringidas) y se reconstruye desde `data/raw/`. La primera ejecución descarga el modelo de embeddings (~1 GB); después la búsqueda funciona sin conexión.
+
+| Paso | Cómo |
+|---|---|
+| Extracción PDF | PyMuPDF, página a página. Se quitan cabeceras y pies repetidos, líneas de índice y guiones de corte de línea; se recuperan las cifras que algunas tipografías codifican en la zona Unicode de uso privado (FCIC) y se reparan las ligaduras partidas («fi nancial» → «financial», solo si la palabra unida existe en el corpus) |
+| Control de legibilidad | Proporción de palabras funcionales (*the*, *of*, *de*, *la*…): 0,2–0,5 en prosa, < 0,03 en texto con la codificación rota. Si una página baja de 0,10 se prueba pypdf y se queda el texto más legible (así se recupera el informe de la FDIC, que PyMuPDF lee como «ristory2of2the2iighties»); si aun así es ilegible, se descarta y se informa |
+| Extracción HTML | trafilatura (solo el contenido principal), más un filtro de los avisos y enlaces de navegación de cada web |
+| Extracción TXT | Texto entre las marcas de inicio y fin de Project Gutenberg |
+| Fragmentación | Medida en **tokens del propio modelo**, no en caracteres (un texto con cifras o siglas tiene el doble de tokens por carácter que la prosa): ~250 tokens de objetivo, cortando al final de un párrafo siempre que se puede, y un máximo de 512 menos la cabecera. Si un párrafo es más largo, se corta entre oraciones y se repiten las últimas (~50 tokens) en el fragmento siguiente. Se descartan las tablas de cifras (menos de un 40 % de letras; las cifras se consultan en la SQLite) y el texto ilegible. La indexación se detiene si algún fragmento fuera a truncarse |
+| Embeddings | `intfloat/multilingual-e5-base` (768 dimensiones, hasta 512 tokens, multilingüe). Cada fragmento se codifica precedido del título, el autor y la fecha del documento, para que conserve su contexto |
+| Base vectorial | Chroma, distancia coseno, colección `corpus`. Se construye en una colección temporal que sustituye a la anterior solo al terminar |
+| Búsqueda | Sin filtro de idioma, se busca por separado en español y en inglés y se combinan las listas por posición (fusión por rangos recíprocos). El modelo puntúa más alto cualquier texto del idioma de la pregunta que uno relevante del otro idioma, así que sus similitudes no son comparables entre idiomas; el orden dentro de cada idioma sí es fiable. Así una pregunta en español recibe también las evidencias en inglés |
+
+Cada fragmento guarda como metadatos el documento (`fuente_id`, título, autor, institución, fecha), el idioma, los hitos (`hitos` y un booleano `h1`…`h5` para filtrar), la ubicación (`página 12`, `páginas 12–13` o `párrafos 3–5`), la URL, la fecha de descarga y la licencia. El texto extraído de cada documento se guarda en `data/processed/textos/` con la misma numeración, para revisar cualquier evidencia a mano.
+
+Los tests (`tests/test_corpus.py`) comprueban que la base está al día con `data/raw/`, que cada línea de cada fragmento es texto literal de la página o párrafo indicado, que los metadatos coinciden con el registro, que ningún fragmento supera los 512 tokens del modelo ni es ilegible, que preguntas en español recuperan el documento esperado aunque esté en inglés y que los resultados combinan ambos idiomas.
