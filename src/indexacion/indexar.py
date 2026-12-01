@@ -11,8 +11,10 @@ El texto extraído de cada documento se guarda en data/processed/textos/ con
 la misma numeración de páginas y párrafos que la ubicación de los fragmentos,
 para poder revisar a mano cualquier evidencia.
 
-La base no se versiona: se reconstruye desde data/raw/ (unos 20-25 minutos en CPU;
-la primera vez descarga el modelo, ~1 GB).
+La base no se versiona: se reconstruye desde data/raw/. La primera vez descarga
+el modelo (~1 GB) y calcula todos los embeddings (unos 20 minutos en CPU); los
+guarda en data/processed/cache_embeddings.sqlite, de modo que las siguientes
+reconstrucciones solo calculan los fragmentos nuevos o modificados.
 
 Uso (desde la raíz del proyecto):
     python -m src.indexacion.indexar                   # reconstruye la base vectorial
@@ -24,16 +26,18 @@ from __future__ import annotations
 import argparse
 import hashlib
 import shutil
+import sqlite3
 import sys
 import time
 from datetime import datetime, timezone
 
 from src.adquisicion.descargar import RAIZ, es_redistribuible, leer_manifiesto
 from src.indexacion import corpus
-from src.indexacion.corpus import MAX_TOKENS, MODELO_EMBEDDINGS  # noqa: F401 (se reexportan)
+from src.indexacion.corpus import MAX_TOKENS, MODELO_EMBEDDINGS, MODELO_REVISION  # noqa: F401 (se reexportan)
 
 DIR_CHROMA = RAIZ / "data" / "processed" / "chroma"
 DIR_TEXTOS = RAIZ / "data" / "processed" / "textos"
+CACHE_EMBEDDINGS = RAIZ / "data" / "processed" / "cache_embeddings.sqlite"
 COLECCION = "corpus"
 HITOS = ("h1", "h2", "h3", "h4", "h5")
 LOTE_EMBEDDINGS = 32
@@ -95,35 +99,68 @@ def resumir(paginas: list[int]) -> str:
 
 
 def huella(documentos: list[tuple[dict, list[corpus.Fragmento]]]) -> str:
-    """Identifica el contenido exacto indexado (modelo + fragmentos)."""
-    h = hashlib.sha256(MODELO_EMBEDDINGS.encode())
+    """Identifica el contenido exacto indexado (modelo, revisión y fragmentos)."""
+    h = hashlib.sha256(f"{MODELO_EMBEDDINGS}@{MODELO_REVISION}".encode())
     for _, fragmentos in documentos:
         for f in fragmentos:
             h.update(f"{f.fragmento_id}\x00{f.ubicacion}\x00{f.texto}\x00".encode())
     return h.hexdigest()
 
 
+def clave_cache(pasaje: str) -> str:
+    return hashlib.sha256(f"{MODELO_EMBEDDINGS}@{MODELO_REVISION}\x00{pasaje}".encode()).hexdigest()
+
+
+def embeddings(pasajes: list[str]) -> "np.ndarray":
+    """Vectores de los pasajes, calculando solo los que no están en la caché.
+
+    La caché guarda cada vector con la clave sha256(modelo + revisión + texto
+    exacto del pasaje): un cambio en la extracción o en la fragmentación solo
+    recalcula los fragmentos afectados. Se puede borrar sin perder nada.
+    """
+    import numpy as np
+
+    claves = [clave_cache(p) for p in pasajes]
+    CACHE_EMBEDDINGS.parent.mkdir(parents=True, exist_ok=True)
+    with sqlite3.connect(CACHE_EMBEDDINGS) as cache:
+        cache.execute("CREATE TABLE IF NOT EXISTS vectores (clave TEXT PRIMARY KEY, vector BLOB NOT NULL)")
+        guardados = {}
+        for i in range(0, len(claves), 900):  # límite de parámetros de SQLite
+            lote = claves[i:i + 900]
+            guardados.update(cache.execute(
+                f"SELECT clave, vector FROM vectores WHERE clave IN ({','.join('?' * len(lote))})", lote))
+        pendientes = sorted({i for i, c in enumerate(claves) if c not in guardados})
+        print(f"Embeddings en caché: {len(pasajes) - len(pendientes)}; por calcular: {len(pendientes)}")
+        if pendientes:
+            from sentence_transformers import SentenceTransformer
+
+            print(f"Cargando {MODELO_EMBEDDINGS}...")
+            modelo = SentenceTransformer(MODELO_EMBEDDINGS, revision=MODELO_REVISION, device="cpu")
+            modelo.max_seq_length = MAX_TOKENS
+            inicio = time.time()
+            nuevos = modelo.encode([pasajes[i] for i in pendientes], batch_size=LOTE_EMBEDDINGS,
+                                   normalize_embeddings=True, show_progress_bar=True, convert_to_numpy=True)
+            print(f"Calculados {len(pendientes)} embeddings en {time.time() - inicio:.0f} s")
+            filas = [(claves[i], v.astype(np.float32).tobytes()) for i, v in zip(pendientes, nuevos)]
+            cache.executemany("INSERT OR REPLACE INTO vectores VALUES (?, ?)", filas)
+            guardados.update(filas)
+    return np.stack([np.frombuffer(guardados[c], dtype=np.float32) for c in claves])
+
+
 def indexar(documentos: list[tuple[dict, list[corpus.Fragmento]]]) -> None:
     import chromadb
-    from sentence_transformers import SentenceTransformer
 
     manifiesto = leer_manifiesto()
     pares = [(fuente, f) for fuente, fragmentos in documentos for f in fragmentos]
     pasajes = [texto_pasaje(fuente, f) for fuente, f in pares]
 
-    print(f"\nCargando {MODELO_EMBEDDINGS}...")
-    modelo = SentenceTransformer(MODELO_EMBEDDINGS, device="cpu")
-    modelo.max_seq_length = MAX_TOKENS
-    tokens = [len(ids) for ids in modelo.tokenizer(pasajes, add_special_tokens=True)["input_ids"]]
+    tokens = [n + 2 for n in corpus.contar_tokens(pasajes)]  # + tokens especiales de inicio y fin
     truncados = sum(t > MAX_TOKENS for t in tokens)
-    print(f"Tokens por fragmento: mediana {sorted(tokens)[len(tokens) // 2]}, máximo {max(tokens)}")
+    print(f"\nTokens por fragmento: mediana {sorted(tokens)[len(tokens) // 2]}, máximo {max(tokens)}")
     if truncados:
         sys.exit(f"{truncados} fragmentos superan {MAX_TOKENS} tokens y el modelo los truncaría: revisar corpus.py")
 
-    inicio = time.time()
-    vectores = modelo.encode(pasajes, batch_size=LOTE_EMBEDDINGS, normalize_embeddings=True,
-                             show_progress_bar=True, convert_to_numpy=True)
-    print(f"Embeddings: {vectores.shape[0]} × {vectores.shape[1]} en {time.time() - inicio:.0f} s")
+    vectores = embeddings(pasajes)
 
     # Se construye en una colección temporal y solo al final sustituye a la
     # anterior, para que una interrupción no deje la base a medias.
@@ -133,7 +170,8 @@ def indexar(documentos: list[tuple[dict, list[corpus.Fragmento]]]) -> None:
         cliente.delete_collection(temporal)
     coleccion = cliente.create_collection(
         name=temporal, configuration={"hnsw": {"space": "cosine"}}, embedding_function=None,
-        metadata={"modelo": MODELO_EMBEDDINGS, "fragmentos": len(pares), "huella": huella(documentos),
+        metadata={"modelo": MODELO_EMBEDDINGS, "revision": MODELO_REVISION, "fragmentos": len(pares),
+                  "huella": huella(documentos),
                   "construida": datetime.now(timezone.utc).isoformat(timespec="seconds")})
     for i in range(0, len(pares), LOTE_CHROMA):
         lote = pares[i:i + LOTE_CHROMA]

@@ -53,7 +53,7 @@ def actual():
 
 
 def test_base_al_dia(coleccion, indexado, actual):
-    assert coleccion.metadata["modelo"] == MODELO_EMBEDDINGS
+    assert (coleccion.metadata["modelo"], coleccion.metadata["revision"]) == (MODELO_EMBEDDINGS, corpus.MODELO_REVISION)
     esperados = {f.fragmento_id for _, _, fragmentos in actual.values() for f in fragmentos}
     assert set(indexado) == esperados, "la base no coincide con el corpus actual: reindexar"
     assert coleccion.metadata["huella"] == huella([(fuente, frs) for fuente, _, frs in actual.values()]), \
@@ -87,10 +87,18 @@ def test_metadatos_coinciden_con_el_registro(indexado):
 def test_ningun_fragmento_se_trunca(actual):
     from transformers import AutoTokenizer
 
-    tokenizador = AutoTokenizer.from_pretrained(MODELO_EMBEDDINGS)
+    tokenizador = AutoTokenizer.from_pretrained(MODELO_EMBEDDINGS, revision=corpus.MODELO_REVISION)
     pasajes = [texto_pasaje(fuente, f) for fuente, _, fragmentos in actual.values() for f in fragmentos]
     largos = [len(ids) for ids in tokenizador(pasajes)["input_ids"]]
     assert max(largos) <= MAX_TOKENS, f"{sum(l > MAX_TOKENS for l in largos)} fragmentos superan {MAX_TOKENS} tokens"
+
+
+def test_texto_sin_caracteres_de_control_ni_ligaduras(indexado):
+    import re
+
+    sucios = [id_ for id_, (texto, _) in indexado.items()
+              if re.search(r"[\x00-\x09\x0b-\x1f\x7f­ﬀ-ﬆ]", texto)]
+    assert not sucios, f"{len(sucios)} fragmentos con caracteres de control o ligaduras: {sucios[:5]}"
 
 
 def test_fragmentos_legibles(indexado):

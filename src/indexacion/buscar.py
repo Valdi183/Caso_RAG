@@ -19,7 +19,9 @@ from functools import lru_cache
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 
-from src.indexacion.indexar import COLECCION, DIR_CHROMA, HITOS, MAX_TOKENS, MODELO_EMBEDDINGS  # noqa: E402
+from src.indexacion.indexar import (  # noqa: E402
+    COLECCION, DIR_CHROMA, HITOS, MAX_TOKENS, MODELO_EMBEDDINGS, MODELO_REVISION,
+)
 
 IDIOMAS = ("es", "en")  # idiomas del corpus
 RRF_K = 60              # constante habitual de la fusión por rangos recíprocos
@@ -29,7 +31,7 @@ RRF_K = 60              # constante habitual de la fusión por rangos recíproco
 def modelo():
     from sentence_transformers import SentenceTransformer
 
-    m = SentenceTransformer(MODELO_EMBEDDINGS, device="cpu")
+    m = SentenceTransformer(MODELO_EMBEDDINGS, revision=MODELO_REVISION, device="cpu")
     m.max_seq_length = MAX_TOKENS
     return m
 
@@ -42,8 +44,10 @@ def coleccion():
         raise FileNotFoundError("Falta la base vectorial: ejecutar python -m src.indexacion.indexar")
     cliente = chromadb.PersistentClient(path=str(DIR_CHROMA), settings=chromadb.Settings(anonymized_telemetry=False))
     c = cliente.get_collection(COLECCION)
-    if c.metadata.get("modelo") != MODELO_EMBEDDINGS:
-        raise RuntimeError(f"La base se construyó con {c.metadata.get('modelo')}, no con {MODELO_EMBEDDINGS}: reindexar")
+    construida_con = (c.metadata.get("modelo"), c.metadata.get("revision"))
+    if construida_con != (MODELO_EMBEDDINGS, MODELO_REVISION):
+        raise RuntimeError(f"La base se construyó con {construida_con}, no con {MODELO_EMBEDDINGS}@{MODELO_REVISION}: "
+                           "reindexar con python -m src.indexacion.indexar")
     return c
 
 

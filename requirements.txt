@@ -1,12 +1,29 @@
-chromadb>=1.0,<2
-faiss-cpu>=1.9,<2
-openpyxl
-pypdf
-pymupdf
-trafilatura
-sentence-transformers
-pyyaml
-requests
-pandas
-pycountry
-pytest
+# Versiones exactas con las que se construyeron y verificaron las bases
+# (Python 3.12). La extracción de texto y los embeddings dependen de ellas:
+# otra versión de trafilatura, PyMuPDF o del tokenizador puede producir
+# fragmentos distintos (el test de huella lo detectaría).
+
+# Adquisición y normalización de series
+requests==2.34.2
+pyyaml==6.0.4
+pandas==3.1.1
+openpyxl==3.1.5
+pycountry==26.2.16
+
+# Extracción de texto del corpus
+pymupdf==2.2
+pypdf==7.2.0
+trafilatura==2.4.0
+lxml==6.2.1
+
+# Embeddings y base vectorial
+sentence-transformers==6.3.0
+transformers==5.24.1
+tokenizers==0.23.3
+huggingface_hub==2.5.0
+torch==2.15.0
+numpy==2.5.5
+chromadb==1.5.9
+
+# Pruebas
+pytest==9.2.0

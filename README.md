@@ -29,7 +29,7 @@ Caso_RAG/
 
 ## Instalación
 
-Requiere Python 3.10 o superior.
+Requiere Python 3.12 (las versiones de `requirements.txt` están fijadas y verificadas con ella).
 
 ```bash
 python -m venv .venv
@@ -88,17 +88,18 @@ Los tests comprueban, para una muestra de cada indicador, que el valor de la bas
 ## Indexación del corpus documental
 
 ```bash
-python -m src.indexacion.indexar                  # construye data/processed/chroma (~20-25 min en CPU)
+python -m src.indexacion.indexar                  # construye data/processed/chroma (~20 min la primera vez)
 python -m src.indexacion.buscar "¿Por qué abandonó Nixon la convertibilidad del dólar?"
 python -m src.indexacion.buscar "inflación y salarios" --hito h3 --idioma es -k 8
 ```
 
-El script extrae el texto de los 43 documentos, lo divide en fragmentos y guarda sus embeddings en una base vectorial **Chroma** con la procedencia de cada fragmento. Igual que la SQLite, la base no se versiona (incluye texto de fuentes restringidas) y se reconstruye desde `data/raw/`. La primera ejecución descarga el modelo de embeddings (~1 GB); después la búsqueda funciona sin conexión.
+El script extrae el texto de los 43 documentos, lo divide en fragmentos y guarda sus embeddings en una base vectorial **Chroma** con la procedencia de cada fragmento. Igual que la SQLite, la base no se versiona (incluye texto de fuentes restringidas) y se reconstruye desde `data/raw/`. La primera ejecución descarga el modelo de embeddings (~1 GB, en una revisión fija) y calcula todos los vectores, unos 20 minutos en CPU. Los guarda en una caché (`data/processed/cache_embeddings.sqlite`, indexada por el hash de modelo + revisión + texto), así que las siguientes reconstrucciones solo calculan los fragmentos nuevos o modificados: segundos si no ha cambiado nada. Después la búsqueda funciona sin conexión.
 
 | Paso | Cómo |
 |---|---|
 | Extracción PDF | PyMuPDF, página a página. Se quitan cabeceras y pies repetidos, líneas de índice y guiones de corte de línea; se recuperan las cifras que algunas tipografías codifican en la zona Unicode de uso privado (FCIC) y se reparan las ligaduras partidas («fi nancial» → «financial», solo si la palabra unida existe en el corpus) |
 | Control de legibilidad | Proporción de palabras funcionales (*the*, *of*, *de*, *la*…): 0,2–0,5 en prosa, < 0,03 en texto con la codificación rota. Si una página baja de 0,10 se prueba pypdf y se queda el texto más legible (así se recupera el informe de la FDIC, que PyMuPDF lee como «ristory2of2the2iighties»); si aun así es ilegible, se descarta y se informa |
+| Limpieza de caracteres | Ligaduras Unicode («Gráﬁco» → «Gráfico»), caracteres de control y guiones blandos, en todos los formatos |
 | Extracción HTML | trafilatura (solo el contenido principal), más un filtro de los avisos y enlaces de navegación de cada web |
 | Extracción TXT | Texto entre las marcas de inicio y fin de Project Gutenberg |
 | Fragmentación | Medida en **tokens del propio modelo**, no en caracteres (un texto con cifras o siglas tiene el doble de tokens por carácter que la prosa): ~250 tokens de objetivo, cortando al final de un párrafo siempre que se puede, y un máximo de 512 menos la cabecera. Si un párrafo es más largo, se corta entre oraciones y se repiten las últimas (~50 tokens) en el fragmento siguiente. Se descartan las tablas de cifras (menos de un 40 % de letras; las cifras se consultan en la SQLite) y el texto ilegible. La indexación se detiene si algún fragmento fuera a truncarse |

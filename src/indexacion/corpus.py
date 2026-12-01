@@ -32,6 +32,9 @@ from pathlib import Path
 from src.adquisicion.descargar import DIR_RAW, leer_registro
 
 MODELO_EMBEDDINGS = "intfloat/multilingual-e5-base"
+# Revisión exacta del modelo en Hugging Face: si publicaran una nueva, los
+# vectores cambiarían y la base dejaría de ser reproducible.
+MODELO_REVISION = "d128750597153bb5987e10b1c3493a34e5a4502a"
 MAX_TOKENS = 512        # longitud máxima de entrada del modelo (incluye los tokens especiales)
 OBJETIVO_TOKENS = 250   # a partir de aquí se cierra el fragmento al acabar un párrafo
 SOLAPE_TOKENS = 50      # oraciones repetidas cuando el corte cae dentro de un párrafo
@@ -144,7 +147,7 @@ def ilegible(texto: str, umbral: float = LEGIBILIDAD_MINIMA) -> bool:
 def tokenizador():
     from transformers import AutoTokenizer
 
-    return AutoTokenizer.from_pretrained(MODELO_EMBEDDINGS)
+    return AutoTokenizer.from_pretrained(MODELO_EMBEDDINGS, revision=MODELO_REVISION)
 
 
 def contar_tokens(textos: list[str]) -> list[int]:
@@ -344,7 +347,17 @@ def parrafos_txt(ruta: Path) -> list[str]:
 
 
 def normalizar(texto: str) -> str:
-    return re.sub(r"\s+", " ", texto.replace("­", "")).strip()
+    return re.sub(r"\s+", " ", texto.translate(LIMPIEZA)).strip()
+
+
+# Caracteres que se sustituyen en todo el texto extraído:
+# - ligaduras tipográficas Unicode («Gráﬁco» → «Gráfico»), que los PDF del Banco de
+#   España conservan como un solo carácter y ensuciarían las citas;
+# - caracteres de control (p. ej. \x07, \x08 en esos mismos informes y en los
+#   Pactos de la Moncloa), que pasan a ser un espacio;
+# - guion blando (U+00AD), invisible, que se elimina.
+LIGADURAS_UNICODE = {0xFB00: "ff", 0xFB01: "fi", 0xFB02: "fl", 0xFB03: "ffi", 0xFB04: "ffl", 0xFB05: "st", 0xFB06: "st"}
+LIMPIEZA = LIGADURAS_UNICODE | {c: " " for c in [*range(0x20), 0x7F]} | {0x00AD: None}
 
 
 # --- Fragmentación -----------------------------------------------------------
