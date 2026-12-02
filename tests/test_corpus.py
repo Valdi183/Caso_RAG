@@ -9,9 +9,9 @@
 - Sus metadatos coinciden con config/fuentes.yaml (hitos, idioma, URL...).
 - Ningún fragmento supera la longitud máxima del modelo (no se trunca) ni es
   texto ilegible por una codificación rota del PDF.
-- La recuperación funciona: preguntas en español encuentran el documento
-  esperado aunque esté en inglés, los resultados combinan ambos idiomas y
-  los filtros por hito e idioma se respetan.
+- La recuperación funciona: cada pregunta encuentra el documento esperado
+  (fuente primaria o artículo de Wikipedia) y los filtros por hito se respetan.
+  El corpus es solo en español.
 
 Requiere haber ejecutado antes: python -m src.indexacion.indexar
 """
@@ -110,20 +110,32 @@ def test_fragmentos_legibles(indexado):
 # --- Recuperación ------------------------------------------------------------
 
 # Pregunta → documentos de los que debe salir al menos uno entre los 5 primeros.
-# Casi todas en español sobre documentos en inglés: prueban la recuperación multilingüe.
+# Una o más por hito; las fuentes primarias se aceptan junto a su artículo de Wikipedia.
 PREGUNTAS = [
-    ("¿Qué prometió Draghi para salvar el euro en 2012?", {"doc_draghi_2012"}),
-    ("¿Por qué suspendió Nixon la convertibilidad del dólar en oro?", {"doc_nixon_1971", "doc_dos_fin_bretton_woods"}),
-    ("¿Qué efectos tuvo el embargo de petróleo de la OPEP en 1973?", {"doc_dos_embargo_1973"}),
-    ("¿Qué pensaba Keynes de las reparaciones de guerra impuestas a Alemania?", {"doc_keynes_paz_1919"}),
-    ("¿Qué medidas de moderación salarial incluyeron los Pactos de la Moncloa?", {"doc_pactos_moncloa_1977"}),
-    ("¿Qué objetivos tenía el Plan de Estabilización de 1959?", {"doc_bde_malo_1959", "doc_bde_velarde_1959"}),
-    ("¿Qué papel tuvo el patrón oro en la Gran Depresión?", {"doc_bernanke_oro_2004"}),
-    ("¿Qué etapas proponía el Informe Delors para la unión económica y monetaria?", {"doc_delors_1989"}),
+    ("¿Qué pensaba Keynes de las reparaciones de guerra impuestas a Alemania?",
+     {"wp_es_las_consecuencias_economicas_de_la_paz", "wp_es_tratado_de_versalles_1919", "wp_es_plan_dawes"}),
+    ("¿Cómo se produjo la hiperinflación alemana de 1923?", {"wp_es_hiperinflacion_en_la_republica_de_weimar"}),
+    ("¿Qué papel tuvo el patrón oro en la Gran Depresión?", {"wp_es_gran_depresion", "wp_es_patron_oro"}),
+    ("¿Qué objetivos tenía el Plan de Estabilización de 1959?",
+     {"doc_bde_malo_1959", "doc_bde_velarde_1959", "wp_es_plan_de_estabilizacion_de_1959"}),
+    ("¿Qué se acordó en la conferencia de Bretton Woods?",
+     {"wp_es_acuerdos_de_bretton_woods", "wp_es_conferencia_de_bretton_woods"}),
+    ("¿Por qué suspendió Nixon la convertibilidad del dólar en oro?",
+     {"wp_es_nixon_shock", "wp_es_acuerdos_de_bretton_woods"}),
+    ("¿Qué efectos tuvo el embargo de petróleo de la OPEP en 1973?", {"wp_es_crisis_del_petroleo_de_1973"}),
+    ("¿Qué medidas de moderación salarial incluyeron los Pactos de la Moncloa?",
+     {"doc_pactos_moncloa_1977", "wp_es_pactos_de_la_moncloa"}),
     ("¿Cuándo entró España en la Comunidad Económica Europea?",
-     {"doc_cvce_espana_ce", "doc_cvce_transicion_adhesion", "doc_cvce_negociaciones", "doc_cvce_firma_tratado"}),
-    ("¿Qué causó la crisis financiera de 2008?", {"doc_fcic_2011", "doc_bernanke_causas_2010"}),
-    ("What did the Federal Reserve do in response to the coronavirus pandemic?", {"doc_powell_2020"}),
+     {"doc_cvce_espana_ce", "doc_cvce_transicion_adhesion", "doc_cvce_negociaciones", "doc_cvce_firma_tratado",
+      "wp_es_adhesion_de_espana_a_las_comunidades_europeas"}),
+    ("¿Qué causó la crisis financiera de 2008?",
+     {"wp_es_crisis_financiera_de_2007_2008", "wp_es_crisis_de_las_hipotecas_subprime", "wp_es_gran_recesion"}),
+    ("¿Cómo respondió el BCE a la crisis de la deuda soberana en 2012?",
+     {"doc_bce_informe_2012", "wp_es_crisis_del_euro", "wp_es_operaciones_monetarias_sin_restricciones"}),
+    ("¿Cómo afectó la pandemia de COVID-19 a la economía española?",
+     {"doc_bde_informe_2020", "wp_es_recesion_por_la_pandemia_de_covid_19",
+      "wp_es_impacto_socioeconomico_de_la_pandemia_de_covid_19"}),
+    ("¿Por qué subió la inflación en España en 2022?", {"doc_bde_informe_2022"}),
 ]
 
 
@@ -135,20 +147,15 @@ def test_recupera_el_documento_esperado(pregunta, esperados):
     assert esperados & set(recuperados), f"{pregunta!r} → {recuperados}"
 
 
-def test_combina_evidencias_de_ambos_idiomas():
-    from src.indexacion.buscar import buscar
-
-    for pregunta in ("¿Cómo afectó la subida del petróleo a la inflación?", "How did oil prices affect inflation?"):
-        idiomas = {r["idioma"] for r in buscar(pregunta, k=6)}
-        assert idiomas == {"es", "en"}, f"{pregunta!r} → solo {idiomas}"
+def test_corpus_solo_en_espanol(indexado):
+    otros = {meta["fuente_id"] for _, meta in indexado.values() if meta["idioma"] != "es"}
+    assert not otros, f"documentos que no están en español: {sorted(otros)}"
 
 
-def test_filtros_por_hito_e_idioma():
+def test_filtros_por_hito():
     from src.indexacion.buscar import buscar
 
     for r in buscar("inflación", k=10, hitos=["h3"]):
         assert r["h3"], r["fragmento_id"]
-    for r in buscar("crisis de deuda", k=10, idioma="es"):
-        assert r["idioma"] == "es", r["fragmento_id"]
-    for r in buscar("crisis", k=10, hitos=["h1", "h2"], idioma="en"):
-        assert (r["h1"] or r["h2"]) and r["idioma"] == "en", r["fragmento_id"]
+    for r in buscar("crisis", k=10, hitos=["h1", "h2"]):
+        assert r["h1"] or r["h2"], r["fragmento_id"]

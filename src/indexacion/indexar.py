@@ -4,8 +4,8 @@ Lee los documentos de config/fuentes.yaml (tipo: documento), extrae su texto,
 lo divide en fragmentos (src/indexacion/corpus.py), calcula sus embeddings con
 intfloat/multilingual-e5-base y los guarda en una colección de Chroma junto
 con su procedencia (documento, autor, fecha, hitos, idioma, página o párrafo,
-URL y fecha de descarga). Una pregunta en español recupera así evidencias
-escritas en inglés y viceversa.
+URL y fecha de descarga). El corpus es solo en español (documentos de
+config/fuentes.yaml y artículos de config/fuentes_wikipedia.yaml).
 
 El texto extraído de cada documento se guarda en data/processed/textos/ con
 la misma numeración de páginas y párrafos que la ubicación de los fragmentos,

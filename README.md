@@ -58,11 +58,11 @@ python -m src.adquisicion.descargar --forzar         # vuelve a descargarlo todo
 
 ### Corpus documental
 
-43 documentos (PDF, TXT y HTML) en inglés y español, clasificados por los cinco hitos del anexo 2 del enunciado (campo `hitos` de cada entrada en `fuentes.yaml`): discursos e informes de la Reserva Federal, el BCE, el Banco de España, la Comisión Europea, el FMI y el Gobierno de EE. UU., y textos sobre la historia económica de España (Plan de Estabilización, Pactos de la Moncloa, adhesión a la CEE). Las páginas HTML se guardan sin modificar; el texto se extrae en la fase de indexación.
+**Todo el corpus documental está en español** (por indicación del profesor: el embedding se hace sobre un único idioma y no hay que conciliar textos en inglés y en español). Lo forman 10 documentos primarios en PDF, clasificados por los cinco hitos del anexo 2 del enunciado (campo `hitos` de cada entrada en `fuentes.yaml`): informes del Banco de España y del BCE, el Plan de Estabilización de 1959, los Pactos de la Moncloa y la adhesión a la CEE; y 215 artículos de la Wikipedia en español, que cubren todos los hitos (el h1 solo con ellos). El texto se extrae en la fase de indexación. Las series numéricas no dependen del idioma y se conservan todas.
 
 ### Artículos de Wikipedia
 
-Complementan el corpus como fuente de contexto (son fuentes terciarias: para los hechos clave conviene citar el documento original). Se eligen a mano, por hito, en [config/wikipedia.yaml](config/wikipedia.yaml):
+Complementan los documentos primarios (son fuentes terciarias: para los hechos clave conviene citar el documento original cuando exista). Solo de la Wikipedia en español. Se eligen a mano, por hito, en [config/wikipedia.yaml](config/wikipedia.yaml):
 
 ```bash
 python -m src.adquisicion.wikipedia                   # genera config/fuentes_wikipedia.yaml
@@ -72,7 +72,6 @@ python -m src.adquisicion.wikipedia --explorar "deuda soberana" --idioma es
 ```
 
 - El script resuelve cada título con la API de MediaWiki (sigue redirecciones; descarta desambiguaciones y títulos inexistentes, e informa de ellos) y **fija la revisión** del artículo: Wikipedia cambia a diario y así la descarga es reproducible. Al volver a ejecutarlo conserva las revisiones ya fijadas; `--actualizar` las mueve a la vigente.
-- Con `completar_otro_idioma: true` añade también el artículo equivalente en el otro idioma, con los mismos hitos.
 - Cada entrada cita el enlace permanente de la revisión (`url`) y descarga la respuesta **JSON** de la API para esa revisión (`url_descarga`, `action=parse`): el HTML del artículo en `parse.text`, con título, `pageid`, `revid`, secciones y categorías. Licencia CC BY-SA 4.0.
 - Al indexar se quitan fichas, tablas, imágenes, llamadas a notas, avisos («[cita requerida]») y las secciones finales (Referencias, Véase también, Enlaces externos…).
 
@@ -109,7 +108,7 @@ Los tests comprueban, para una muestra de cada indicador, que el valor de la bas
 ```bash
 python -m src.indexacion.indexar                  # construye data/processed/chroma (~20 min la primera vez)
 python -m src.indexacion.buscar "¿Por qué abandonó Nixon la convertibilidad del dólar?"
-python -m src.indexacion.buscar "inflación y salarios" --hito h3 --idioma es -k 8
+python -m src.indexacion.buscar "inflación y salarios" --hito h3 -k 8
 ```
 
 El script extrae el texto de los 43 documentos, lo divide en fragmentos y guarda sus embeddings en una base vectorial **Chroma** con la procedencia de cada fragmento. Igual que la SQLite, la base no se versiona (incluye texto de fuentes restringidas) y se reconstruye desde `data/raw/`. La primera ejecución descarga el modelo de embeddings (~1 GB, en una revisión fija) y calcula todos los vectores, unos 20 minutos en CPU. Los guarda en una caché (`data/processed/cache_embeddings.sqlite`, indexada por el hash de modelo + revisión + texto), así que las siguientes reconstrucciones solo calculan los fragmentos nuevos o modificados: segundos si no ha cambiado nada. Después la búsqueda funciona sin conexión.
@@ -125,8 +124,8 @@ El script extrae el texto de los 43 documentos, lo divide en fragmentos y guarda
 | Fragmentación | Medida en **tokens del propio modelo**, no en caracteres (un texto con cifras o siglas tiene el doble de tokens por carácter que la prosa): ~250 tokens de objetivo, cortando al final de un párrafo siempre que se puede, y un máximo de 512 menos la cabecera. Si un párrafo es más largo, se corta entre oraciones y se repiten las últimas (~50 tokens) en el fragmento siguiente. Se descartan las tablas de cifras (menos de un 40 % de letras; las cifras se consultan en la SQLite) y el texto ilegible. La indexación se detiene si algún fragmento fuera a truncarse |
 | Embeddings | `intfloat/multilingual-e5-base` (768 dimensiones, hasta 512 tokens, multilingüe). Cada fragmento se codifica precedido del título, el autor y la fecha del documento, para que conserve su contexto |
 | Base vectorial | Chroma, distancia coseno, colección `corpus`. Se construye en una colección temporal que sustituye a la anterior solo al terminar |
-| Búsqueda | Sin filtro de idioma, se busca por separado en español y en inglés y se combinan las listas por posición (fusión por rangos recíprocos). El modelo puntúa más alto cualquier texto del idioma de la pregunta que uno relevante del otro idioma, así que sus similitudes no son comparables entre idiomas; el orden dentro de cada idioma sí es fiable. Así una pregunta en español recibe también las evidencias en inglés |
+| Búsqueda | Similitud coseno sobre el corpus en español, con filtros opcionales por hito y por documento |
 
 Cada fragmento guarda como metadatos el documento (`fuente_id`, título, autor, institución, fecha), el idioma, los hitos (`hitos` y un booleano `h1`…`h5` para filtrar), la ubicación (`página 12`, `páginas 12–13` o `párrafos 3–5`), la URL, la fecha de descarga y la licencia. El texto extraído de cada documento se guarda en `data/processed/textos/` con la misma numeración, para revisar cualquier evidencia a mano.
 
-Los tests (`tests/test_corpus.py`) comprueban que la base está al día con `data/raw/`, que cada línea de cada fragmento es texto literal de la página o párrafo indicado, que los metadatos coinciden con el registro, que ningún fragmento supera los 512 tokens del modelo ni es ilegible, que preguntas en español recuperan el documento esperado aunque esté en inglés y que los resultados combinan ambos idiomas.
+Los tests (`tests/test_corpus.py`) comprueban que la base está al día con `data/raw/`, que cada línea de cada fragmento es texto literal de la página o párrafo indicado, que los metadatos coinciden con el registro, que ningún fragmento supera los 512 tokens del modelo ni es ilegible, que todo el corpus está en español y que una batería de preguntas (al menos una por hito) recupera el documento esperado.

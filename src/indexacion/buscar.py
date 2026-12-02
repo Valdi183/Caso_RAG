@@ -23,7 +23,7 @@ from src.indexacion.indexar import (  # noqa: E402
     COLECCION, DIR_CHROMA, HITOS, MAX_TOKENS, MODELO_EMBEDDINGS, MODELO_REVISION,
 )
 
-IDIOMAS = ("es", "en")  # idiomas del corpus
+IDIOMAS = ("es",)      # idiomas del corpus (solo español)
 RRF_K = 60              # constante habitual de la fusión por rangos recíprocos
 
 
@@ -73,12 +73,11 @@ def buscar(consulta: str, k: int = 5, hitos: list[str] | None = None, idioma: st
            fuentes: list[str] | None = None) -> list[dict]:
     """Devuelve los k fragmentos más relevantes con su texto, similitud (coseno) y procedencia.
 
-    Sin filtro de idioma se busca por separado en cada idioma del corpus y las
-    listas se combinan por posición (fusión por rangos recíprocos), no por
-    similitud: el modelo puntúa más alto cualquier texto del idioma de la
-    pregunta que un texto relevante del otro idioma, así que las similitudes
-    no son comparables entre idiomas, pero el orden dentro de cada uno sí es
-    fiable. Así una pregunta en español recibe también evidencias en inglés.
+    Si el corpus tuviera varios idiomas, sin filtro de idioma se buscaría por
+    separado en cada uno y las listas se combinarían por posición (fusión por
+    rangos recíprocos): el modelo puntúa más alto cualquier texto del idioma
+    de la pregunta, así que las similitudes no son comparables entre idiomas.
+    Con el corpus solo en español es una única búsqueda.
     """
     vector = modelo().encode([f"query: {consulta}"], normalize_embeddings=True, convert_to_numpy=True)
     idiomas = [idioma] if idioma else list(IDIOMAS)
@@ -118,7 +117,7 @@ def main() -> None:
     parser.add_argument("consulta")
     parser.add_argument("-k", type=int, default=5)
     parser.add_argument("--hito", action="append", choices=HITOS, help="restringe a uno o varios hitos")
-    parser.add_argument("--idioma", choices=("es", "en"))
+    parser.add_argument("--idioma", choices=IDIOMAS)
     args = parser.parse_args()
     for i, r in enumerate(buscar(args.consulta, args.k, args.hito, args.idioma), 1):
         print(f"\n[{i}] {r['similitud']:.3f} · {r['referencia']} · {r['ubicacion']} "
