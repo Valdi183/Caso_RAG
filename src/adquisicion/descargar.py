@@ -1,4 +1,5 @@
-"""Descarga las fuentes declaradas en config/fuentes.yaml y registra su procedencia.
+"""Descarga las fuentes declaradas en config/fuentes.yaml (y en config/fuentes_wikipedia.yaml,
+generado por src/adquisicion/wikipedia.py) y registra su procedencia.
 
 Se ejecuta una sola vez, antes de usar la aplicación: el RAG trabaja después
 únicamente con los ficheros locales de data/raw/. Por cada fichero se anota en
@@ -16,6 +17,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import json
 import sys
 import time
 from datetime import datetime, timezone
@@ -26,6 +28,8 @@ import yaml
 
 RAIZ = Path(__file__).resolve().parents[2]
 REGISTRO = RAIZ / "config" / "fuentes.yaml"
+# Entradas de los artículos de Wikipedia, generadas por src/adquisicion/wikipedia.py.
+REGISTRO_WIKIPEDIA = RAIZ / "config" / "fuentes_wikipedia.yaml"
 DIR_RAW = RAIZ / "data" / "raw"
 MANIFIESTO = DIR_RAW / "manifiesto.csv"
 
@@ -45,8 +49,13 @@ REINTENTOS = 3
 PAUSA_ENTRE_DESCARGAS = 1  # segundos, por cortesía con los servidores
 
 
-def leer_registro(ruta: Path = REGISTRO) -> list[dict]:
-    fuentes = yaml.safe_load(ruta.read_text(encoding="utf-8"))["fuentes"]
+def leer_registro(rutas: tuple[Path, ...] = (REGISTRO, REGISTRO_WIKIPEDIA)) -> list[dict]:
+    """Fuentes de todos los registros; los que no existen se omiten (salvo el principal)."""
+    fuentes = []
+    for ruta in rutas:
+        if ruta != REGISTRO and not ruta.exists():
+            continue
+        fuentes += yaml.safe_load(ruta.read_text(encoding="utf-8"))["fuentes"] or []
     ids = set()
     for fuente in fuentes:
         faltan = [c for c in CAMPOS_OBLIGATORIOS if not fuente.get(c)]
@@ -86,6 +95,12 @@ def descargar(url: str) -> requests.Response:
     for intento in range(1, REINTENTOS + 1):
         try:
             respuesta = requests.get(url, headers=CABECERAS, timeout=TIEMPO_ESPERA)
+            if respuesta.status_code == 429 and intento < REINTENTOS:
+                # Demasiadas peticiones: se espera lo que indique el servidor antes de reintentar.
+                espera = int(respuesta.headers.get("Retry-After", "0") or 0) or 10 * intento
+                print(f"    el servidor pide esperar (429): {espera} s...")
+                time.sleep(espera)
+                continue
             respuesta.raise_for_status()
             if not respuesta.content:
                 raise ValueError("respuesta vacía")
@@ -102,19 +117,27 @@ def procesar(fuente: dict, manifiesto: dict[str, dict], forzar: bool) -> str:
     destino = DIR_RAW / fuente["carpeta"] / fuente["fichero"]
     relativo = destino.relative_to(DIR_RAW).as_posix()
 
+    origen = fuente.get("url_descarga") or fuente["url"]
     previo = manifiesto.get(fuente["id"])
-    if not forzar and destino.exists() and previo and previo["url"] == fuente["url"]:
+    if not forzar and destino.exists() and previo and previo["url"] == origen:
         # Mismo origen: se conserva la descarga original y se refrescan solo los textos descriptivos.
         previo.update({c: fuente.get(c, "") for c in CAMPOS_DESCRIPTIVOS})
         previo["redistribuible"] = "sí" if es_redistribuible(fuente) else "no"
         return "existente"
 
-    respuesta = descargar(fuente["url"])
+    respuesta = descargar(origen)
     tipo = respuesta.headers.get("Content-Type", "")
     if "html" in tipo and fuente.get("formato") != "html":
         raise ValueError(f"se esperaba un fichero de datos y se recibió {tipo}")
     if fuente.get("formato") == "pdf" and not respuesta.content.startswith(b"%PDF"):
         raise ValueError(f"se esperaba un PDF y se recibió {tipo}")
+    if fuente.get("formato") == "json":
+        try:
+            datos = json.loads(respuesta.content)
+        except ValueError:
+            raise ValueError(f"se esperaba un JSON y se recibió {tipo}") from None
+        if isinstance(datos, dict) and "error" in datos:  # las APIs de MediaWiki responden 200 con el error
+            raise ValueError(f"la API devolvió un error: {datos['error']}")
 
     destino.parent.mkdir(parents=True, exist_ok=True)
     temporal = destino.with_suffix(destino.suffix + ".part")
@@ -126,7 +149,7 @@ def procesar(fuente: dict, manifiesto: dict[str, dict], forzar: bool) -> str:
         "institucion": fuente["institucion"],
         "conjunto": fuente.get("conjunto", ""),
         "descripcion": fuente["descripcion"],
-        "url": fuente["url"],
+        "url": origen,
         "fichero": relativo,
         "fecha_descarga": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "bytes": len(respuesta.content),

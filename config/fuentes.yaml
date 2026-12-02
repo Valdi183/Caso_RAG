@@ -1,5 +1,9 @@
 # Registro de fuentes descargables.
 #
+# Los artículos de Wikipedia no están aquí: se eligen en config/wikipedia.yaml
+# y src/adquisicion/wikipedia.py genera sus entradas en
+# config/fuentes_wikipedia.yaml, que se lee junto a este fichero.
+#
 # Cada entrada describe un fichero que se descarga UNA VEZ, antes de usar la
 # aplicación (el enunciado prohíbe llamar a APIs durante la recuperación).
 # El script src/adquisicion/descargar.py lo guarda en data/raw/<carpeta>/<fichero>
@@ -10,14 +14,17 @@
 #   institucion  organismo que publica el dato
 #   conjunto     base de datos o dataset de origen
 #   descripcion  qué contiene el fichero (indicador, unidad, cobertura)
-#   url          URL exacta de descarga
+#   url          URL exacta de descarga (y la que se cita como origen)
+#   url_descarga (opcional) URL de la que se descarga, si es distinta de la que
+#                se cita (Wikipedia: se cita el enlace permanente del artículo y
+#                se descarga la respuesta JSON de su API)
 #   carpeta      subcarpeta dentro de data/raw/
 #   fichero      nombre del fichero descargado
 #   licencia     condiciones de reutilización
 #   redistribuible  (opcional, por defecto true) false si la licencia no permite
 #                   publicar el fichero; entonces debe ir en carpeta restringido/,
 #                   que git ignora. Se usa en local y se reproduce con este script.
-#   formato      (opcional) html | pdf | txt: valida el tipo recibido al descargar
+#   formato      (opcional) html | pdf | txt | json: valida el tipo recibido al descargar
 #
 # Campos adicionales de los documentos (tipo: documento):
 #   titulo, autor, fecha (del documento original), idioma (es | en)

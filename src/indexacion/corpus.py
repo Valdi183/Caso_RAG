@@ -11,6 +11,10 @@ tamaño adecuado para el modelo de embeddings:
   sale ilegible (codificación de la tipografía rota), se prueba con pypdf; si
   tampoco es legible, se descarta y se informa.
 - HTML: contenido principal con trafilatura (sin menús, pies ni avisos).
+- JSON (artículos de Wikipedia, respuesta de la API action=parse): el HTML del
+  artículo que trae el JSON, al que se quitan antes las fichas, tablas,
+  imágenes, llamadas a notas, cajas de navegación y las secciones finales
+  (Referencias, Véase también, Enlaces externos...); después, como un HTML.
 - TXT: el texto entre las marcas de inicio y fin de Project Gutenberg.
 
 Los tamaños se miden en tokens del propio modelo de embeddings, no en
@@ -23,6 +27,7 @@ demasiado largo se corta entre oraciones y el fragmento siguiente repite las
 
 from __future__ import annotations
 
+import json
 import re
 from collections import Counter
 from dataclasses import dataclass, field
@@ -184,7 +189,9 @@ def extraer_bruto(fuente: dict) -> Extraccion:
             case "pdf":
                 _extracciones[fuente["id"]] = paginas_pdf(ruta)
             case "html":
-                _extracciones[fuente["id"]] = Extraccion([[p] for p in parrafos_html(ruta)])
+                _extracciones[fuente["id"]] = Extraccion([[p] for p in parrafos_html(ruta.read_bytes(), ruta.name)])
+            case "json":
+                _extracciones[fuente["id"]] = Extraccion([[p] for p in parrafos_wikipedia(ruta)])
             case "txt":
                 _extracciones[fuente["id"]] = Extraccion([[p] for p in parrafos_txt(ruta)])
             case _:
@@ -312,10 +319,37 @@ CARACTERES_PRIVADOS = {0xF643 + i: str(i) for i in range(10)} | {
 }
 
 
-def parrafos_html(ruta: Path) -> list[str]:
+def parrafos_wikipedia(ruta: Path) -> list[str]:
+    """Artículo de Wikipedia guardado como respuesta JSON de la API (action=parse): el HTML va en parse.text.
+
+    No se usa trafilatura: tras limpiar_wikipedia solo queda el artículo, y sus
+    heurísticas de contenido principal descartaban listas y párrafos con muchos
+    enlaces. Se toman los párrafos, elementos de lista y citas en su orden.
+    """
+    import lxml.html
+
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    if "parse" not in datos:
+        raise ValueError(f"{ruta.name}: no es una respuesta action=parse de la API de Wikipedia")
+    arbol = lxml.html.fromstring(datos["parse"]["text"])
+    limpiar_wikipedia(arbol)
+    bloques = ("p", "li", "dd", "blockquote")
+    parrafos = []
+    for elemento in arbol.iter(*bloques):
+        if any(ancestro.tag in bloques for ancestro in elemento.iterancestors()):
+            continue  # ya incluido en el bloque que lo contiene (lista anidada, cita con párrafos)
+        texto = normalizar(elemento.text_content())
+        if texto:
+            parrafos.append(f"- {texto}" if elemento.tag == "li" else texto)
+    if not parrafos:
+        raise ValueError(f"{ruta.name}: el artículo no tiene texto")
+    return parrafos
+
+
+def parrafos_html(contenido: bytes | str, nombre: str) -> list[str]:
     import trafilatura
 
-    arbol = trafilatura.load_html(ruta.read_bytes())  # detecta la codificación de la página
+    arbol = trafilatura.load_html(contenido)  # con bytes, detecta la codificación de la página
     # Las páginas antiguas de la Reserva Federal maquetan el discurso dentro de una
     # tabla; trafilatura la trataría como una única celda y perdería los párrafos.
     for tabla in arbol.xpath("//table[.//p]"):
@@ -324,9 +358,62 @@ def parrafos_html(ruta: Path) -> list[str]:
     texto = trafilatura.extract(arbol, output_format="txt", include_comments=False,
                                 include_tables=True, include_links=False, deduplicate=False)
     if not texto:
-        raise ValueError(f"{ruta.name}: trafilatura no encontró contenido principal")
+        raise ValueError(f"{nombre}: trafilatura no encontró contenido principal")
     parrafos = (normalizar(RUIDO_EN_LINEA.sub("", p).strip(" |")) for p in texto.splitlines())
     return [p for p in parrafos if p and not RUIDO_HTML.search(p)]
+
+
+# Secciones de los artículos de Wikipedia que no son texto del artículo (se comparan en minúsculas).
+SECCIONES_FINALES_WIKIPEDIA = frozenset("""
+referencias|notas|notas y referencias|referencias y notas|bibliografía|bibliografía adicional|fuentes
+|enlaces externos|véase también|lecturas adicionales|lectura adicional|para saber más|obras citadas
+|references|notes|notes and references|footnotes|citations|bibliography|sources|works cited
+|further reading|external links|see also
+""".replace("\n", "").split("|"))
+# Elementos de Wikipedia que no son prosa: fichas, tablas, imágenes, llamadas a notas,
+# cajas de navegación, avisos de mantenimiento, enlaces «Artículo principal: ...».
+CLASES_NO_PROSA_WIKIPEDIA = (
+    "infobox", "navbox", "vertical-navbox", "sidebar", "metadata", "ambox", "hatnote", "dablink",
+    "noprint", "mw-editsection", "reference", "references", "reflist", "mw-references-wrap",
+    "mw-authority-control", "sistersitebox", "thumb", "gallery", "toc", "shortdescription",
+    "mw-empty-elt", "mwe-math-element", "rellink", "navbar",
+)
+
+
+def limpiar_wikipedia(arbol) -> None:
+    """Deja solo la prosa del artículo en el HTML de Wikipedia (parse.text de la API)."""
+    for titulo in arbol.xpath("//h2"):
+        if titulo.text_content().strip().lower() in SECCIONES_FINALES_WIKIPEDIA:
+            seccion = next(iter(titulo.xpath("ancestor::section[1]")), None)
+            if seccion is not None:
+                quitar(seccion)
+            else:  # HTML sin <section>: se quita el título y todo lo que le sigue
+                bloque = titulo.getparent() if "mw-heading" in (titulo.getparent().get("class") or "") else titulo
+                for siguiente in list(bloque.itersiblings()):
+                    quitar(siguiente)
+                quitar(bloque)
+    condicion = " or ".join(f"contains(concat(' ', normalize-space(@class), ' '), ' {c} ')"
+                            for c in CLASES_NO_PROSA_WIKIPEDIA)
+    # Avisos de mantenimiento en superíndice que enlazan a las páginas internas de
+    # Wikipedia («[cita requerida]» → Wikipedia:Verificabilidad, «[¿cuándo?]»...).
+    avisos = ("//sup[.//a[starts-with(@href, '/wiki/Wikipedia:') or starts-with(@href, '/wiki/Ayuda:')"
+              " or starts-with(@href, '/wiki/Help:')]]")
+    for elemento in arbol.xpath(f"//table | //figure | //style | //link | //math | {avisos} | //*[{condicion}]"):
+        quitar(elemento)
+
+
+def quitar(elemento) -> None:
+    """Elimina el elemento sin perder el texto que le sigue (tail), p. ej. tras una llamada a nota."""
+    padre = elemento.getparent()
+    if padre is None:
+        return
+    if elemento.tail:
+        previo = elemento.getprevious()
+        if previo is not None:
+            previo.tail = (previo.tail or "") + elemento.tail
+        else:
+            padre.text = (padre.text or "") + elemento.tail
+    padre.remove(elemento)
 
 
 # Restos de navegación y avisos de las webs de origen que trafilatura conserva.

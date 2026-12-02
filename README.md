@@ -8,11 +8,14 @@ Asistente RAG sobre historia económica de los siglos XX y XXI (caso práctico *
 Caso_RAG/
 ├── config/
 │   ├── fuentes.yaml      # Registro de fuentes descargables (URL, institución, licencia)
+│   ├── wikipedia.yaml    # Artículos de Wikipedia elegidos, por hito
+│   ├── fuentes_wikipedia.yaml  # Sus entradas del registro (generado, revisiones fijadas)
 │   ├── indicadores.yaml  # Catálogo de indicadores: unidad, precios, año base, origen
 │   └── ambitos.yaml      # Nombres de agregados y composición de los de Eurostat
 ├── data/
 │   ├── raw/          # Fuentes originales sin modificar + manifiesto.csv de procedencia
 │   │   ├── documentos/   # PDF, TXT y HTML del corpus documental
+│   │   ├── wikipedia/    # Artículos de Wikipedia (JSON de la API, revisión fija)
 │   │   └── restringido/  # Fuentes sin permiso de redistribución (no se versiona)
 │   └── processed/    # economia.sqlite, chroma/ y textos/ (generados, no se versionan)
 ├── docs/             # Documentación: arquitectura, decisiones, inventario de fuentes
@@ -56,6 +59,22 @@ python -m src.adquisicion.descargar --forzar         # vuelve a descargarlo todo
 ### Corpus documental
 
 43 documentos (PDF, TXT y HTML) en inglés y español, clasificados por los cinco hitos del anexo 2 del enunciado (campo `hitos` de cada entrada en `fuentes.yaml`): discursos e informes de la Reserva Federal, el BCE, el Banco de España, la Comisión Europea, el FMI y el Gobierno de EE. UU., y textos sobre la historia económica de España (Plan de Estabilización, Pactos de la Moncloa, adhesión a la CEE). Las páginas HTML se guardan sin modificar; el texto se extrae en la fase de indexación.
+
+### Artículos de Wikipedia
+
+Complementan el corpus como fuente de contexto (son fuentes terciarias: para los hechos clave conviene citar el documento original). Se eligen a mano, por hito, en [config/wikipedia.yaml](config/wikipedia.yaml):
+
+```bash
+python -m src.adquisicion.wikipedia                   # genera config/fuentes_wikipedia.yaml
+python -m src.adquisicion.descargar                   # descarga los artículos nuevos
+python -m src.adquisicion.wikipedia --explorar "Categoría:Crisis económicas"   # buscar candidatos
+python -m src.adquisicion.wikipedia --explorar "deuda soberana" --idioma es
+```
+
+- El script resuelve cada título con la API de MediaWiki (sigue redirecciones; descarta desambiguaciones y títulos inexistentes, e informa de ellos) y **fija la revisión** del artículo: Wikipedia cambia a diario y así la descarga es reproducible. Al volver a ejecutarlo conserva las revisiones ya fijadas; `--actualizar` las mueve a la vigente.
+- Con `completar_otro_idioma: true` añade también el artículo equivalente en el otro idioma, con los mismos hitos.
+- Cada entrada cita el enlace permanente de la revisión (`url`) y descarga la respuesta **JSON** de la API para esa revisión (`url_descarga`, `action=parse`): el HTML del artículo en `parse.text`, con título, `pageid`, `revid`, secciones y categorías. Licencia CC BY-SA 4.0.
+- Al indexar se quitan fichas, tablas, imágenes, llamadas a notas, avisos («[cita requerida]») y las secciones finales (Referencias, Véase también, Enlaces externos…).
 
 ## Normalización de series
 
@@ -101,6 +120,7 @@ El script extrae el texto de los 43 documentos, lo divide en fragmentos y guarda
 | Control de legibilidad | Proporción de palabras funcionales (*the*, *of*, *de*, *la*…): 0,2–0,5 en prosa, < 0,03 en texto con la codificación rota. Si una página baja de 0,10 se prueba pypdf y se queda el texto más legible (así se recupera el informe de la FDIC, que PyMuPDF lee como «ristory2of2the2iighties»); si aun así es ilegible, se descarta y se informa |
 | Limpieza de caracteres | Ligaduras Unicode («Gráﬁco» → «Gráfico»), caracteres de control y guiones blandos, en todos los formatos |
 | Extracción HTML | trafilatura (solo el contenido principal), más un filtro de los avisos y enlaces de navegación de cada web |
+| Extracción Wikipedia (JSON) | Del HTML de `parse.text` se quitan fichas, tablas, imágenes, llamadas a notas, avisos («[cita requerida]») y las secciones finales (Referencias, Véase también…); después se toman los párrafos y elementos de lista en orden, sin trafilatura (sus heurísticas descartaban listas y párrafos con muchos enlaces) |
 | Extracción TXT | Texto entre las marcas de inicio y fin de Project Gutenberg |
 | Fragmentación | Medida en **tokens del propio modelo**, no en caracteres (un texto con cifras o siglas tiene el doble de tokens por carácter que la prosa): ~250 tokens de objetivo, cortando al final de un párrafo siempre que se puede, y un máximo de 512 menos la cabecera. Si un párrafo es más largo, se corta entre oraciones y se repiten las últimas (~50 tokens) en el fragmento siguiente. Se descartan las tablas de cifras (menos de un 40 % de letras; las cifras se consultan en la SQLite) y el texto ilegible. La indexación se detiene si algún fragmento fuera a truncarse |
 | Embeddings | `intfloat/multilingual-e5-base` (768 dimensiones, hasta 512 tokens, multilingüe). Cada fragmento se codifica precedido del título, el autor y la fecha del documento, para que conserve su contexto |

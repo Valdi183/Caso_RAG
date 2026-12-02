@@ -1,0 +1,291 @@
+# Artículos de Wikipedia del corpus documental, agrupados por hito.
+#
+# Tras editar esta lista:
+#   python -m src.adquisicion.wikipedia     # genera config/fuentes_wikipedia.yaml (fija las revisiones)
+#   python -m src.adquisicion.descargar     # descarga los artículos nuevos
+#   python -m src.indexacion.indexar        # los añade a la base vectorial
+#
+# Formato de cada línea:   [es:|en:] Título exacto del artículo [hitos adicionales]
+#   - Sin prefijo, el artículo es de la Wikipedia en idioma_por_defecto.
+#   - Entre corchetes, otros hitos que también cubre: "Fondo Monetario Internacional [h3, h4, h5]".
+#   - Un artículo que aparece en varios grupos acumula sus hitos.
+#   - El grupo «transversal» reúne conceptos e instituciones de todo el periodo:
+#     ahí los hitos entre corchetes son obligatorios.
+#
+# Con completar_otro_idioma, cada artículo se añade también en el otro idioma
+# (si existe el equivalente enlazado desde Wikipedia), con los mismos hitos.
+# Para buscar candidatos:
+#   python -m src.adquisicion.wikipedia --explorar "Categoría:Crisis económicas"
+#   python -m src.adquisicion.wikipedia --explorar "deuda soberana" --idioma es
+#
+# Hitos (anexo 2 del enunciado):
+#   h1 Patrón oro, Primera Guerra Mundial y entreguerras
+#   h2 Gran Depresión, Bretton Woods y reconstrucción de posguerra
+#   h3 Crisis del petróleo, estanflación y deuda latinoamericana
+#   h4 Globalización, integración europea y creación del euro
+#   h5 Crisis de 2008, deuda europea, COVID-19 y pospandemia
+
+idioma_por_defecto: es
+completar_otro_idioma: true
+
+articulos:
+
+  h1:
+    - Patrón oro [h2]
+    - en:Gold exchange standard [h2]
+    - Pánico financiero de 1907
+    - Sistema de Reserva Federal [h2, h3, h4, h5]
+    - en:Federal Reserve Act
+    - en:Economic history of World War I
+    - Tratado de Versalles
+    - Las consecuencias económicas de la paz
+    - en:World War I reparations
+    - Plan Dawes
+    - Plan Young
+    - Ocupación del Ruhr
+    - Hiperinflación en la República de Weimar
+    - en:Depression of 1920–1921
+    - Felices años veinte
+    - en:Genoa Conference (1922)
+    - Banco de Pagos Internacionales [h2, h4, h5]
+    - Comunismo de guerra
+    - Nueva Política Económica
+    - en:Economy of the Russian Empire
+    - en:Economic history of the United Kingdom [h2, h3, h4]
+    - en:Interwar period
+    - Dictadura de Primo de Rivera
+
+  h2:
+    - Gran Depresión
+    - Crac del 29
+    - en:Causes of the Great Depression
+    - Ley Hawley-Smoot
+    - en:Creditanstalt
+    - en:Hoover Moratorium
+    - en:Emergency Banking Act of 1933
+    - en:Executive Order 6102
+    - en:Gold Reserve Act
+    - en:London Economic Conference
+    - en:Gold bloc
+    - en:Sterling area
+    - New Deal
+    - en:First New Deal
+    - en:Second New Deal
+    - Ley Glass-Steagall
+    - Corporación Federal de Seguro de Depósitos
+    - en:Social Security Act
+    - en:Recession of 1937–1938
+    - en:Great Depression in the United Kingdom
+    - en:Great Depression in France
+    - en:Great Depression in Latin America
+    - en:Economic history of Germany [h1, h3, h4]
+    - en:Economy of Nazi Germany
+    - Segunda República Española
+    - Teoría general del empleo, el interés y el dinero
+    - John Maynard Keynes [h1]
+    - Keynesianismo [h3]
+    - Ley de Préstamo y Arriendo
+    - en:Military production during World War II
+    - Conferencia de Bretton Woods
+    - Sistema de Bretton Woods [h3]
+    - Fondo Monetario Internacional [h3, h4, h5]
+    - Banco Mundial [h3, h4]
+    - Banco Internacional de Reconstrucción y Fomento
+    - Acuerdo General sobre Aranceles Aduaneros y Comercio [h3, h4]
+    - en:Bancor
+    - Harry Dexter White
+    - Plan Marshall
+    - Plan Morgenthau
+    - Organización Europea para la Cooperación Económica
+    - Unión Europea de Pagos
+    - Declaración Schuman [h4]
+    - Comunidad Europea del Carbón y del Acero [h4]
+    - Tratados de Roma [h4]
+    - Comunidad Económica Europea [h3, h4]
+    - Asociación Europea de Libre Comercio [h4]
+    - Milagro económico alemán
+    - Milagro económico italiano
+    - Milagro económico japonés
+    - Edad de oro del capitalismo
+    - Estado del bienestar [h3]
+    - en:Beveridge Report
+    - Consenso de posguerra [h3]
+    - Dilema de Triffin [h3]
+    - en:London Gold Pool [h3]
+    - Comisión Económica para América Latina y el Caribe [h3]
+    - Industrialización por sustitución de importaciones [h3]
+    - Consejo de Ayuda Mutua Económica [h4]
+    - Economía de España durante el período de autarquía
+    - Plan de Estabilización de 1959
+    - Milagro económico español
+    - Planes de Desarrollo Económico y Social
+    - en:Pact of Madrid
+
+  h3:
+    - Crisis del petróleo de 1973
+    - Crisis del petróleo de 1979
+    - en:1970s energy crisis
+    - Organización de Países Exportadores de Petróleo [h5]
+    - en:Nixon shock
+    - en:Smithsonian Agreement
+    - en:Petrodollar recycling
+    - en:Snake in the tunnel [h4]
+    - Sistema Monetario Europeo [h4]
+    - Estanflación [h5]
+    - en:Volcker shock
+    - Paul Volcker
+    - Monetarismo
+    - Milton Friedman [h2]
+    - Curva de Phillips
+    - en:Early 1980s recession
+    - en:1973–1975 recession
+    - en:Winter of Discontent
+    - en:1976 sterling crisis
+    - Reaganomics [h4]
+    - Thatcherismo [h4]
+    - Neoliberalismo [h4]
+    - Crisis de la deuda latinoamericana
+    - Década perdida de América Latina
+    - Plan Baker
+    - Plan Brady [h4]
+    - Consenso de Washington [h4]
+    - Hiperinflación en Argentina
+    - Crisis económica en Bolivia (1982-1985)
+    - en:1980s oil glut
+    - Acuerdo del Plaza [h4]
+    - Acuerdo del Louvre [h4]
+    - Lunes negro (1987) [h4]
+    - en:Savings and loan crisis [h4]
+    - Burbuja financiera e inmobiliaria en Japón [h4]
+    - Reforma económica china [h4, h5]
+    - Pactos de la Moncloa
+    - Transición española
+    - Reconversión industrial en España [h4]
+    - en:Economy of Spain [h4, h5]
+    - en:Economic history of Chile [h4]
+    - Gran Moderación [h4]
+
+  h4:
+    - Globalización [h5]
+    - en:Economic globalization [h5]
+    - Acta Única Europea
+    - Mercado interior de la Unión Europea
+    - Jacques Delors
+    - Tratado de Maastricht
+    - Criterios de convergencia
+    - Unión Económica y Monetaria de la Unión Europea [h5]
+    - Euro [h5]
+    - Eurozona [h5]
+    - Banco Central Europeo [h5]
+    - Instituto Monetario Europeo
+    - Pacto de Estabilidad y Crecimiento [h5]
+    - en:European Exchange Rate Mechanism
+    - Miércoles Negro
+    - en:Euro convergence criteria
+    - en:History of the euro
+    - Adhesión de España a las Comunidades Europeas
+    - Peseta [h1, h2, h3]
+    - Crisis económica de 1993 en España
+    - Burbuja inmobiliaria en España [h5]
+    - en:2004 enlargement of the European Union
+    - Reunificación de Alemania
+    - Disolución de la Unión Soviética
+    - Terapia de choque
+    - Organización Mundial del Comercio [h5]
+    - Ronda Uruguay
+    - Tratado de Libre Comercio de América del Norte
+    - Mercosur
+    - Crisis financiera asiática
+    - Crisis financiera rusa de 1998
+    - Efecto tequila
+    - Crisis económica en Argentina (1998-2002)
+    - Crisis de diciembre de 2001 en Argentina
+    - Corralito
+    - Long-Term Capital Management
+    - Burbuja puntocom
+    - Década perdida (Japón)
+    - Tigres asiáticos
+    - BRICS [h5]
+    - en:Global saving glut [h5]
+    - en:Global imbalances [h5]
+    - en:Chinese economic reform
+    - en:China and the World Trade Organization
+
+  h5:
+    - Crisis financiera de 2008
+    - Gran Recesión
+    - Crisis de las hipotecas subprime
+    - Burbuja inmobiliaria de los Estados Unidos
+    - Quiebra de Lehman Brothers
+    - Lehman Brothers
+    - Troubled Asset Relief Program
+    - en:Emergency Economic Stabilization Act of 2008
+    - en:American Recovery and Reinvestment Act of 2009
+    - Expansión cuantitativa
+    - Ley Dodd-Frank de Reforma de Wall Street y Protección al Consumidor
+    - Basilea III
+    - en:Subprime mortgage crisis solutions debate
+    - en:Causes of the 2000s United States housing bubble
+    - en:Financial Crisis Inquiry Commission
+    - Crisis de la deuda soberana europea
+    - Crisis de la deuda soberana en Grecia
+    - Troika europea
+    - Fondo Europeo de Estabilidad Financiera
+    - Mecanismo Europeo de Estabilidad
+    - en:Outright Monetary Transactions
+    - Unión bancaria europea
+    - Crisis económica española (2008-2014)
+    - Crisis inmobiliaria española de 2008-2014
+    - Reestructuración del sistema financiero en España
+    - Rescate bancario español
+    - Fondo de Reestructuración Ordenada Bancaria
+    - Sareb
+    - en:Post-2008 Irish banking crisis
+    - en:2010–2014 Portuguese financial crisis
+    - en:2012–2013 Cypriot financial crisis
+    - en:2008–2011 Icelandic financial crisis
+    - en:Euro area crisis
+    - Brexit
+    - Guerra comercial entre China y Estados Unidos
+    - Recesión por la pandemia de COVID-19
+    - Impacto socioeconómico de la pandemia de COVID-19
+    - Next Generation EU
+    - Plan de Recuperación, Transformación y Resiliencia
+    - en:Coronavirus Aid, Relief, and Economic Security Act
+    - en:2021–2023 inflation surge
+    - en:2020–2023 global chip shortage
+    - en:2021–2023 global supply chain crisis
+    - en:2021–2023 global energy crisis
+    - en:Economic impact of the Russian invasion of Ukraine
+    - en:2022–2023 food crises
+    - en:2023 United States banking crisis
+    - en:Collapse of Silicon Valley Bank
+    - en:Credit Suisse
+    - Tipo de interés negativo
+    - en:Secular stagnation
+
+  transversal:
+    - Historia económica de España [h1, h2, h3, h4, h5]
+    - en:Economic history of the United States [h1, h2, h3, h4, h5]
+    - en:Economic history of Europe [h1, h2, h3, h4, h5]
+    - en:Economic history of the world [h1, h2, h3, h4, h5]
+    - Banco de España [h1, h2, h3, h4, h5]
+    - Banco de Inglaterra [h1, h2, h3]
+    - Banco central [h1, h2, h3, h4, h5]
+    - Política monetaria [h2, h3, h4, h5]
+    - Inflación [h1, h3, h5]
+    - Hiperinflación [h1, h3]
+    - Deflación [h2, h5]
+    - Crisis financiera [h1, h2, h3, h4, h5]
+    - Pánico bancario [h1, h2, h5]
+    - Ciclo económico [h2, h3, h5]
+    - Recesión [h2, h3, h5]
+    - Tipo de cambio [h2, h3, h4]
+    - Deuda soberana [h3, h5]
+    - en:List of economic crises [h1, h2, h3, h4, h5]
+    - en:List of recessions in the United States [h1, h2, h3, h4, h5]
+    - Dólar estadounidense [h2, h3, h4]
+    - en:International monetary systems [h1, h2, h3, h4]
+    - Libre comercio [h2, h4]
+    - Proteccionismo [h1, h2, h5]
+    - Historia de la Unión Europea [h2, h4, h5]
