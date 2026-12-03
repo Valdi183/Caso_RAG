@@ -30,6 +30,8 @@ completar_otro_idioma: false
 articulos:
 
   h1:
+    - Papiermark
+    - Rentenmark
     - Patrón oro [h2]
     - Patrón oro [h2]
     - Pánico financiero de 1907
@@ -111,6 +113,10 @@ articulos:
     - Pactos de Madrid de 1953
 
   h3:
+    - Crítica de Lucas
+    - Robert Lucas
+    - Yen [h4]
+    - Sistema financiero global [h2, h4]
     - Crisis del petróleo de 1973
     - Crisis del petróleo de 1979
     - Crisis energética de los setenta
@@ -151,6 +157,10 @@ articulos:
     - Gran Moderación [h4]
 
   h4:
+    - Controles de capital
+    - Ley de Convertibilidad del Austral
+    - Megacanje
+    - Historia de la deuda externa argentina [h3, h5]
     - Globalización [h5]
     - Globalización de la economía [h5]
     - Acta Única Europea
@@ -192,6 +202,12 @@ articulos:
     - Reforma económica china
 
   h5:
+    - Aranceles del Día de la Liberación
+    - Aranceles en la segunda presidencia de Donald Trump
+    - Colapso bursátil de 2025
+    - Juicio de los fondos buitre contra Argentina
+    - Crisis económica en Argentina (2018-presente)
+    - Economía de la República Popular China [h4]
     - Crisis financiera de 2008
     - Gran Recesión
     - Crisis de las hipotecas subprime

@@ -6,12 +6,12 @@ Generado por `python -m src.evaluacion.cobertura` con `tests/preguntas_cobertura
 
 | Hito | completa | parcial | insuficiente |
 |---|---|---|---|
-| h1 | 5 | 1 | 0 |
+| h1 | 6 | 0 | 0 |
 | h2 | 12 | 0 | 0 |
-| h3 | 9 | 3 | 0 |
-| h4 | 10 | 3 | 0 |
-| h5 | 11 | 2 | 1 |
-| **Total** | **40** | **7** | **1** |
+| h3 | 12 | 0 | 0 |
+| h4 | 12 | 1 | 0 |
+| h5 | 13 | 0 | 1 |
+| **Total** | **46** | **1** | **1** |
 
 Preguntas sin respuesta esperada (el asistente debe decir que no lo sabe): n01 → sin respaldo, n02 → sin respaldo, n03 → sin respaldo
 
@@ -23,10 +23,10 @@ Preguntas sin respuesta esperada (el asistente debe decir que no lo sabe): n01 �
 *Pone a prueba: hito, dato concreto*
 
 Claves: 4/4 en `wp_es_patron_oro`
-- ✅ Bretton Woods → `doc_bde_velarde_1959`, `wp_es_banco_de_pagos_internacionales`, `wp_es_historia_economica_de_los_estados_unidos`, `wp_es_inflacion` y 25 más
-- ✅ 1944 → `wp_es_banco_de_inglaterra`, `wp_es_banco_de_pagos_internacionales`, `wp_es_hiperinflacion`, `wp_es_john_maynard_keynes` y 25 más
-- ✅ Fondo Monetario Internacional / FMI → `doc_bde_malo_1959`, `doc_bde_velarde_1959`, `doc_bce_informe_2012`, `doc_bde_informe_2020` y 69 más
-- ✅ Banco Internacional de Reconstrucción y Fomento / BIRF / Banco Mundial → `doc_bde_velarde_1959`, `doc_bce_informe_2012`, `doc_bde_informe_2020`, `wp_es_banco_de_espana` y 35 más
+- ✅ Bretton Woods → `doc_bde_velarde_1959`, `wp_es_banco_de_pagos_internacionales`, `wp_es_historia_economica_de_los_estados_unidos`, `wp_es_inflacion` y 28 más
+- ✅ 1944 → `wp_es_banco_de_inglaterra`, `wp_es_banco_de_pagos_internacionales`, `wp_es_hiperinflacion`, `wp_es_john_maynard_keynes` y 27 más
+- ✅ Fondo Monetario Internacional / FMI → `doc_bde_malo_1959`, `doc_bde_velarde_1959`, `doc_bce_informe_2012`, `doc_bde_informe_2020` y 77 más
+- ✅ Banco Internacional de Reconstrucción y Fomento / BIRF / Banco Mundial → `doc_bde_velarde_1959`, `doc_bce_informe_2012`, `doc_bde_informe_2020`, `wp_es_banco_de_espana` y 43 más
 
 ### u02 · completa · h2 · basico
 
@@ -39,17 +39,17 @@ Claves: 4/4 en `wp_es_crac_del_29`
 - ✅ Martes Negro → `wp_es_felices_anos_veinte`, `wp_es_crac_del_29`, `wp_es_gran_depresion`, `wp_es_lunes_negro_1987`
 - ✅ 29 de octubre de 1929 / 29 de octubre → `wp_es_nueva_politica_economica`, `wp_es_crac_del_29`, `wp_es_gran_depresion`, `wp_es_harry_dexter_white` y 4 más
 
-### u03 · parcial · h3 · basico
+### u03 · completa · h3 · basico
 
 **¿Qué anunció Richard Nixon el 15 de agosto de 1971 y qué consecuencias inmediatas tuvo sobre el sistema monetario internacional?**
 *Pone a prueba: hito + causa-efecto*
 
-Claves: 4/5 en `wp_es_nixon_shock`
+Claves: 5/5 en `wp_es_nixon_shock`, `wp_es_sistema_financiero_global`
 - ✅ 15 de agosto de 1971 → `wp_es_crisis_del_petroleo_de_1973`, `wp_es_nixon_shock`, `wp_es_paul_volcker`
-- ✅ convertibilidad → `wp_es_banco_de_inglaterra`, `wp_es_conferencia_de_genova`, `wp_es_hiperinflacion`, `wp_es_historia_economica_de_espana` y 15 más
+- ✅ convertibilidad → `wp_es_banco_de_inglaterra`, `wp_es_conferencia_de_genova`, `wp_es_hiperinflacion`, `wp_es_historia_economica_de_espana` y 20 más
 - ✅ congelación de salarios / congelación de precios / congelación de los precios / congelación de salarios y precios → `wp_es_historia_economica_de_espana`, `wp_es_plan_de_estabilizacion_de_1959`, `wp_es_nixon_shock`
-- ✅ recargo / arancel del 10 / sobretasa → `doc_bde_informe_2022`, `wp_es_historia_economica_de_alemania`, `wp_es_fondo_monetario_internacional`, `wp_es_nixon_shock` y 2 más
-- ❌ Acuerdo Smithsoniano / Smithsonian / Acuerdos Smithsonianos
+- ✅ recargo / arancel del 10 / sobretasa → `doc_bde_informe_2022`, `wp_es_historia_economica_de_alemania`, `wp_es_fondo_monetario_internacional`, `wp_es_nixon_shock` y 3 más
+- ✅ Acuerdo Smithsoniano / Smithsonian / Acuerdos Smithsonianos → `wp_es_sistema_financiero_global`, `wp_es_yen`
 
 ### u04 · completa · h4 · basico
 
@@ -69,8 +69,8 @@ Claves: 5/5 en `wp_es_gran_recesion`
 - ✅ Lehman Brothers → `doc_bce_informe_2012`, `wp_es_economia_de_espana`, `wp_es_gran_moderacion`, `wp_es_burbuja_inmobiliaria_en_espana` y 11 más
 - ✅ 15 de septiembre de 2008 → `wp_es_crisis_de_las_hipotecas_subprime`, `wp_es_crisis_financiera_de_2007_2008`, `wp_es_gran_recesion`, `wp_es_lehman_brothers` y 1 más
 - ✅ Bear Stearns → `wp_es_burbuja_inmobiliaria_de_los_estados_unidos`, `wp_es_crisis_de_las_hipotecas_subprime`, `wp_es_crisis_financiera_de_2007_2008`, `wp_es_gran_recesion` y 1 más
-- ✅ JPMorgan / JP Morgan / J.P. Morgan / J. P. Morgan → `wp_es_hiperinflacion_en_la_republica_de_weimar`, `wp_es_historia_economica_de_la_primera_guerra_mundial`, `wp_es_plan_young`, `wp_es_panico_financiero_de_1907` y 7 más
-- ✅ Barclays → `wp_es_gran_recesion`, `wp_es_lehman_brothers`, `wp_es_quiebra_de_lehman_brothers`, `wp_es_reestructuracion_del_sistema_financiero_en_espana` y 1 más
+- ✅ JPMorgan / JP Morgan / J.P. Morgan / J. P. Morgan → `wp_es_hiperinflacion_en_la_republica_de_weimar`, `wp_es_historia_economica_de_la_primera_guerra_mundial`, `wp_es_plan_young`, `wp_es_panico_financiero_de_1907` y 9 más
+- ✅ Barclays → `wp_es_colapso_bursatil_de_2025`, `wp_es_gran_recesion`, `wp_es_lehman_brothers`, `wp_es_quiebra_de_lehman_brothers` y 2 más
 
 ### u06 · completa · h5 · basico
 
@@ -94,16 +94,16 @@ Datos: 2/2
 - ✅ WB_PIB_REAL_CREC · CHN · 2020 → 2020: 2,34 (% anual)
 - ✅ WB_PIB_REAL_CREC · USA · 2020 → 2020: -2,08 (% anual)
 
-### u08 · parcial · h1 · complejo
+### u08 · completa · h1 · complejo
 
 **Durante la hiperinflación alemana de 1923, ¿a cuántos marcos de papel se cambiaba un dólar en su peor momento? ¿Qué tipo de conversión se fijó al introducir el Rentenmark y en qué respaldo se apoyaba?**
 *Pone a prueba: cifra extrema + mecanismo*
 
-Claves: 3/4 en `wp_es_hiperinflacion`, `wp_es_crisis_de_las_hipotecas_subprime` (en todo el corpus: 4/4)
-- ✅ 4,2 billones / 4.2 billones / 4 200 000 000 000 / 4.200.000.000.000 → `wp_es_crisis_de_las_hipotecas_subprime`
-- ⚠️ Rentenmark → `wp_es_hiperinflacion_en_la_republica_de_weimar`, `wp_es_milagro_economico_aleman`
-- ✅ un billón de marcos / 1 billón de marcos / 1 000 000 000 000 / 1.000.000.000.000 → `wp_es_hiperinflacion`, `wp_es_reparaciones_de_la_primera_guerra_mundial`
-- ✅ hipoteca sobre / hipotecas sobre / tierras agrícolas / terrenos agrícolas → `doc_pactos_moncloa_1977`, `wp_es_hiperinflacion`, `wp_es_historia_economica_de_los_estados_unidos`, `wp_es_john_maynard_keynes` y 10 más
+Claves: 4/4 en `wp_es_rentenmark`, `wp_es_hiperinflacion_en_la_republica_de_weimar`
+- ✅ 4,2 billones / 4.2 billones / 4 200 000 000 000 / 4.200.000.000.000 → `wp_es_rentenmark`, `wp_es_crisis_de_las_hipotecas_subprime`
+- ✅ Rentenmark → `wp_es_hiperinflacion_en_la_republica_de_weimar`, `wp_es_papiermark`, `wp_es_rentenmark`, `wp_es_milagro_economico_aleman`
+- ✅ un billón de marcos / 1 billón de marcos / 1 000 000 000 000 / 1.000.000.000.000 → `wp_es_hiperinflacion`, `wp_es_papiermark`, `wp_es_rentenmark`, `wp_es_reparaciones_de_la_primera_guerra_mundial`
+- ✅ hipoteca sobre / hipotecas sobre / tierras agrícolas / terrenos agrícolas → `doc_pactos_moncloa_1977`, `wp_es_hiperinflacion`, `wp_es_hiperinflacion_en_la_republica_de_weimar`, `wp_es_historia_economica_de_los_estados_unidos` y 13 más
 
 Datos: 1/1
 - ✅ JST_TIPO_CAMBIO_USD · DEU · 1923 → 1923: 0,53 (unidades de moneda nacional histórica por dólar)
@@ -114,10 +114,10 @@ Datos: 1/1
 *Pone a prueba: multisalto entre dos eventos*
 
 Claves: 5/5 en `wp_es_paul_volcker`, `wp_es_crisis_de_la_deuda_latinoamericana`
-- ✅ Volcker → `wp_es_hiperinflacion`, `wp_es_ley_glass_steagall`, `wp_es_crisis_de_ahorros_y_prestamos`, `wp_es_curva_de_phillips` y 4 más
+- ✅ Volcker → `wp_es_hiperinflacion`, `wp_es_ley_glass_steagall`, `wp_es_sistema_financiero_global`, `wp_es_crisis_de_ahorros_y_prestamos` y 5 más
 - ✅ fondos federales → `doc_bce_informe_2012`, `wp_es_sistema_de_la_reserva_federal`, `wp_es_lunes_negro_1987`, `wp_es_paul_volcker` y 1 más
-- ✅ 20 % / 20 por ciento / 19,1 % / 19,5 % → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_comunismo_de_guerra` y 52 más
-- ✅ México → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_banco_de_espana` y 41 más
+- ✅ 20 % / 20 por ciento / 19,1 % / 19,5 % → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_comunismo_de_guerra` y 61 más
+- ✅ México → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_banco_de_espana` y 50 más
 - ✅ agosto de 1982 → `wp_es_crisis_de_la_deuda_latinoamericana`, `wp_es_transicion_espanola`
 
 Datos: 1/1
@@ -128,12 +128,12 @@ Datos: 1/1
 **Compara el Plan de Estabilización español de 1959 con los Pactos de la Moncloa de 1977. contexto macroeconómico, nivel de inflación en cada momento, objetivos y principales medidas.**
 *Pone a prueba: comparativa, historia económica española*
 
-Claves: 6/6 en `wp_es_historia_economica_de_espana`, `wp_es_economia_de_espana`
-- ✅ Plan de Estabilización → `doc_bde_malo_1959`, `doc_bde_velarde_1959`, `wp_es_banco_de_espana`, `wp_es_hiperinflacion` y 9 más
+Claves: 6/6 en `wp_es_historia_economica_de_espana`, `doc_bde_malo_1959`
+- ✅ Plan de Estabilización → `doc_bde_malo_1959`, `doc_bde_velarde_1959`, `wp_es_banco_de_espana`, `wp_es_hiperinflacion` y 10 más
 - ✅ Pactos de la Moncloa → `doc_bde_malo_1959`, `doc_pactos_moncloa_1977`, `wp_es_historia_economica_de_espana`, `wp_es_economia_de_espana` y 2 más
 - ✅ 60 pesetas → `wp_es_historia_economica_de_espana`, `wp_es_plan_de_estabilizacion_de_1959`
-- ✅ Fondo Monetario Internacional / FMI / OECE → `doc_bde_malo_1959`, `doc_bde_velarde_1959`, `doc_bce_informe_2012`, `doc_bde_informe_2020` y 72 más
-- ✅ moderación salarial / 22 % / banda salarial / aumentos salariales → `doc_bde_informe_2022`, `wp_es_historia_economica_de_espana`, `wp_es_nueva_politica_economica`, `wp_es_causas_de_la_gran_depresion` y 16 más
+- ✅ Fondo Monetario Internacional / FMI / OECE → `doc_bde_malo_1959`, `doc_bde_velarde_1959`, `doc_bce_informe_2012`, `doc_bde_informe_2020` y 80 más
+- ✅ moderación salarial / 22 % / banda salarial / aumentos salariales → `doc_bde_informe_2022`, `wp_es_historia_economica_de_espana`, `wp_es_nueva_politica_economica`, `wp_es_causas_de_la_gran_depresion` y 17 más
 - ✅ 26,4 % / 24,5 % / 47 % / 44,7 % → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_historia_economica_de_espana` y 10 más
 
 Datos: 2/2
@@ -145,41 +145,41 @@ Datos: 2/2
 **En la crisis del Sistema Monetario Europeo de 1992-93, ¿qué monedas abandonaron el mecanismo de cambios, qué papel tuvo la política del Bundesbank tras la reunificación y cómo se modificaron las bandas de fluctuación en agosto de 1993?**
 *Pone a prueba: causa-efecto, varios actores*
 
-Claves: 7/7 en `wp_es_mecanismo_de_tipos_de_cambio`, `doc_bce_informe_2012`
-- ✅ Sistema Monetario Europeo → `doc_cvce_espana_ce`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_banco_de_espana` y 6 más
-- ✅ libra esterlina / libra → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_banco_de_inglaterra` y 24 más
+Claves: 7/7 en `wp_es_mecanismo_de_tipos_de_cambio`, `wp_es_sistema_financiero_global`
+- ✅ Sistema Monetario Europeo → `doc_cvce_espana_ce`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_banco_de_espana` y 7 más
+- ✅ libra esterlina / libra → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_banco_de_inglaterra` y 26 más
 - ✅ lira → `wp_es_mecanismo_de_tipos_de_cambio`
-- ✅ Bundesbank → `doc_bce_informe_2012`, `wp_es_hiperinflacion`, `wp_es_historia_economica_de_alemania`, `wp_es_reunificacion_alemana` y 2 más
+- ✅ Bundesbank → `doc_bce_informe_2012`, `wp_es_hiperinflacion`, `wp_es_historia_economica_de_alemania`, `wp_es_sistema_financiero_global` y 3 más
 - ✅ reunificación → `doc_bde_malo_1959`, `wp_es_historia_economica_de_alemania`, `wp_es_plan_young`, `wp_es_reparaciones_de_la_primera_guerra_mundial` y 7 más
-- ✅ 15 % / ±15 / más o menos 15 → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_crisis_financiera` y 34 más
-- ✅ agosto de 1993 → `wp_es_sistema_monetario_europeo`, `wp_es_mecanismo_de_tipos_de_cambio`
+- ✅ 15 % / ±15 / más o menos 15 → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_crisis_financiera` y 37 más
+- ✅ agosto de 1993 → `wp_es_sistema_monetario_europeo`, `wp_es_ley_de_convertibilidad_del_austral`, `wp_es_mecanismo_de_tipos_de_cambio`
 
 ### u12 · parcial · h4 · complejo
 
 **Durante la crisis asiática de 1997-98, ¿por qué Malasia rechazó el programa del FMI y optó por controles de capital? ¿Qué concluyó la evidencia empírica posterior sobre esa decisión frente a la de Tailandia, Indonesia y Corea del Sur?**
 *Pone a prueba: debate académico + comparativa*
 
-Claves: 6/7 en `wp_es_crisis_financiera_asiatica`, `wp_es_globalizacion_de_la_economia`
-- ✅ Malasia → `doc_bce_informe_2012`, `wp_es_organizacion_de_paises_exportadores_de_petroleo`, `wp_es_brics`, `wp_es_crisis_financiera_asiatica` y 2 más
-- ✅ controles de capital / control de capitales / controles de capitales / control de capital → `doc_bde_malo_1959`, `wp_es_sistema_monetario_europeo`, `wp_es_crisis_economica_en_mexico_de_1994`, `wp_es_globalizacion_de_la_economia` y 4 más
-- ✅ Mahathir → `wp_es_crisis_financiera_asiatica`
+Claves: 6/7 en `wp_es_controles_de_capital`, `doc_bce_informe_2012`
+- ✅ Malasia → `doc_bce_informe_2012`, `wp_es_organizacion_de_paises_exportadores_de_petroleo`, `wp_es_brics`, `wp_es_controles_de_capital` y 4 más
+- ✅ controles de capital / control de capitales / controles de capitales / control de capital → `doc_bde_malo_1959`, `wp_es_sistema_financiero_global`, `wp_es_sistema_monetario_europeo`, `wp_es_controles_de_capital` y 6 más
+- ✅ Mahathir → `wp_es_controles_de_capital`, `wp_es_crisis_financiera_asiatica`
 - ❌ Kaplan
-- ✅ Tailandia → `doc_bce_informe_2012`, `wp_es_banco_mundial`, `wp_es_brics`, `wp_es_crisis_financiera_asiatica` y 3 más
-- ✅ Indonesia → `doc_bce_informe_2012`, `wp_es_banco_internacional_de_reconstruccion_y_fomento`, `wp_es_banco_mundial`, `wp_es_milagro_economico_japones` y 9 más
-- ✅ Corea del Sur → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_inflacion` y 16 más
+- ✅ Tailandia → `doc_bce_informe_2012`, `wp_es_banco_mundial`, `wp_es_brics`, `wp_es_crisis_financiera_asiatica` y 5 más
+- ✅ Indonesia → `doc_bce_informe_2012`, `wp_es_banco_internacional_de_reconstruccion_y_fomento`, `wp_es_banco_mundial`, `wp_es_milagro_economico_japones` y 11 más
+- ✅ Corea del Sur → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_inflacion` y 20 más
 
-### u13 · parcial · h3, h4 · complejo
+### u13 · completa · h3, h4 · complejo
 
 **¿Qué acordaron el Acuerdo del Plaza (1985) y el Acuerdo del Louvre (1987)? ¿Cuánto se apreció el yen frente al dólar entre ambos, y qué relación se ha establecido entre esa apreciación y la burbuja de activos japonesa de finales de los 80?**
 *Pone a prueba: multisalto + cifras de tipo de cambio*
 
-Claves: 4/6 en `wp_es_acuerdo_del_plaza`
-- ✅ Acuerdo del Plaza / Acuerdos del Plaza → `wp_es_acuerdo_del_louvre`, `wp_es_acuerdo_del_plaza`, `wp_es_paul_volcker`, `wp_es_decada_perdida_japon`
+Claves: 6/6 en `wp_es_yen`, `wp_es_acuerdo_del_louvre`
+- ✅ Acuerdo del Plaza / Acuerdos del Plaza / Acuerdo de Plaza → `wp_es_acuerdo_del_louvre`, `wp_es_acuerdo_del_plaza`, `wp_es_paul_volcker`, `wp_es_yen` y 1 más
 - ✅ Acuerdo del Louvre / Acuerdos del Louvre → `wp_es_acuerdo_del_louvre`, `wp_es_acuerdo_del_plaza`
-- ✅ yen → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_sistema_monetario_internacional` y 6 más
-- ❌ 240 yenes / 242 yenes / 235 yenes / 250 yenes
-- ❌ 150 yenes / 153 yenes / 120 yenes / 140 yenes
-- ✅ burbuja → `doc_bce_informe_2012`, `wp_es_banco_de_inglaterra`, `wp_es_crisis_financiera`, `wp_es_felices_anos_veinte` y 34 más
+- ✅ yen → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_sistema_monetario_internacional` y 8 más
+- ✅ 240 yenes / 242 yenes / 235 yenes / 250 yenes → `wp_es_yen`
+- ✅ 150 yenes / 153 yenes / 120 yenes / 140 yenes → `wp_es_yen`
+- ✅ burbuja → `doc_bce_informe_2012`, `wp_es_banco_de_inglaterra`, `wp_es_crisis_financiera`, `wp_es_felices_anos_veinte` y 38 más
 
 Datos: 1/1
 - ✅ JST_TIPO_CAMBIO_USD · JPN · 1985–1987 → 1985: 200,50, 1986: 159,10, 1987: 123,50 (unidades de moneda nacional histórica por dólar)
@@ -189,11 +189,11 @@ Datos: 1/1
 **Compara la Gran Depresión (1929-33) y la Gran Recesión (2007-09) en EE. UU. en cuanto a caída acumulada del PIB real, tasa de paro máxima y respuesta monetaria y fiscal. ¿Qué lecciones de la primera se aplicaron explícitamente en la segunda?**
 *Pone a prueba: comparativa numérica entre épocas*
 
-Claves: 7/7 en `wp_es_gran_recesion`, `wp_es_interes_negativo`
-- ✅ Gran Depresión → `wp_es_banco_de_inglaterra`, `wp_es_crisis_financiera`, `wp_es_felices_anos_veinte`, `wp_es_historia_economica_de_alemania` y 63 más
-- ✅ Gran Recesión → `wp_es_causas_de_la_gran_depresion`, `wp_es_deflacion`, `wp_es_fondo_monetario_internacional`, `wp_es_historia_de_la_union_europea` y 22 más
-- ✅ 25 % / 24,9 % / 25 por ciento → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_crisis_financiera` y 46 más
-- ✅ 10 % / 10 por ciento → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_banco_de_inglaterra` y 58 más
+Claves: 7/7 en `wp_es_gran_recesion`, `wp_es_deflacion`
+- ✅ Gran Depresión → `wp_es_banco_de_inglaterra`, `wp_es_crisis_financiera`, `wp_es_felices_anos_veinte`, `wp_es_historia_economica_de_alemania` y 68 más
+- ✅ Gran Recesión → `wp_es_causas_de_la_gran_depresion`, `wp_es_deflacion`, `wp_es_fondo_monetario_internacional`, `wp_es_historia_de_la_union_europea` y 24 más
+- ✅ 25 % / 24,9 % / 25 por ciento → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_crisis_financiera` y 54 más
+- ✅ 10 % / 10 por ciento → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_banco_de_inglaterra` y 66 más
 - ✅ Bernanke → `doc_bde_informe_2022`, `wp_es_crisis_financiera`, `wp_es_causas_de_la_gran_depresion`, `wp_es_keynesianismo` y 6 más
 - ✅ expansión cuantitativa / flexibilización cuantitativa / quantitative easing / flexibilización monetaria → `doc_bde_informe_2022`, `wp_es_deflacion`, `wp_es_politica_monetaria`, `wp_es_monetarismo` y 2 más
 - ✅ Ley de Reinversión y Recuperación / American Recovery / estímulo fiscal / plan de estímulo → `doc_bde_informe_2020`, `wp_es_aumento_de_la_inflacion_de_2021_2023`, `wp_es_crisis_financiera_de_2007_2008`, `wp_es_gran_recesion` y 1 más
@@ -204,19 +204,19 @@ Datos: 4/4
 - ✅ WB_DESEMPLEO · USA · 2007–2010 → 2007: 4,62, 2008: 5,78, 2009: 9,25, 2010: 9,63 (% de la población activa)
 - ✅ WB_PIB_REAL_CREC · USA · 2007–2009 → 2007: 2,00, 2008: 0,11, 2009: -2,58 (% anual)
 
-### u15 · parcial · h4, h5 · complejo
+### u15 · completa · h4, h5 · complejo
 
 **Sobre la crisis argentina de 2001, ¿cómo funcionaba la Ley de Convertibilidad, qué fue el "corralito" y cuál fue el importe aproximado de la deuda en default? ¿En qué se diferenciaron las reestructuraciones de 2005 y 2020?**
 *Pone a prueba: mecanismo + seguimiento temporal largo*
 
-Claves: 5/7 en `wp_es_corralito`
-- ✅ Ley de Convertibilidad / convertibilidad → `wp_es_banco_de_inglaterra`, `wp_es_conferencia_de_genova`, `wp_es_hiperinflacion`, `wp_es_historia_economica_de_espana` y 15 más
-- ✅ un peso igual a un dólar / un peso por dólar / uno a uno / 1 a 1 → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_conferencia_de_genova` y 29 más
-- ✅ corralito → `wp_es_banco_de_espana`, `wp_es_crisis_financiera`, `wp_es_panico_bancario`, `wp_es_fondo_monetario_internacional` y 8 más
-- ✅ default / cesación de pagos / suspensión de pagos → `wp_es_crisis_financiera`, `wp_es_economia_de_espana_durante_el_periodo_de_autarquia`, `wp_es_gran_depresion`, `wp_es_plan_de_estabilizacion_de_1959` y 10 más
-- ✅ 93 000 millones / 93.000 millones / 95 000 millones / 95.000 millones → `doc_pactos_moncloa_1977`, `wp_es_historia_economica_de_alemania`, `wp_es_ocupacion_del_ruhr`, `wp_es_tratado_de_versalles_1919` y 12 más
-- ❌ canje de 2005 / reestructuración de 2005 / reestructuración de la deuda de 2005 / canje de deuda de 2005
-- ❌ reestructuración de 2020 / canje de 2020 / reestructuración de la deuda de 2020 / canje de deuda de 2020
+Claves: 7/7 en `wp_es_historia_de_la_deuda_externa_argentina`
+- ✅ Ley de Convertibilidad / convertibilidad → `wp_es_banco_de_inglaterra`, `wp_es_conferencia_de_genova`, `wp_es_hiperinflacion`, `wp_es_historia_economica_de_espana` y 20 más
+- ✅ un peso igual a un dólar / un peso por dólar / uno a uno / 1 a 1 → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_conferencia_de_genova` y 33 más
+- ✅ corralito → `wp_es_banco_de_espana`, `wp_es_crisis_financiera`, `wp_es_panico_bancario`, `wp_es_fondo_monetario_internacional` y 11 más
+- ✅ default / cesación de pagos / suspensión de pagos → `wp_es_crisis_financiera`, `wp_es_economia_de_espana_durante_el_periodo_de_autarquia`, `wp_es_gran_depresion`, `wp_es_plan_de_estabilizacion_de_1959` y 15 más
+- ✅ 93 000 millones / 93.000 millones / 95 000 millones / 95.000 millones → `doc_pactos_moncloa_1977`, `wp_es_historia_economica_de_alemania`, `wp_es_ocupacion_del_ruhr`, `wp_es_tratado_de_versalles_1919` y 14 más
+- ✅ canje de 2005 / reestructuración de 2005 / reestructuración de la deuda de 2005 / canje de deuda de 2005 → `wp_es_historia_de_la_deuda_externa_argentina`, `wp_es_juicio_de_los_fondos_buitre_contra_argentina`
+- ✅ reestructuración de 2020 / canje de 2020 / reestructuración de la deuda de 2020 / canje de deuda de 2020 → `wp_es_historia_de_la_deuda_externa_argentina`, `wp_es_crisis_economica_en_argentina_1998_2002`, `wp_es_crisis_economica_en_argentina_2018_presente`
 
 ### u16 · completa · h5 · complejo
 
@@ -224,9 +224,9 @@ Claves: 5/7 en `wp_es_corralito`
 *Pone a prueba: cifras precisas de crisis reciente*
 
 Claves: 3/3 en `doc_bce_informe_2012`, `wp_es_euro`
-- ✅ PSI / participación del sector privado / Private Sector Involvement → `doc_bce_informe_2012`, `wp_es_reforma_economica_china`
+- ✅ PSI / participación del sector privado / Private Sector Involvement → `doc_bce_informe_2012`, `wp_es_sistema_financiero_global`, `wp_es_reforma_economica_china`
 - ✅ 53,5 % / 53,5 / 53.5 → `wp_es_euro`, `wp_es_crisis_de_la_deuda_soberana_en_grecia`, `wp_es_crisis_del_euro`
-- ✅ quita → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `wp_es_plan_brady`, `wp_es_euro` y 3 más
+- ✅ quita → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `wp_es_historia_de_la_deuda_externa_argentina`, `wp_es_plan_brady` y 5 más
 
 Datos: 1/1
 - ✅ ES_DEUDA_PUBLICA · GRC · 2010–2019 → 2010: 147,80, 2011: 175,10, 2012: 164,10, 2013: 180,40, 2014: 182,70, 2015: 179,60 (% del PIB)
@@ -243,27 +243,27 @@ Claves: 5/5 en `doc_bce_informe_2012`, `wp_es_crisis_economica_espanola_2008_201
 - ✅ Operaciones Monetarias de Compraventa / operaciones monetarias sin restricciones / OMT → `doc_bce_informe_2012`, `wp_es_operaciones_monetarias_sin_restricciones`
 - ✅ Instrumento para la Protección de la Transmisión / instrumento de protección de la transmisión / TPI → `doc_bce_informe_2012`, `doc_bde_informe_2022`
 
-### u18 · parcial · h3 · complejo
+### u18 · completa · h3 · complejo
 
 **Tras la estanflación de los años 70, ¿cómo cambió la crítica de Lucas el uso de la curva de Phillips en la política económica? ¿Qué papel tuvo ese cambio en la adopción de bancos centrales independientes y objetivos de inflación en los 80 y 90?**
 *Pone a prueba: historia del pensamiento económico + política*
 
-Claves: 4/5 en `wp_es_curva_de_phillips`, `doc_bce_informe_2012`
-- ❌ crítica de Lucas
-- ✅ curva de Phillips → `wp_es_milton_friedman`, `wp_es_curva_de_phillips`, `wp_es_estanflacion`, `wp_es_neoliberalismo` y 1 más
-- ✅ expectativas racionales → `wp_es_ciclo_economico`, `wp_es_curva_de_phillips`, `wp_es_monetarismo`
-- ✅ independencia del banco central / bancos centrales independientes / banco central independiente / independencia de los bancos centrales → `doc_bce_informe_2012`, `wp_es_banco_central`, `wp_es_conferencia_de_genova`, `wp_es_gran_moderacion` y 2 más
-- ✅ objetivo de inflación / objetivos de inflación / metas de inflación / inflation targeting → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `wp_es_inflacion`
+Claves: 5/5 en `wp_es_robert_lucas`, `doc_bce_informe_2012`
+- ✅ crítica de Lucas → `wp_es_critica_de_lucas`, `wp_es_robert_lucas`
+- ✅ curva de Phillips → `wp_es_milton_friedman`, `wp_es_critica_de_lucas`, `wp_es_curva_de_phillips`, `wp_es_estanflacion` y 3 más
+- ✅ expectativas racionales → `wp_es_ciclo_economico`, `wp_es_curva_de_phillips`, `wp_es_monetarismo`, `wp_es_robert_lucas`
+- ✅ independencia del banco central / bancos centrales independientes / banco central independiente / independencia de los bancos centrales → `doc_bce_informe_2012`, `wp_es_banco_central`, `wp_es_conferencia_de_genova`, `wp_es_gran_moderacion` y 3 más
+- ✅ objetivo de inflación / objetivos de inflación / metas de inflación / inflation targeting → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `wp_es_inflacion`, `wp_es_crisis_economica_en_argentina_2018_presente`
 
 ### u19 · completa · h5 · complejo
 
 **¿Qué máximos de inflación interanual alcanzaron EE. UU. y la eurozona en el ciclo 2021-2023 y en qué meses? ¿Cómo evolucionó el debate sobre si era "transitoria", y cuándo empezaron la Fed y el BCE a subir tipos?**
 *Pone a prueba: datos recientes + cronología fina*
 
-Claves: 5/5 en `doc_bde_informe_2022`, `wp_es_inflacion_en_argentina`
-- ✅ 9,1 % / 9.1 % → `wp_es_inflacion_en_argentina`, `wp_es_disolucion_de_la_union_sovietica`, `wp_es_aumento_de_la_inflacion_de_2021_2023`, `wp_es_crisis_del_euro` y 1 más
-- ✅ 10,6 % / 10.6 % → `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_historia_economica_de_chile`, `wp_es_transicion_espanola`
-- ✅ transitoria / transitorio → `doc_pactos_moncloa_1977`, `doc_cvce_negociaciones`, `doc_cvce_firma_tratado`, `doc_bce_informe_2012` y 10 más
+Claves: 5/5 en `doc_bde_informe_2022`, `wp_es_historia_de_la_deuda_externa_argentina`
+- ✅ 9,1 % / 9.1 % → `wp_es_historia_de_la_deuda_externa_argentina`, `wp_es_inflacion_en_argentina`, `wp_es_disolucion_de_la_union_sovietica`, `wp_es_aumento_de_la_inflacion_de_2021_2023` y 2 más
+- ✅ 10,6 % / 10.6 % → `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_historia_de_la_deuda_externa_argentina`, `wp_es_historia_economica_de_chile` y 1 más
+- ✅ transitoria / transitorio → `doc_pactos_moncloa_1977`, `doc_cvce_negociaciones`, `doc_cvce_firma_tratado`, `doc_bce_informe_2012` y 12 más
 - ✅ marzo de 2022 → `doc_bde_informe_2022`, `wp_es_historia_economica_de_alemania`, `wp_es_crisis_energetica_mundial_de_2021_2023`, `wp_es_escasez_global_de_chips_2020_2023` y 1 más
 - ✅ julio de 2022 → `doc_bde_informe_2022`, `wp_es_euro`
 
@@ -271,28 +271,28 @@ Datos: 2/2
 - ✅ WB_INFLACION · USA · 2021–2023 → 2021: 4,70, 2022: 8,00, 2023: 4,12 (% anual)
 - ✅ ES_INFLACION · ESTAT:EA20 · 2021–2023 → 2021: 2,60, 2022: 8,40, 2023: 5,40 (% anual)
 
-### u20 · parcial · h5 · complejo
+### u20 · completa · h5 · complejo
 
 **En 2025, la administración Trump impuso una nueva oleada de aranceles. ¿Qué nivel alcanzó el arancel efectivo medio de EE. UU. según las estimaciones de entonces, cómo se compara con el de la época de la ley Smoot-Hawley y cuál es la situación más reciente?**
 *Pone a prueba: actualidad "hasta hoy" + comparación histórica*
 
-Claves: 3/4 en `wp_es_impacto_socioeconomico_de_la_pandemia_de_covid_19`, `wp_es_gran_depresion`
-- ✅ Trump → `wp_es_banco_internacional_de_reconstruccion_y_fomento`, `wp_es_historia_de_la_union_europea`, `wp_es_neoliberalismo`, `wp_es_organizacion_de_paises_exportadores_de_petroleo` y 6 más
-- ❌ Día de la Liberación / Liberation Day
-- ✅ arancel efectivo / tipo arancelario efectivo / arancel medio efectivo / tasa arancelaria efectiva → `wp_es_gran_depresion`, `wp_es_ley_hawley_smoot`
-- ✅ Smoot-Hawley / Hawley-Smoot → `wp_es_historia_economica_de_los_estados_unidos`, `wp_es_plan_young`, `wp_es_proteccionismo`, `wp_es_crac_del_29` y 6 más
+Claves: 4/4 en `wp_es_aranceles_en_la_segunda_presidencia_de_donald_trump`, `wp_es_impacto_socioeconomico_de_la_pandemia_de_covid_19`
+- ✅ Trump → `wp_es_banco_internacional_de_reconstruccion_y_fomento`, `wp_es_historia_de_la_union_europea`, `wp_es_historia_de_la_deuda_externa_argentina`, `wp_es_neoliberalismo` y 10 más
+- ✅ Día de la Liberación / Liberation Day → `wp_es_aranceles_del_dia_de_la_liberacion`, `wp_es_aranceles_en_la_segunda_presidencia_de_donald_trump`, `wp_es_colapso_bursatil_de_2025`
+- ✅ arancel efectivo / tipo arancelario efectivo / arancel medio efectivo / tasa arancelaria efectiva → `wp_es_gran_depresion`, `wp_es_ley_hawley_smoot`, `wp_es_aranceles_en_la_segunda_presidencia_de_donald_trump`
+- ✅ Smoot-Hawley / Hawley-Smoot → `wp_es_historia_economica_de_los_estados_unidos`, `wp_es_plan_young`, `wp_es_proteccionismo`, `wp_es_crac_del_29` y 7 más
 
 ### p01 · completa · h1 · basico
 
 **¿Qué desencadenó el pánico financiero de 1907 en Estados Unidos y qué institución se creó como consecuencia?**
 *Pone a prueba: causa-efecto, origen de la Reserva Federal*
 
-Claves: 5/5 en `wp_es_panico_financiero_de_1907`, `wp_es_causas_de_la_gran_depresion`
-- ✅ pánico de 1907 / pánico financiero de 1907 → `wp_es_crisis_financiera`, `wp_es_panico_financiero_de_1907`, `wp_es_causas_de_la_gran_depresion`, `wp_es_crac_del_29`
-- ✅ Knickerbocker → `wp_es_panico_financiero_de_1907`
-- ✅ Morgan → `wp_es_hiperinflacion_en_la_republica_de_weimar`, `wp_es_historia_economica_de_la_primera_guerra_mundial`, `wp_es_plan_young`, `wp_es_panico_financiero_de_1907` y 9 más
-- ✅ Reserva Federal → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_banco_central` y 51 más
-- ✅ 1913 → `wp_es_comunismo_de_guerra`, `wp_es_felices_anos_veinte`, `wp_es_historia_economica_de_la_primera_guerra_mundial`, `wp_es_john_maynard_keynes` y 10 más
+Claves: 5/5 en `wp_es_sistema_financiero_global`
+- ✅ pánico de 1907 / pánico financiero de 1907 → `wp_es_crisis_financiera`, `wp_es_panico_financiero_de_1907`, `wp_es_causas_de_la_gran_depresion`, `wp_es_crac_del_29` y 1 más
+- ✅ Knickerbocker → `wp_es_panico_financiero_de_1907`, `wp_es_sistema_financiero_global`
+- ✅ Morgan → `wp_es_hiperinflacion_en_la_republica_de_weimar`, `wp_es_historia_economica_de_la_primera_guerra_mundial`, `wp_es_plan_young`, `wp_es_panico_financiero_de_1907` y 12 más
+- ✅ Reserva Federal → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_banco_central` y 55 más
+- ✅ 1913 → `wp_es_comunismo_de_guerra`, `wp_es_felices_anos_veinte`, `wp_es_historia_economica_de_la_primera_guerra_mundial`, `wp_es_john_maynard_keynes` y 12 más
 
 ### p02 · completa · h1 · basico
 
@@ -301,10 +301,10 @@ Claves: 5/5 en `wp_es_panico_financiero_de_1907`, `wp_es_causas_de_la_gran_depre
 
 Claves: 5/5 en `wp_es_plan_dawes`
 - ✅ Plan Dawes → `wp_es_felices_anos_veinte`, `wp_es_ocupacion_del_ruhr`, `wp_es_plan_dawes`, `wp_es_plan_young` y 3 más
-- ✅ 1924 → `wp_es_conferencia_de_genova`, `wp_es_dictadura_de_primo_de_rivera`, `wp_es_felices_anos_veinte`, `wp_es_nueva_politica_economica` y 10 más
+- ✅ 1924 → `wp_es_conferencia_de_genova`, `wp_es_dictadura_de_primo_de_rivera`, `wp_es_felices_anos_veinte`, `wp_es_nueva_politica_economica` y 12 más
 - ✅ Plan Young → `wp_es_banco_de_pagos_internacionales`, `wp_es_plan_dawes`, `wp_es_plan_young`, `wp_es_reparaciones_de_la_primera_guerra_mundial`
-- ✅ 1929 → `wp_es_conferencia_de_genova`, `wp_es_crisis_financiera`, `wp_es_dictadura_de_primo_de_rivera`, `wp_es_felices_anos_veinte` y 39 más
-- ✅ reparaciones → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `wp_es_banco_de_pagos_internacionales`, `wp_es_felices_anos_veinte` y 19 más
+- ✅ 1929 → `wp_es_conferencia_de_genova`, `wp_es_crisis_financiera`, `wp_es_dictadura_de_primo_de_rivera`, `wp_es_felices_anos_veinte` y 44 más
+- ✅ reparaciones → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `wp_es_banco_de_pagos_internacionales`, `wp_es_felices_anos_veinte` y 21 más
 
 ### p03 · completa · h1 · basico
 
@@ -312,7 +312,7 @@ Claves: 5/5 en `wp_es_plan_dawes`
 *Pone a prueba: concepto + contexto*
 
 Claves: 3/3 en `wp_es_comunismo_de_guerra`
-- ✅ Nueva Política Económica / NEP → `wp_es_comunismo_de_guerra`, `wp_es_historia_economica_de_los_estados_unidos`, `wp_es_nueva_politica_economica`, `wp_es_crisis_economica_en_bolivia_1982_1985`
+- ✅ Nueva Política Económica / NEP → `wp_es_comunismo_de_guerra`, `wp_es_historia_economica_de_los_estados_unidos`, `wp_es_nueva_politica_economica`, `wp_es_crisis_economica_en_bolivia_1982_1985` y 1 más
 - ✅ 1921 → `wp_es_banco_de_espana`, `wp_es_banco_de_inglaterra`, `wp_es_comunismo_de_guerra`, `wp_es_dictadura_de_primo_de_rivera` y 11 más
 - ✅ comunismo de guerra → `wp_es_comunismo_de_guerra`, `wp_es_nueva_politica_economica`
 
@@ -322,10 +322,10 @@ Claves: 3/3 en `wp_es_comunismo_de_guerra`
 *Pone a prueba: cronología del patrón oro*
 
 Claves: 4/4 en `wp_es_patron_oro`
-- ✅ patrón oro → `wp_es_banco_central`, `wp_es_banco_de_inglaterra`, `wp_es_conferencia_de_genova`, `wp_es_hiperinflacion_en_la_republica_de_weimar` y 16 más
-- ✅ 1925 → `wp_es_conferencia_de_genova`, `wp_es_dictadura_de_primo_de_rivera`, `wp_es_felices_anos_veinte`, `wp_es_john_maynard_keynes` y 16 más
+- ✅ patrón oro → `wp_es_banco_central`, `wp_es_banco_de_inglaterra`, `wp_es_conferencia_de_genova`, `wp_es_hiperinflacion_en_la_republica_de_weimar` y 18 más
+- ✅ 1925 → `wp_es_conferencia_de_genova`, `wp_es_dictadura_de_primo_de_rivera`, `wp_es_felices_anos_veinte`, `wp_es_john_maynard_keynes` y 17 más
 - ✅ Churchill → `wp_es_patron_oro`, `wp_es_acuerdos_de_bretton_woods`, `wp_es_causas_de_la_gran_depresion`, `wp_es_consenso_de_posguerra` y 6 más
-- ✅ 1931 → `wp_es_banco_de_espana`, `wp_es_banco_de_inglaterra`, `wp_es_conferencia_de_genova`, `wp_es_crisis_financiera` y 27 más
+- ✅ 1931 → `wp_es_banco_de_espana`, `wp_es_banco_de_inglaterra`, `wp_es_conferencia_de_genova`, `wp_es_crisis_financiera` y 29 más
 
 ### p05 · completa · h1 · basico
 
@@ -334,8 +334,8 @@ Claves: 4/4 en `wp_es_patron_oro`
 
 Claves: 3/3 en `wp_es_john_maynard_keynes`
 - ✅ consecuencias económicas de la paz → `wp_es_john_maynard_keynes`, `wp_es_las_consecuencias_economicas_de_la_paz`
-- ✅ Tratado de Versalles / Versalles → `wp_es_banco_de_pagos_internacionales`, `wp_es_hiperinflacion`, `wp_es_hiperinflacion_en_la_republica_de_weimar`, `wp_es_historia_economica_de_alemania` y 12 más
-- ✅ reparaciones → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `wp_es_banco_de_pagos_internacionales`, `wp_es_felices_anos_veinte` y 19 más
+- ✅ Tratado de Versalles / Versalles → `wp_es_banco_de_pagos_internacionales`, `wp_es_hiperinflacion`, `wp_es_hiperinflacion_en_la_republica_de_weimar`, `wp_es_historia_economica_de_alemania` y 13 más
+- ✅ reparaciones → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `wp_es_banco_de_pagos_internacionales`, `wp_es_felices_anos_veinte` y 21 más
 
 ### p06 · completa · h2 · basico
 
@@ -354,9 +354,9 @@ Claves: 4/4 en `wp_es_new_deal`
 *Pone a prueba: proteccionismo de entreguerras*
 
 Claves: 3/3 en `wp_es_historia_economica_de_los_estados_unidos`
-- ✅ Hawley-Smoot / Smoot-Hawley → `wp_es_historia_economica_de_los_estados_unidos`, `wp_es_plan_young`, `wp_es_proteccionismo`, `wp_es_crac_del_29` y 6 más
-- ✅ 1930 → `doc_bde_malo_1959`, `doc_bde_velarde_1959`, `wp_es_banco_de_pagos_internacionales`, `wp_es_crisis_financiera` y 39 más
-- ✅ represalia / represalias → `wp_es_historia_economica_de_los_estados_unidos`, `wp_es_proteccionismo`, `wp_es_tratado_de_versalles_1919`, `wp_es_gran_depresion` y 7 más
+- ✅ Hawley-Smoot / Smoot-Hawley → `wp_es_historia_economica_de_los_estados_unidos`, `wp_es_plan_young`, `wp_es_proteccionismo`, `wp_es_crac_del_29` y 7 más
+- ✅ 1930 → `doc_bde_malo_1959`, `doc_bde_velarde_1959`, `wp_es_banco_de_pagos_internacionales`, `wp_es_crisis_financiera` y 43 más
+- ✅ represalia / represalias → `wp_es_historia_economica_de_los_estados_unidos`, `wp_es_proteccionismo`, `wp_es_tratado_de_versalles_1919`, `wp_es_gran_depresion` y 9 más
 
 ### p08 · completa · h2 · basico
 
@@ -365,7 +365,7 @@ Claves: 3/3 en `wp_es_historia_economica_de_los_estados_unidos`
 
 Claves: 3/3 en `wp_es_plan_marshall`
 - ✅ Plan Marshall → `wp_es_historia_economica_de_alemania`, `wp_es_reparaciones_de_la_primera_guerra_mundial`, `wp_es_acuerdos_de_bretton_woods`, `wp_es_banco_mundial` y 10 más
-- ✅ 13 000 millones / 13.000 millones / 12 000 millones / 12.000 millones → `wp_es_new_deal`, `wp_es_plan_marshall`, `wp_es_crisis_de_la_deuda_latinoamericana`, `wp_es_escasez_global_de_chips_2020_2023` y 1 más
+- ✅ 13 000 millones / 13.000 millones / 12 000 millones / 12.000 millones → `wp_es_new_deal`, `wp_es_plan_marshall`, `wp_es_crisis_de_la_deuda_latinoamericana`, `wp_es_historia_de_la_deuda_externa_argentina` y 2 más
 - ✅ Organización Europea para la Cooperación Económica / OECE → `doc_bde_velarde_1959`, `wp_es_banco_de_espana`, `wp_es_organizacion_europea_para_la_cooperacion_economica`, `wp_es_plan_marshall` y 2 más
 
 ### p09 · completa · h2 · basico
@@ -375,7 +375,7 @@ Claves: 3/3 en `wp_es_plan_marshall`
 
 Claves: 4/4 en `wp_es_economia_de_espana_durante_el_periodo_de_autarquia`
 - ✅ autarquía → `doc_bde_malo_1959`, `wp_es_historia_economica_de_alemania`, `wp_es_historia_economica_de_espana`, `wp_es_proteccionismo` y 11 más
-- ✅ racionamiento / cartillas de racionamiento → `wp_es_comunismo_de_guerra`, `wp_es_historia_economica_de_espana`, `wp_es_nueva_politica_economica`, `wp_es_economia_de_espana_durante_el_periodo_de_autarquia` y 8 más
+- ✅ racionamiento / cartillas de racionamiento → `wp_es_comunismo_de_guerra`, `wp_es_historia_economica_de_espana`, `wp_es_nueva_politica_economica`, `wp_es_economia_de_espana_durante_el_periodo_de_autarquia` y 9 más
 - ✅ Instituto Nacional de Industria / INI → `doc_bde_informe_2020`, `wp_es_historia_economica_de_espana`, `wp_es_economia_de_espana_durante_el_periodo_de_autarquia`, `wp_es_milagro_economico_espanol` y 1 más
 - ✅ estraperlo / mercado negro → `wp_es_comunismo_de_guerra`, `wp_es_hiperinflacion`, `wp_es_economia_de_espana_durante_el_periodo_de_autarquia`, `wp_es_harry_dexter_white` y 6 más
 
@@ -386,7 +386,7 @@ Claves: 4/4 en `wp_es_economia_de_espana_durante_el_periodo_de_autarquia`
 
 Claves: 4/4 en `wp_es_milagro_economico_espanol`
 - ✅ milagro económico español / desarrollismo → `wp_es_inflacion`, `wp_es_economia_de_espana_durante_el_periodo_de_autarquia`, `wp_es_edad_de_oro_del_capitalismo`, `wp_es_keynesianismo` y 5 más
-- ✅ turismo → `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_historia_economica_de_espana`, `wp_es_banco_mundial` y 15 más
+- ✅ turismo → `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_historia_economica_de_espana`, `wp_es_banco_mundial` y 16 más
 - ✅ emigración / remesas → `doc_bde_velarde_1959`, `doc_pactos_moncloa_1977`, `doc_bce_informe_2012`, `wp_es_historia_economica_de_espana` y 21 más
 - ✅ Planes de Desarrollo / Plan de Desarrollo → `wp_es_historia_economica_de_espana`, `wp_es_banco_internacional_de_reconstruccion_y_fomento`, `wp_es_milagro_economico_espanol`, `wp_es_planes_de_desarrollo_de_espana`
 
@@ -399,10 +399,10 @@ Datos: 1/1
 *Pone a prueba: concepto teórico + consecuencia histórica*
 
 Claves: 4/4 en `wp_es_dilema_de_triffin`
-- ✅ Triffin → `wp_es_bancor`, `wp_es_dilema_de_triffin`
-- ✅ liquidez → `doc_bde_malo_1959`, `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022` y 52 más
-- ✅ déficit → `doc_bde_malo_1959`, `doc_bde_velarde_1959`, `doc_pactos_moncloa_1977`, `doc_bce_informe_2012` y 93 más
-- ✅ Bretton Woods → `doc_bde_velarde_1959`, `wp_es_banco_de_pagos_internacionales`, `wp_es_historia_economica_de_los_estados_unidos`, `wp_es_inflacion` y 25 más
+- ✅ Triffin → `wp_es_bancor`, `wp_es_dilema_de_triffin`, `wp_es_sistema_financiero_global`
+- ✅ liquidez → `doc_bde_malo_1959`, `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022` y 57 más
+- ✅ déficit → `doc_bde_malo_1959`, `doc_bde_velarde_1959`, `doc_pactos_moncloa_1977`, `doc_bce_informe_2012` y 101 más
+- ✅ Bretton Woods → `doc_bde_velarde_1959`, `wp_es_banco_de_pagos_internacionales`, `wp_es_historia_economica_de_los_estados_unidos`, `wp_es_inflacion` y 28 más
 
 ### p12 · completa · h2, h4 · basico
 
@@ -420,8 +420,8 @@ Claves: 3/3 en `wp_es_comunidad_europea_del_carbon_y_del_acero`
 *Pone a prueba: concepto*
 
 Claves: 2/2 en `wp_es_milton_friedman`
-- ✅ estanflación → `wp_es_john_maynard_keynes`, `wp_es_estado_del_bienestar`, `wp_es_keynesianismo`, `wp_es_milton_friedman` y 9 más
-- ✅ curva de Phillips → `wp_es_milton_friedman`, `wp_es_curva_de_phillips`, `wp_es_estanflacion`, `wp_es_neoliberalismo` y 1 más
+- ✅ estanflación → `wp_es_john_maynard_keynes`, `wp_es_estado_del_bienestar`, `wp_es_keynesianismo`, `wp_es_milton_friedman` y 10 más
+- ✅ curva de Phillips → `wp_es_milton_friedman`, `wp_es_critica_de_lucas`, `wp_es_curva_de_phillips`, `wp_es_estanflacion` y 3 más
 
 ### p14 · completa · h3 · basico
 
@@ -429,8 +429,8 @@ Claves: 2/2 en `wp_es_milton_friedman`
 *Pone a prueba: causa + serie de precios*
 
 Claves: 2/2 en `wp_es_historia_economica_de_espana`
-- ✅ crisis del petróleo de 1979 / segunda crisis del petróleo → `wp_es_historia_economica_de_espana`, `wp_es_crisis_del_petroleo_de_1979`, `wp_es_transicion_espanola`, `wp_es_burbuja_inmobiliaria_en_espana`
-- ✅ Revolución iraní / revolución islámica / Irán → `doc_bce_informe_2012`, `wp_es_historia_economica_de_espana`, `wp_es_conferencia_de_bretton_woods`, `wp_es_produccion_militar_durante_la_segunda_guerra_mundial` y 9 más
+- ✅ crisis del petróleo de 1979 / segunda crisis del petróleo → `wp_es_historia_economica_de_espana`, `wp_es_crisis_del_petroleo_de_1979`, `wp_es_transicion_espanola`, `wp_es_yen` y 1 más
+- ✅ Revolución iraní / revolución islámica / Irán → `doc_bce_informe_2012`, `wp_es_historia_economica_de_espana`, `wp_es_conferencia_de_bretton_woods`, `wp_es_produccion_militar_durante_la_segunda_guerra_mundial` y 11 más
 
 Datos: 1/1
 - ✅ FRED_PETROLEO_WTI · MERCADO:INTERNACIONAL · 1978–1981 → 1978: 14,85, 1979: 22,40, 1980: 37,38, 1981: 36,67 (US$ corrientes por barril)
@@ -441,11 +441,11 @@ Datos: 1/1
 *Pone a prueba: concepto + lista de medidas*
 
 Claves: 5/5 en `wp_es_consenso_de_washington`
-- ✅ Consenso de Washington → `wp_es_hiperinflacion`, `wp_es_fondo_monetario_internacional`, `wp_es_consenso_de_washington`, `wp_es_estanflacion` y 4 más
+- ✅ Consenso de Washington → `wp_es_hiperinflacion`, `wp_es_fondo_monetario_internacional`, `wp_es_consenso_de_washington`, `wp_es_estanflacion` y 6 más
 - ✅ Williamson → `wp_es_consenso_de_washington`, `wp_es_neoliberalismo`, `wp_es_globalizacion`
-- ✅ disciplina fiscal → `doc_bce_informe_2012`, `doc_bde_informe_2022`, `wp_es_consenso_de_washington`, `wp_es_pacto_de_estabilidad_y_crecimiento` y 2 más
-- ✅ privatización / privatizaciones → `wp_es_hiperinflacion`, `wp_es_historia_economica_de_alemania`, `wp_es_economia_de_la_alemania_nazi`, `wp_es_milton_friedman` y 15 más
-- ✅ liberalización comercial / liberalización del comercio → `doc_bde_informe_2020`, `wp_es_john_maynard_keynes`, `wp_es_proteccionismo`, `wp_es_acuerdos_de_bretton_woods` y 6 más
+- ✅ disciplina fiscal → `doc_bce_informe_2012`, `doc_bde_informe_2022`, `wp_es_consenso_de_washington`, `wp_es_ley_de_convertibilidad_del_austral` y 3 más
+- ✅ privatización / privatizaciones → `wp_es_hiperinflacion`, `wp_es_historia_economica_de_alemania`, `wp_es_economia_de_la_alemania_nazi`, `wp_es_milton_friedman` y 17 más
+- ✅ liberalización comercial / liberalización del comercio → `doc_bde_informe_2020`, `wp_es_john_maynard_keynes`, `wp_es_proteccionismo`, `wp_es_acuerdos_de_bretton_woods` y 7 más
 
 ### p16 · completa · h3 · basico
 
@@ -465,7 +465,7 @@ Datos: 2/2
 Claves: 4/4 en `wp_es_reconversion_industrial`
 - ✅ reconversión industrial → `wp_es_milagro_economico_espanol`, `wp_es_planes_de_desarrollo_de_espana`, `wp_es_economia_de_espana`, `wp_es_reconversion_industrial` y 1 más
 - ✅ siderurgia / siderúrgico → `wp_es_felices_anos_veinte`, `wp_es_historia_economica_de_alemania`, `wp_es_historia_economica_de_los_estados_unidos`, `wp_es_john_maynard_keynes` y 13 más
-- ✅ naval / astilleros → `doc_cvce_espana_ce`, `wp_es_banco_de_inglaterra`, `wp_es_comunismo_de_guerra`, `wp_es_historia_economica_de_espana` y 14 más
+- ✅ naval / astilleros → `doc_cvce_espana_ce`, `wp_es_banco_de_inglaterra`, `wp_es_comunismo_de_guerra`, `wp_es_historia_economica_de_espana` y 15 más
 - ✅ Solchaga / Boyer → `doc_bde_malo_1959`, `wp_es_reconversion_industrial`
 
 ### p18 · completa · h3 · complejo
@@ -474,8 +474,8 @@ Claves: 4/4 en `wp_es_reconversion_industrial`
 *Pone a prueba: caso latinoamericano concreto*
 
 Claves: 4/4 en `wp_es_terapia_de_choque`
-- ✅ Bolivia → `wp_es_hiperinflacion`, `wp_es_inflacion`, `wp_es_periodo_de_entreguerras`, `wp_es_conferencia_de_bretton_woods` y 11 más
-- ✅ hiperinflación → `wp_es_hiperinflacion`, `wp_es_hiperinflacion_en_la_republica_de_weimar`, `wp_es_historia_economica_de_alemania`, `wp_es_historia_economica_de_la_primera_guerra_mundial` y 21 más
+- ✅ Bolivia → `wp_es_hiperinflacion`, `wp_es_inflacion`, `wp_es_periodo_de_entreguerras`, `wp_es_conferencia_de_bretton_woods` y 12 más
+- ✅ hiperinflación → `wp_es_hiperinflacion`, `wp_es_hiperinflacion_en_la_republica_de_weimar`, `wp_es_historia_economica_de_alemania`, `wp_es_historia_economica_de_la_primera_guerra_mundial` y 27 más
 - ✅ Decreto Supremo 21060 / Decreto 21060 / 21060 → `wp_es_crisis_economica_en_bolivia_1982_1985`, `wp_es_terapia_de_choque`
 - ✅ Sachs → `doc_bde_informe_2020`, `wp_es_brics`, `wp_es_crisis_financiera_asiatica`, `wp_es_disolucion_de_la_union_sovietica` y 10 más
 
@@ -485,9 +485,9 @@ Claves: 4/4 en `wp_es_terapia_de_choque`
 *Pone a prueba: cifras de los criterios*
 
 Claves: 4/4 en `wp_es_criterios_de_convergencia`
-- ✅ Maastricht → `doc_cvce_espana_ce`, `wp_es_banco_de_espana`, `wp_es_comunidad_economica_europea`, `wp_es_comunidad_europea_del_carbon_y_del_acero` y 15 más
-- ✅ 3 % → `doc_bde_malo_1959`, `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022` y 52 más
-- ✅ 60 % → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_comunismo_de_guerra` y 27 más
+- ✅ Maastricht → `doc_cvce_espana_ce`, `wp_es_banco_de_espana`, `wp_es_comunidad_economica_europea`, `wp_es_comunidad_europea_del_carbon_y_del_acero` y 16 más
+- ✅ 3 % → `doc_bde_malo_1959`, `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022` y 58 más
+- ✅ 60 % → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_comunismo_de_guerra` y 31 más
 - ✅ criterios de convergencia → `doc_bde_malo_1959`, `doc_bce_informe_2012`, `wp_es_historia_economica_de_espana`, `wp_es_criterios_de_convergencia` y 3 más
 
 ### p20 · completa · h4 · basico
@@ -497,7 +497,7 @@ Claves: 4/4 en `wp_es_criterios_de_convergencia`
 
 Claves: 3/3 en `doc_cvce_transicion_adhesion`
 - ✅ 1 de enero de 1986 → `doc_cvce_espana_ce`, `doc_cvce_transicion_adhesion`, `doc_cvce_negociaciones`, `doc_cvce_firma_tratado` y 4 más
-- ✅ Portugal → `doc_cvce_espana_ce`, `doc_cvce_transicion_adhesion`, `doc_cvce_negociaciones`, `doc_cvce_firma_tratado` y 42 más
+- ✅ Portugal → `doc_cvce_espana_ce`, `doc_cvce_transicion_adhesion`, `doc_cvce_negociaciones`, `doc_cvce_firma_tratado` y 43 más
 - ✅ 12 de junio de 1985 → `doc_cvce_transicion_adhesion`, `doc_cvce_negociaciones`, `wp_es_historia_economica_de_espana`, `wp_es_transicion_espanola` y 1 más
 
 ### p21 · completa · h4 · basico
@@ -516,7 +516,7 @@ Claves: 2/2 en `wp_es_banco_de_espana`
 
 Claves: 3/3 en `doc_bde_malo_1959`, `wp_es_crisis_economica_espanola_2008_2014`
 - ✅ crisis económica de 1993 / crisis de 1993 / recesión de 1993 → `wp_es_crisis_economica_espanola_2008_2014`
-- ✅ devaluación / devaluaciones → `doc_bde_malo_1959`, `wp_es_banco_central`, `wp_es_crisis_financiera`, `wp_es_hiperinflacion` y 43 más
+- ✅ devaluación / devaluaciones → `doc_bde_malo_1959`, `wp_es_banco_central`, `wp_es_crisis_financiera`, `wp_es_hiperinflacion` y 51 más
 - ✅ peseta → `doc_bde_malo_1959`, `doc_cvce_espana_ce`, `wp_es_banco_de_espana`, `wp_es_dictadura_de_primo_de_rivera` y 11 más
 
 Datos: 1/1
@@ -529,7 +529,7 @@ Datos: 1/1
 
 Claves: 3/3 en `wp_es_burbuja_puntocom`
 - ✅ puntocom → `wp_es_crisis_financiera`, `wp_es_crisis_del_petroleo_de_1979`, `wp_es_burbuja_inmobiliaria_en_espana`, `wp_es_burbuja_puntocom` y 1 más
-- ✅ Nasdaq / NASDAQ → `wp_es_burbuja_puntocom`, `wp_es_colapso_de_silicon_valley_bank`, `wp_es_crisis_de_las_hipotecas_subprime`, `wp_es_gran_recesion` y 3 más
+- ✅ Nasdaq / NASDAQ → `wp_es_burbuja_puntocom`, `wp_es_aranceles_en_la_segunda_presidencia_de_donald_trump`, `wp_es_colapso_bursatil_de_2025`, `wp_es_colapso_de_silicon_valley_bank` y 5 más
 - ✅ marzo de 2000 / 10 de marzo de 2000 → `wp_es_burbuja_puntocom`
 
 ### p24 · completa · h5 · complejo
@@ -538,7 +538,7 @@ Claves: 3/3 en `wp_es_burbuja_puntocom`
 *Pone a prueba: historia económica de España + dato*
 
 Claves: 3/3 en `wp_es_economia_de_espana`
-- ✅ burbuja inmobiliaria → `doc_bce_informe_2012`, `wp_es_crisis_financiera`, `wp_es_historia_economica_de_espana`, `wp_es_causas_de_la_gran_depresion` y 15 más
+- ✅ burbuja inmobiliaria → `doc_bce_informe_2012`, `wp_es_crisis_financiera`, `wp_es_historia_economica_de_espana`, `wp_es_causas_de_la_gran_depresion` y 16 más
 - ✅ cajas de ahorros / cajas de ahorro → `doc_pactos_moncloa_1977`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_banco_de_espana` y 14 más
 - ✅ 26 % / 26,9 % / 27 % / 26,1 % → `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_hiperinflacion_en_la_republica_de_weimar` y 26 más
 
@@ -554,7 +554,7 @@ Claves: 4/4 en `wp_es_reestructuracion_del_sistema_financiero_en_espana`
 - ✅ 100 000 millones / 100.000 millones / 100 000 millones de euros → `doc_pactos_moncloa_1977`, `wp_es_banco_internacional_de_reconstruccion_y_fomento`, `wp_es_burbuja_inmobiliaria_en_espana`, `wp_es_crisis_de_las_hipotecas_subprime` y 7 más
 - ✅ Fondo de Reestructuración Ordenada Bancaria / FROB → `wp_es_banco_de_espana`, `wp_es_economia_de_espana`, `wp_es_burbuja_inmobiliaria_en_espana`, `wp_es_crisis_del_euro` y 7 más
 - ✅ Sareb / SAREB / banco malo → `doc_bde_informe_2020`, `doc_bde_informe_2022`, `wp_es_burbuja_inmobiliaria_en_espana`, `wp_es_crisis_economica_espanola_2008_2014` y 5 más
-- ✅ Memorando de Entendimiento / memorando / MoU → `doc_bde_malo_1959`, `wp_es_harry_dexter_white`, `wp_es_plan_morgenthau`, `wp_es_adhesion_de_espana_a_las_comunidades_europeas` y 5 más
+- ✅ Memorando de Entendimiento / memorando / MoU → `doc_bde_malo_1959`, `wp_es_harry_dexter_white`, `wp_es_plan_morgenthau`, `wp_es_adhesion_de_espana_a_las_comunidades_europeas` y 6 más
 
 ### p26 · completa · h5 · basico
 
@@ -586,9 +586,9 @@ Datos: 1/1
 
 Claves: 4/4 en `doc_bde_informe_2022`
 - ✅ guerra en Ucrania / invasión de Ucrania → `doc_bde_informe_2022`, `wp_es_banco_mundial`, `wp_es_aumento_de_la_inflacion_de_2021_2023`, `wp_es_crisis_alimentaria_mundial_2022_2023` y 1 más
-- ✅ precios energéticos / precios de la energía / energía → `doc_pactos_moncloa_1977`, `doc_cvce_firma_tratado`, `doc_bce_informe_2012`, `doc_bde_informe_2020` y 51 más
-- ✅ tipos de interés → `doc_bde_malo_1959`, `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022` y 41 más
-- ✅ BCE / Banco Central Europeo → `doc_bde_malo_1959`, `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022` y 38 más
+- ✅ precios energéticos / precios de la energía / energía → `doc_pactos_moncloa_1977`, `doc_cvce_firma_tratado`, `doc_bce_informe_2012`, `doc_bde_informe_2020` y 55 más
+- ✅ tipos de interés → `doc_bde_malo_1959`, `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022` y 42 más
+- ✅ BCE / Banco Central Europeo → `doc_bde_malo_1959`, `doc_bce_informe_2012`, `doc_bde_informe_2020`, `doc_bde_informe_2022` y 39 más
 
 Datos: 1/1
 - ✅ ES_INFLACION · ESP · 2022 → 2022: 8,30 (% anual)
@@ -621,4 +621,4 @@ Claves: 1/2 en `wp_es_plan_marshall`
 
 Claves: 2/2 en `doc_bde_informe_2020`, `doc_pactos_moncloa_1977`
 - ✅ Soria → `doc_bde_informe_2020`, `wp_es_segunda_republica_espanola`
-- ✅ cooperativas agrícolas → `doc_pactos_moncloa_1977`
+- ✅ cooperativas agrícolas → `doc_pactos_moncloa_1977`, `wp_es_economia_de_la_republica_popular_china`

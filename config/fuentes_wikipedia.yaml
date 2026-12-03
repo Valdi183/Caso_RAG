@@ -418,6 +418,24 @@ fuentes:
   fichero: es_ocupacion_del_ruhr.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_papiermark
+  tipo: documento
+  titulo: Papiermark
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h1]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: Moneda alemana de 1914 a 1924 (revisión 171286940, 2026-01-02)'
+  url: https://es.wikipedia.org/w/index.php?title=Papiermark&oldid=171286940
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=171286940
+  pageid: 1226859
+  revision: 171286940
+  fecha_revision: '2026-01-02'
+  carpeta: wikipedia
+  fichero: es_papiermark.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_patron_oro
   tipo: documento
   titulo: Patrón oro
@@ -560,6 +578,24 @@ fuentes:
   fecha_revision: '2025-05-10'
   carpeta: wikipedia
   fichero: es_panico_financiero_de_1907.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_rentenmark
+  tipo: documento
+  titulo: Rentenmark
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h1]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: antigua moneda de la Repúbica de Weimar (revisión 167514432, 2025-05-20)'
+  url: https://es.wikipedia.org/w/index.php?title=Rentenmark&oldid=167514432
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=167514432
+  pageid: 2011773
+  revision: 167514432
+  fecha_revision: '2025-05-20'
+  carpeta: wikipedia
+  fichero: es_rentenmark.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_reparaciones_de_la_primera_guerra_mundial
@@ -1661,6 +1697,24 @@ fuentes:
   fichero: es_segunda_republica_espanola.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_sistema_financiero_global
+  tipo: documento
+  titulo: Sistema financiero global
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h2, h3, h4]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: visión general sobre el sistema financiero mundial (revisión 176130025, 2026-11-03)'
+  url: https://es.wikipedia.org/w/index.php?title=Sistema_financiero_global&oldid=176130025
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176130025
+  pageid: 5813939
+  revision: 176130025
+  fecha_revision: '2026-11-03'
+  carpeta: wikipedia
+  fichero: es_sistema_financiero_global.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_tasa_de_cambio
   tipo: documento
   titulo: Tasa de cambio
@@ -1950,6 +2004,24 @@ fuentes:
   fichero: es_crisis_energetica_de_los_setenta.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_critica_de_lucas
+  tipo: documento
+  titulo: Crítica de Lucas
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h3]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 173650296, 2026-05-26)
+  url: https://es.wikipedia.org/w/index.php?title=Cr%C3%ADtica_de_Lucas&oldid=173650296
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=173650296
+  pageid: 5610739
+  revision: 173650296
+  fecha_revision: '2026-05-26'
+  carpeta: wikipedia
+  fichero: es_critica_de_lucas.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_curva_de_phillips
   tipo: documento
   titulo: Curva de Phillips
@@ -2056,6 +2128,24 @@ fuentes:
   fecha_revision: '2024-08-21'
   carpeta: wikipedia
   fichero: es_gran_moderacion.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_historia_de_la_deuda_externa_argentina
+  tipo: documento
+  titulo: Historia de la deuda externa argentina
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h3, h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: historia del endeudamiento público en Argentina (revisión 176093344, 2026-11-01)'
+  url: https://es.wikipedia.org/w/index.php?title=Historia_de_la_deuda_externa_argentina&oldid=176093344
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176093344
+  pageid: 102944
+  revision: 176093344
+  fecha_revision: '2026-11-01'
+  carpeta: wikipedia
+  fichero: es_historia_de_la_deuda_externa_argentina.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_historia_economica_de_chile
@@ -2364,6 +2454,24 @@ fuentes:
   fichero: es_reforma_economica_china.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_robert_lucas
+  tipo: documento
+  titulo: Robert Lucas
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h3]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: economista estadounidense (revisión 166870108, 2025-04-15)'
+  url: https://es.wikipedia.org/w/index.php?title=Robert_Lucas&oldid=166870108
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=166870108
+  pageid: 222738
+  revision: 166870108
+  fecha_revision: '2025-04-15'
+  carpeta: wikipedia
+  fichero: es_robert_lucas.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_sistema_monetario_europeo
   tipo: documento
   titulo: Sistema Monetario Europeo
@@ -2416,6 +2524,24 @@ fuentes:
   fecha_revision: '2026-11-18'
   carpeta: wikipedia
   fichero: es_transicion_espanola.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_yen
+  tipo: documento
+  titulo: Yen
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h3, h4]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: unidad monetaria de Japón (revisión 172327720, 2026-03-03)'
+  url: https://es.wikipedia.org/w/index.php?title=Yen&oldid=172327720
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=172327720
+  pageid: 14026
+  revision: 172327720
+  fecha_revision: '2026-03-03'
+  carpeta: wikipedia
+  fichero: es_yen.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_acta_unica_europea
@@ -2524,6 +2650,24 @@ fuentes:
   fecha_revision: '2026-09-18'
   carpeta: wikipedia
   fichero: es_burbuja_puntocom.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_controles_de_capital
+  tipo: documento
+  titulo: Controles de capital
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h4]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 167519632, 2025-05-20)
+  url: https://es.wikipedia.org/w/index.php?title=Controles_de_capital&oldid=167519632
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=167519632
+  pageid: 4112431
+  revision: 167519632
+  fecha_revision: '2025-05-20'
+  carpeta: wikipedia
+  fichero: es_controles_de_capital.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_corralito
@@ -2724,6 +2868,24 @@ fuentes:
   fichero: es_decada_perdida_japon.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_economia_de_la_republica_popular_china
+  tipo: documento
+  titulo: Economía de la República Popular China
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: conjunto de actividades productivas desarrolladas en la República Popular China (revisión 176389077, 2026-11-20)'
+  url: https://es.wikipedia.org/w/index.php?title=Econom%C3%ADa_de_la_Rep%C3%BAblica_Popular_China&oldid=176389077
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176389077
+  pageid: 41374
+  revision: 176389077
+  fecha_revision: '2026-11-20'
+  carpeta: wikipedia
+  fichero: es_economia_de_la_republica_popular_china.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_euro
   tipo: documento
   titulo: Euro
@@ -2832,6 +2994,24 @@ fuentes:
   fichero: es_jacques_delors.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_ley_de_convertibilidad_del_austral
+  tipo: documento
+  titulo: Ley de Convertibilidad del Austral
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h4]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: ley argentina de 1991 (revisión 174038858, 2026-06-21)'
+  url: https://es.wikipedia.org/w/index.php?title=Ley_de_Convertibilidad_del_Austral&oldid=174038858
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=174038858
+  pageid: 1234315
+  revision: 174038858
+  fecha_revision: '2026-06-21'
+  carpeta: wikipedia
+  fichero: es_ley_de_convertibilidad_del_austral.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_long_term_capital_management
   tipo: documento
   titulo: Long-Term Capital Management
@@ -2866,6 +3046,24 @@ fuentes:
   fecha_revision: '2026-08-04'
   carpeta: wikipedia
   fichero: es_mecanismo_de_tipos_de_cambio.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_megacanje
+  tipo: documento
+  titulo: Megacanje
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h4]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 170214533, 2025-10-28)
+  url: https://es.wikipedia.org/w/index.php?title=Megacanje&oldid=170214533
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=170214533
+  pageid: 1522408
+  revision: 170214533
+  fecha_revision: '2025-10-28'
+  carpeta: wikipedia
+  fichero: es_megacanje.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_mercado_unico_europeo
@@ -3066,6 +3264,42 @@ fuentes:
   fichero: es_union_economica_y_monetaria_de_la_union_europea.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_aranceles_del_dia_de_la_liberacion
+  tipo: documento
+  titulo: Aranceles del Día de la Liberación
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 174935761, 2026-08-20)
+  url: https://es.wikipedia.org/w/index.php?title=Aranceles_del_D%C3%ADa_de_la_Liberaci%C3%B3n&oldid=174935761
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=174935761
+  pageid: 11184350
+  revision: 174935761
+  fecha_revision: '2026-08-20'
+  carpeta: wikipedia
+  fichero: es_aranceles_del_dia_de_la_liberacion.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_aranceles_en_la_segunda_presidencia_de_donald_trump
+  tipo: documento
+  titulo: Aranceles en la segunda presidencia de Donald Trump
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: políticas comerciales proteccionistas por los Estados Unidos desde 2025 (revisión 176345062, 2026-11-17)'
+  url: https://es.wikipedia.org/w/index.php?title=Aranceles_en_la_segunda_presidencia_de_Donald_Trump&oldid=176345062
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176345062
+  pageid: 11165950
+  revision: 176345062
+  fecha_revision: '2026-11-17'
+  carpeta: wikipedia
+  fichero: es_aranceles_en_la_segunda_presidencia_de_donald_trump.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_aumento_de_la_inflacion_de_2021_2023
   tipo: documento
   titulo: Aumento de la inflación de 2021-2023
@@ -3118,6 +3352,24 @@ fuentes:
   fecha_revision: '2026-10-27'
   carpeta: wikipedia
   fichero: es_burbuja_inmobiliaria_de_los_estados_unidos.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_colapso_bursatil_de_2025
+  tipo: documento
+  titulo: Colapso bursátil de 2025
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: caída del mercado bursátil mundial (revisión 175415861, 2026-09-18)'
+  url: https://es.wikipedia.org/w/index.php?title=Colapso_burs%C3%A1til_de_2025&oldid=175415861
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175415861
+  pageid: 11168190
+  revision: 175415861
+  fecha_revision: '2026-09-18'
+  carpeta: wikipedia
+  fichero: es_colapso_bursatil_de_2025.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_colapso_de_silicon_valley_bank
@@ -3244,6 +3496,24 @@ fuentes:
   fecha_revision: '2026-10-07'
   carpeta: wikipedia
   fichero: es_crisis_del_euro.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_crisis_economica_en_argentina_2018_presente
+  tipo: documento
+  titulo: Crisis económica en Argentina (2018-presente)
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: crisis en Argentina desde 2018 (revisión 176212875, 2026-11-08)'
+  url: https://es.wikipedia.org/w/index.php?title=Crisis_econ%C3%B3mica_en_Argentina_%282018-presente%29&oldid=176212875
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176212875
+  pageid: 8642721
+  revision: 176212875
+  fecha_revision: '2026-11-08'
+  carpeta: wikipedia
+  fichero: es_crisis_economica_en_argentina_2018_presente.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_crisis_economica_espanola_2008_2014
@@ -3551,6 +3821,24 @@ fuentes:
   fecha_revision: '2026-03-21'
   carpeta: wikipedia
   fichero: es_interes_negativo.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_juicio_de_los_fondos_buitre_contra_argentina
+  tipo: documento
+  titulo: Juicio de los fondos buitre contra Argentina
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: causa judicial contra la República Argentina por parte de acreedores de deuda (revisión 175423418, 2026-09-18)'
+  url: https://es.wikipedia.org/w/index.php?title=Juicio_de_los_fondos_buitre_contra_Argentina&oldid=175423418
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175423418
+  pageid: 9336283
+  revision: 175423418
+  fecha_revision: '2026-09-18'
+  carpeta: wikipedia
+  fichero: es_juicio_de_los_fondos_buitre_contra_argentina.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_lehman_brothers

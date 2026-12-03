@@ -112,9 +112,11 @@ def comprobar_claves(resultado: Resultado, textos: dict[str, str], documentos_ma
 
     Una clave genérica («1944», «3 %») aparece en muchos documentos; lo que importa
     es que esté junto a las demás en los pocos documentos que el RAG recuperaría.
-    Se eligen de forma voraz hasta documentos_max textos: el que reúne más claves y
-    después el que añade más claves nuevas. Con None (modo busqueda) cuentan todos.
+    Se elige la combinación de hasta documentos_max textos que reúne más claves
+    (búsqueda exhaustiva). Con None (modo busqueda) cuentan todos los textos.
     """
+    from itertools import combinations
+
     por_texto: dict[str, set[int]] = {}
     for i, alternativas in enumerate(resultado.pregunta.get("claves") or []):
         expresion = patron(alternativas)
@@ -122,14 +124,19 @@ def comprobar_claves(resultado: Resultado, textos: dict[str, str], documentos_ma
         resultado.claves.append((alternativas, donde))
         for nombre in donde:
             por_texto.setdefault(nombre, set()).add(i)
-    cubiertas: set[int] = set()
-    while por_texto and (documentos_max is None or len(resultado.seleccion) < documentos_max):
-        nombre, nuevas = max(por_texto.items(), key=lambda kv: (len(kv[1] - cubiertas), len(kv[1])))
-        if not nuevas - cubiertas:
-            break
-        resultado.seleccion.append(nombre)
-        cubiertas |= nuevas
-        del por_texto[nombre]
+    if documentos_max is None:
+        resultado.seleccion = sorted(por_texto, key=lambda n: -len(por_texto[n]))
+        return
+    mejor: tuple = ()
+    for n in range(1, documentos_max + 1):
+        for combinacion in combinations(por_texto, n):
+            cubiertas = set().union(*(por_texto[c] for c in combinacion))
+            # Más claves; a igualdad, menos documentos y con más claves el primero.
+            clave = (len(cubiertas), -n, max(len(por_texto[c]) for c in combinacion))
+            if not mejor or clave > mejor[0]:
+                mejor = (clave, combinacion)
+    if mejor:
+        resultado.seleccion = sorted(mejor[1], key=lambda n: -len(por_texto[n]))
 
 
 def textos_del_corpus() -> dict[str, str]:

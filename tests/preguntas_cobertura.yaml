@@ -109,10 +109,10 @@ preguntas:
     pregunta: Durante la hiperinflación alemana de 1923, ¿a cuántos marcos de papel se cambiaba un dólar en su peor momento? ¿Qué tipo de conversión se fijó al introducir el Rentenmark y en qué respaldo se apoyaba?
     prueba: cifra extrema + mecanismo
     claves:
-      - ["4,2 billones", 4.2 billones, "4 200 000 000 000", 4.200.000.000.000, "4,2 millones de millones", "4,2 × 10"]
+      - ["4,2 billones", 4.2 billones, "4 200 000 000 000", 4.200.000.000.000, "4,2 millones de millones", "4,2 × 10", "4,2 Rentenmark"]
       - [Rentenmark]
       - [un billón de marcos, 1 billón de marcos, "1 000 000 000 000", 1.000.000.000.000]
-      - [hipoteca sobre, hipotecas sobre, tierras agrícolas, terrenos agrícolas, propiedades inmobiliarias, bienes raíces]
+      - [hipoteca sobre, hipotecas sobre, tierras agrícolas, terrenos agrícolas, propiedades inmobiliarias, bienes raíces, respaldo de la nueva moneda]
     datos:
       - {indicador: JST_TIPO_CAMBIO_USD, ambito: DEU, anio: 1923}
 
@@ -180,11 +180,11 @@ preguntas:
     pregunta: ¿Qué acordaron el Acuerdo del Plaza (1985) y el Acuerdo del Louvre (1987)? ¿Cuánto se apreció el yen frente al dólar entre ambos, y qué relación se ha establecido entre esa apreciación y la burbuja de activos japonesa de finales de los 80?
     prueba: multisalto + cifras de tipo de cambio
     claves:
-      - [Acuerdo del Plaza, Acuerdos del Plaza]
+      - [Acuerdo del Plaza, Acuerdos del Plaza, Acuerdo de Plaza]
       - [Acuerdo del Louvre, Acuerdos del Louvre]
       - [yen]
-      - [240 yenes, 242 yenes, 235 yenes, 250 yenes]
-      - [150 yenes, 153 yenes, 120 yenes, 140 yenes]
+      - [240 yenes, 242 yenes, 235 yenes, 250 yenes, 239 yenes]
+      - [150 yenes, 153 yenes, 120 yenes, 140 yenes, 128 yenes]
       - [burbuja]
     datos:
       - {indicador: JST_TIPO_CAMBIO_USD, ambito: JPN, anios: [1985, 1987]}
@@ -220,7 +220,7 @@ preguntas:
       - [default, cesación de pagos, suspensión de pagos]
       - [93 000 millones, 93.000 millones, 95 000 millones, 95.000 millones, 81 800 millones, 81.800 millones, 100 000 millones, 100.000 millones, 132 000 millones, 132.000 millones]
       - [canje de 2005, reestructuración de 2005, reestructuración de la deuda de 2005, canje de deuda de 2005]
-      - [reestructuración de 2020, canje de 2020, reestructuración de la deuda de 2020, canje de deuda de 2020]
+      - [reestructuración de 2020, canje de 2020, reestructuración de la deuda de 2020, canje de deuda de 2020, renegociación de la deuda en 2019-2020, reestructuración de la deuda externa]
 
   - id: u16
     nivel: complejo
