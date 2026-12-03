@@ -129,3 +129,16 @@ El script extrae el texto de los 43 documentos, lo divide en fragmentos y guarda
 Cada fragmento guarda como metadatos el documento (`fuente_id`, título, autor, institución, fecha), el idioma, los hitos (`hitos` y un booleano `h1`…`h5` para filtrar), la ubicación (`página 12`, `páginas 12–13` o `párrafos 3–5`), la URL, la fecha de descarga y la licencia. El texto extraído de cada documento se guarda en `data/processed/textos/` con la misma numeración, para revisar cualquier evidencia a mano.
 
 Los tests (`tests/test_corpus.py`) comprueban que la base está al día con `data/raw/`, que cada línea de cada fragmento es texto literal de la página o párrafo indicado, que los metadatos coinciden con el registro, que ningún fragmento supera los 512 tokens del modelo ni es ilegible, que todo el corpus está en español y que una batería de preguntas (al menos una por hito) recupera el documento esperado.
+
+## Cobertura de la documentación
+
+Antes de construir la base vectorial conviene saber si la documentación permite responder a las preguntas del caso. [tests/preguntas_cobertura.yaml](tests/preguntas_cobertura.yaml) reúne 51 preguntas (20 del equipo, 28 propias por hito y 3 cuya respuesta **no** está en el corpus, para comprobar que el asistente dice que no lo sabe). Cada una enumera las **claves** que debe contener el texto (fechas, nombres, cifras, con sus formas alternativas) y los **datos** que debe tener la SQLite (indicador, ámbito y años).
+
+```bash
+python -m src.evaluacion.cobertura                   # ¿está la información? (sin embeddings ni API) → docs/cobertura_texto.md
+python -m src.evaluacion.cobertura --modo busqueda   # ¿la encuentra el buscador? (k = 10)    → docs/cobertura_busqueda.md
+```
+
+- **Modo texto**: busca las claves en el texto extraído del corpus. Una clave solo cuenta si aparece en los 2 documentos que reúnen más claves de la pregunta (un «1944» suelto no prueba nada). Un ❌ indica con seguridad que el dato falta; un ✅ es una cota optimista.
+- **Modo búsqueda**: busca las claves en los fragmentos que devuelve el buscador; muestra además la similitud máxima, útil para fijar el umbral a partir del cual el asistente debe responder «no tengo información».
+- No evalúa la redacción del LLM: eso requiere generar las respuestas.

@@ -53,6 +53,10 @@ def metadatos(fuente: dict, fragmento: corpus.Fragmento, manifiesto: dict[str, d
     # («h2,h4») y como un indicador booleano por hito para poder filtrar.
     # Las síntesis históricas sin fecha de publicación no llevan «fecha» ni «anio».
     fecha = {"fecha": str(fuente["fecha"]), "anio": int(str(fuente["fecha"])[:4])} if fuente.get("fecha") else {}
+    # Artículos de Wikipedia: fecha de la revisión fijada, para saber cómo de actual es cada evidencia
+    # (p. ej. al elegir entre dos cifras de un mismo dato, la más reciente).
+    if fuente.get("fecha_revision"):
+        fecha["fecha_revision"] = str(fuente["fecha_revision"])
     return {
         "fuente_id": fuente["id"], "titulo": fuente["titulo"], "referencia": corpus.referencia(fuente),
         "autor": corpus.autor(fuente), "institucion": fuente["institucion"], **fecha, "idioma": fuente["idioma"],

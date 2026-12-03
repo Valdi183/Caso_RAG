@@ -1,0 +1,639 @@
+# Batería de preguntas para medir la cobertura de la documentación.
+#
+# No evalúa la respuesta del LLM: comprueba si la información necesaria para
+# responder está en el corpus (modo texto) o la trae el buscador (modo busqueda).
+#   python -m src.evaluacion.cobertura                  # modo texto: sin embeddings
+#   python -m src.evaluacion.cobertura --modo busqueda  # con la base vectorial
+#
+# Campos:
+#   id         u01-u20: preguntas del equipo; p01-p28: propias; n01-n03: sin respuesta
+#   nivel      basico | complejo
+#   hitos      hitos del anexo 2 que toca
+#   pregunta   tal como la haría un usuario
+#   prueba     qué pone a prueba
+#   claves     hechos que deben estar en el texto. Cada clave es una lista de formas
+#              alternativas (basta con una). Sin distinguir mayúsculas ni tildes.
+#   datos      series que deben estar en data/processed/economia.sqlite:
+#              indicador (config/indicadores.yaml), ambito (código ISO), anio o anios [desde, hasta]
+#   sin_respuesta  true si la respuesta NO debe estar en el corpus (el asistente
+#                  debería decir que no tiene información)
+
+preguntas:
+
+  # ===========================================================================
+  # Preguntas del equipo · nivel básico / intermedio
+  # ===========================================================================
+
+  - id: u01
+    nivel: basico
+    hitos: [h2]
+    pregunta: ¿En qué año se celebró la conferencia de Bretton Woods y qué dos instituciones internacionales se crearon en ella?
+    prueba: hito, dato concreto
+    claves:
+      - [Bretton Woods]
+      - ["1944"]
+      - [Fondo Monetario Internacional, FMI]
+      - [Banco Internacional de Reconstrucción y Fomento, BIRF, Banco Mundial]
+
+  - id: u02
+    nivel: basico
+    hitos: [h2]
+    pregunta: ¿Qué día se produjo el llamado "Jueves Negro" en la Bolsa de Nueva York y qué relación tiene con el "Martes Negro"?
+    prueba: fecha exacta
+    claves:
+      - [Jueves Negro]
+      - [24 de octubre de 1929, 24 de octubre]
+      - [Martes Negro]
+      - [29 de octubre de 1929, 29 de octubre]
+
+  - id: u03
+    nivel: basico
+    hitos: [h3]
+    pregunta: ¿Qué anunció Richard Nixon el 15 de agosto de 1971 y qué consecuencias inmediatas tuvo sobre el sistema monetario internacional?
+    prueba: hito + causa-efecto
+    claves:
+      - [15 de agosto de 1971]
+      - [convertibilidad]
+      - [congelación de salarios, congelación de precios, congelación de los precios, congelación de salarios y precios]
+      - [recargo, arancel del 10, sobretasa]
+      - [Acuerdo Smithsoniano, Smithsonian, Acuerdos Smithsonianos]
+
+  - id: u04
+    nivel: basico
+    hitos: [h4]
+    pregunta: ¿Cuándo empezaron a circular los billetes y monedas de euro, y cuántos países lo adoptaron en ese momento?
+    prueba: fecha + cifra
+    claves:
+      - [1 de enero de 2002]
+      - [12 países, doce países, 12 estados, doce estados, 12 Estados miembros, doce Estados miembros]
+
+  - id: u05
+    nivel: basico
+    hitos: [h5]
+    pregunta: ¿Qué banco de inversión estadounidense quebró en septiembre de 2008 y por qué no fue rescatado, a diferencia de Bear Stearns unos meses antes?
+    prueba: hito + contraste
+    claves:
+      - [Lehman Brothers]
+      - [15 de septiembre de 2008]
+      - [Bear Stearns]
+      - [JPMorgan, JP Morgan, J.P. Morgan, J. P. Morgan]
+      - [Barclays]
+
+  - id: u06
+    nivel: basico
+    hitos: [h5]
+    pregunta: ¿Cuál fue el PIB nominal de España en 2019 en euros y cuánto cayó en términos reales en 2020?
+    prueba: dato numérico de fuente estadística
+    datos:
+      - {indicador: ES_PIB_NOMINAL, ambito: ESP, anio: 2019}
+      - {indicador: ES_PIB_REAL_CREC, ambito: ESP, anio: 2020}
+
+  - id: u07
+    nivel: basico
+    hitos: [h5]
+    pregunta: ¿Qué tasa de crecimiento real del PIB registró China en 2020 y qué la diferenció del resto de grandes economías ese año?
+    prueba: dato numérico + comparación
+    claves:
+      - [única gran economía, única de las grandes economías, única economía importante, unica gran economia que crecio]
+    datos:
+      - {indicador: WB_PIB_REAL_CREC, ambito: CHN, anio: 2020}
+      - {indicador: WB_PIB_REAL_CREC, ambito: USA, anio: 2020}
+
+  # ===========================================================================
+  # Preguntas del equipo · nivel complejo
+  # ===========================================================================
+
+  - id: u08
+    nivel: complejo
+    hitos: [h1]
+    pregunta: Durante la hiperinflación alemana de 1923, ¿a cuántos marcos de papel se cambiaba un dólar en su peor momento? ¿Qué tipo de conversión se fijó al introducir el Rentenmark y en qué respaldo se apoyaba?
+    prueba: cifra extrema + mecanismo
+    claves:
+      - ["4,2 billones", 4.2 billones, "4 200 000 000 000", 4.200.000.000.000, "4,2 millones de millones", "4,2 × 10"]
+      - [Rentenmark]
+      - [un billón de marcos, 1 billón de marcos, "1 000 000 000 000", 1.000.000.000.000]
+      - [hipoteca sobre, hipotecas sobre, tierras agrícolas, terrenos agrícolas, propiedades inmobiliarias, bienes raíces]
+    datos:
+      - {indicador: JST_TIPO_CAMBIO_USD, ambito: DEU, anio: 1923}
+
+  - id: u09
+    nivel: complejo
+    hitos: [h3]
+    pregunta: ¿Qué nivel máximo alcanzó el tipo de los fondos federales bajo Paul Volcker? ¿Cómo contribuyó esa política a desencadenar la crisis de la deuda latinoamericana de 1982, y qué país anunció primero que no podía pagar?
+    prueba: multisalto entre dos eventos
+    claves:
+      - [Volcker]
+      - [fondos federales]
+      - [20 %, 20 por ciento, "19,1 %", "19,5 %"]
+      - [México]
+      - [agosto de 1982]
+    datos:
+      - {indicador: JST_TIPO_CORTO, ambito: USA, anios: [1979, 1982]}
+
+  - id: u10
+    nivel: complejo
+    hitos: [h2, h3]
+    pregunta: Compara el Plan de Estabilización español de 1959 con los Pactos de la Moncloa de 1977. contexto macroeconómico, nivel de inflación en cada momento, objetivos y principales medidas.
+    prueba: comparativa, historia económica española
+    claves:
+      - [Plan de Estabilización]
+      - [Pactos de la Moncloa]
+      - [60 pesetas]
+      - [Fondo Monetario Internacional, FMI, OECE]
+      - [moderación salarial, 22 %, banda salarial, aumentos salariales]
+      - ["26,4 %", "24,5 %", 47 %, "44,7 %"]
+    datos:
+      - {indicador: JST_INFLACION, ambito: ESP, anios: [1957, 1960]}
+      - {indicador: WB_INFLACION, ambito: ESP, anio: 1977}
+
+  - id: u11
+    nivel: complejo
+    hitos: [h4]
+    pregunta: En la crisis del Sistema Monetario Europeo de 1992-93, ¿qué monedas abandonaron el mecanismo de cambios, qué papel tuvo la política del Bundesbank tras la reunificación y cómo se modificaron las bandas de fluctuación en agosto de 1993?
+    prueba: causa-efecto, varios actores
+    claves:
+      - [Sistema Monetario Europeo]
+      - [libra esterlina, libra]
+      - [lira]
+      - [Bundesbank]
+      - [reunificación]
+      - [15 %, ±15, más o menos 15]
+      - [agosto de 1993]
+
+  - id: u12
+    nivel: complejo
+    hitos: [h4]
+    pregunta: Durante la crisis asiática de 1997-98, ¿por qué Malasia rechazó el programa del FMI y optó por controles de capital? ¿Qué concluyó la evidencia empírica posterior sobre esa decisión frente a la de Tailandia, Indonesia y Corea del Sur?
+    prueba: debate académico + comparativa
+    claves:
+      - [Malasia]
+      - [controles de capital, control de capitales, controles de capitales, control de capital]
+      - [Mahathir]
+      - [Kaplan]
+      - [Tailandia]
+      - [Indonesia]
+      - [Corea del Sur]
+
+  - id: u13
+    nivel: complejo
+    hitos: [h3, h4]
+    pregunta: ¿Qué acordaron el Acuerdo del Plaza (1985) y el Acuerdo del Louvre (1987)? ¿Cuánto se apreció el yen frente al dólar entre ambos, y qué relación se ha establecido entre esa apreciación y la burbuja de activos japonesa de finales de los 80?
+    prueba: multisalto + cifras de tipo de cambio
+    claves:
+      - [Acuerdo del Plaza, Acuerdos del Plaza]
+      - [Acuerdo del Louvre, Acuerdos del Louvre]
+      - [yen]
+      - [240 yenes, 242 yenes, 235 yenes, 250 yenes]
+      - [150 yenes, 153 yenes, 120 yenes, 140 yenes]
+      - [burbuja]
+    datos:
+      - {indicador: JST_TIPO_CAMBIO_USD, ambito: JPN, anios: [1985, 1987]}
+
+  - id: u14
+    nivel: complejo
+    hitos: [h2, h5]
+    pregunta: Compara la Gran Depresión (1929-33) y la Gran Recesión (2007-09) en EE. UU. en cuanto a caída acumulada del PIB real, tasa de paro máxima y respuesta monetaria y fiscal. ¿Qué lecciones de la primera se aplicaron explícitamente en la segunda?
+    prueba: comparativa numérica entre épocas
+    claves:
+      - [Gran Depresión]
+      - [Gran Recesión]
+      - [25 %, "24,9 %", 25 por ciento]
+      - [10 %, 10 por ciento]
+      - [Bernanke]
+      - [expansión cuantitativa, flexibilización cuantitativa, quantitative easing, flexibilización monetaria]
+      - [Ley de Reinversión y Recuperación, American Recovery, estímulo fiscal, plan de estímulo]
+    datos:
+      - {indicador: JST_DESEMPLEO, ambito: USA, anios: [1929, 1933]}
+      - {indicador: MPD_PIB_PC_REAL, ambito: USA, anios: [1929, 1933]}
+      - {indicador: WB_DESEMPLEO, ambito: USA, anios: [2007, 2010]}
+      - {indicador: WB_PIB_REAL_CREC, ambito: USA, anios: [2007, 2009]}
+
+  - id: u15
+    nivel: complejo
+    hitos: [h4, h5]
+    pregunta: Sobre la crisis argentina de 2001, ¿cómo funcionaba la Ley de Convertibilidad, qué fue el "corralito" y cuál fue el importe aproximado de la deuda en default? ¿En qué se diferenciaron las reestructuraciones de 2005 y 2020?
+    prueba: mecanismo + seguimiento temporal largo
+    claves:
+      - [Ley de Convertibilidad, convertibilidad]
+      - [un peso igual a un dólar, un peso por dólar, uno a uno, 1 a 1, paridad]
+      - [corralito]
+      - [default, cesación de pagos, suspensión de pagos]
+      - [93 000 millones, 93.000 millones, 95 000 millones, 95.000 millones, 81 800 millones, 81.800 millones, 100 000 millones, 100.000 millones, 132 000 millones, 132.000 millones]
+      - [canje de 2005, reestructuración de 2005, reestructuración de la deuda de 2005, canje de deuda de 2005]
+      - [reestructuración de 2020, canje de 2020, reestructuración de la deuda de 2020, canje de deuda de 2020]
+
+  - id: u16
+    nivel: complejo
+    hitos: [h5]
+    pregunta: En la reestructuración de la deuda griega de 2012 (PSI), ¿qué porcentaje de quita nominal sufrieron los acreedores privados? ¿Qué nivel máximo de deuda pública sobre PIB alcanzó Grecia en la década de 2010?
+    prueba: cifras precisas de crisis reciente
+    claves:
+      - [PSI, participación del sector privado, Private Sector Involvement]
+      - ["53,5 %", "53,5", "53.5"]
+      - [quita]
+    datos:
+      - {indicador: ES_DEUDA_PUBLICA, ambito: GRC, anios: [2010, 2019]}
+
+  - id: u17
+    nivel: complejo
+    hitos: [h5]
+    pregunta: ¿Qué dijo Mario Draghi en Londres en julio de 2012, qué instrumento creó después el BCE y por qué nunca llegó a activarse? ¿Qué relación tiene con el Instrumento para la Protección de la Transmisión (TPI) de 2022?
+    prueba: política monetaria, continuidad entre décadas
+    claves:
+      - [Draghi]
+      - [whatever it takes, cueste lo que cueste, lo que sea necesario, todo lo necesario]
+      - [26 de julio de 2012, julio de 2012]
+      - [Operaciones Monetarias de Compraventa, operaciones monetarias sin restricciones, OMT]
+      - [Instrumento para la Protección de la Transmisión, instrumento de protección de la transmisión, TPI]
+
+  - id: u18
+    nivel: complejo
+    hitos: [h3]
+    pregunta: Tras la estanflación de los años 70, ¿cómo cambió la crítica de Lucas el uso de la curva de Phillips en la política económica? ¿Qué papel tuvo ese cambio en la adopción de bancos centrales independientes y objetivos de inflación en los 80 y 90?
+    prueba: historia del pensamiento económico + política
+    claves:
+      - [crítica de Lucas]
+      - [curva de Phillips]
+      - [expectativas racionales]
+      - [independencia del banco central, bancos centrales independientes, banco central independiente, independencia de los bancos centrales]
+      - [objetivo de inflación, objetivos de inflación, metas de inflación, inflation targeting]
+
+  - id: u19
+    nivel: complejo
+    hitos: [h5]
+    pregunta: ¿Qué máximos de inflación interanual alcanzaron EE. UU. y la eurozona en el ciclo 2021-2023 y en qué meses? ¿Cómo evolucionó el debate sobre si era "transitoria", y cuándo empezaron la Fed y el BCE a subir tipos?
+    prueba: datos recientes + cronología fina
+    claves:
+      - ["9,1 %", "9.1 %"]
+      - ["10,6 %", "10.6 %"]
+      - [transitoria, transitorio]
+      - [marzo de 2022]
+      - [julio de 2022]
+    datos:
+      - {indicador: WB_INFLACION, ambito: USA, anios: [2021, 2023]}
+      - {indicador: ES_INFLACION, ambito: "ESTAT:EA20", anios: [2021, 2023]}
+
+  - id: u20
+    nivel: complejo
+    hitos: [h5]
+    pregunta: En 2025, la administración Trump impuso una nueva oleada de aranceles. ¿Qué nivel alcanzó el arancel efectivo medio de EE. UU. según las estimaciones de entonces, cómo se compara con el de la época de la ley Smoot-Hawley y cuál es la situación más reciente?
+    prueba: actualidad "hasta hoy" + comparación histórica
+    claves:
+      - [Trump]
+      - [Día de la Liberación, Liberation Day]
+      - [arancel efectivo, tipo arancelario efectivo, arancel medio efectivo, tasa arancelaria efectiva]
+      - [Smoot-Hawley, Hawley-Smoot]
+
+  # ===========================================================================
+  # Preguntas propias · cobertura por hito, con peso de la historia económica de España
+  # ===========================================================================
+
+  # --- h1 ---------------------------------------------------------------------
+
+  - id: p01
+    nivel: basico
+    hitos: [h1]
+    pregunta: ¿Qué desencadenó el pánico financiero de 1907 en Estados Unidos y qué institución se creó como consecuencia?
+    prueba: causa-efecto, origen de la Reserva Federal
+    claves:
+      - [pánico de 1907, pánico financiero de 1907]
+      - [Knickerbocker]
+      - [Morgan]
+      - [Reserva Federal]
+      - ["1913"]
+
+  - id: p02
+    nivel: basico
+    hitos: [h1]
+    pregunta: ¿Qué establecieron los planes Dawes y Young sobre las reparaciones de guerra alemanas?
+    prueba: dos planes sucesivos
+    claves:
+      - [Plan Dawes]
+      - ["1924"]
+      - [Plan Young]
+      - ["1929"]
+      - [reparaciones]
+
+  - id: p03
+    nivel: basico
+    hitos: [h1]
+    pregunta: ¿Qué fue la Nueva Política Económica (NEP) soviética y por qué sustituyó al comunismo de guerra?
+    prueba: concepto + contexto
+    claves:
+      - [Nueva Política Económica, NEP]
+      - ["1921"]
+      - [comunismo de guerra]
+
+  - id: p04
+    nivel: complejo
+    hitos: [h1, h2]
+    pregunta: ¿Cuándo volvió el Reino Unido al patrón oro tras la Primera Guerra Mundial y cuándo lo abandonó definitivamente?
+    prueba: cronología del patrón oro
+    claves:
+      - [patrón oro]
+      - ["1925"]
+      - [Churchill]
+      - ["1931"]
+
+  - id: p05
+    nivel: basico
+    hitos: [h1]
+    pregunta: ¿Qué criticaba Keynes en "Las consecuencias económicas de la paz"?
+    prueba: obra concreta
+    claves:
+      - [consecuencias económicas de la paz]
+      - [Tratado de Versalles, Versalles]
+      - [reparaciones]
+
+  # --- h2 ---------------------------------------------------------------------
+
+  - id: p06
+    nivel: basico
+    hitos: [h2]
+    pregunta: ¿Qué medidas tomó Roosevelt en 1933 para frenar la crisis bancaria?
+    prueba: medidas concretas del New Deal
+    claves:
+      - [Ley de Emergencia Bancaria, Emergency Banking]
+      - [feriado bancario, vacaciones bancarias, cierre de los bancos, cierre de bancos]
+      - [Glass-Steagall]
+      - [Corporación Federal de Seguro de Depósitos, FDIC]
+
+  - id: p07
+    nivel: basico
+    hitos: [h2]
+    pregunta: ¿Qué fue la ley arancelaria Hawley-Smoot y qué efectos tuvo sobre el comercio mundial?
+    prueba: proteccionismo de entreguerras
+    claves:
+      - [Hawley-Smoot, Smoot-Hawley]
+      - ["1930"]
+      - [represalia, represalias]
+
+  - id: p08
+    nivel: basico
+    hitos: [h2]
+    pregunta: ¿Cuánto dinero movilizó el Plan Marshall y qué organismo europeo se creó para gestionarlo?
+    prueba: cifra + institución
+    claves:
+      - [Plan Marshall]
+      - [13 000 millones, 13.000 millones, 12 000 millones, 12.000 millones, 13 mil millones, 12 mil millones]
+      - [Organización Europea para la Cooperación Económica, OECE]
+
+  - id: p09
+    nivel: basico
+    hitos: [h2]
+    pregunta: ¿En qué consistió la autarquía económica del primer franquismo y qué consecuencias tuvo?
+    prueba: historia económica de España
+    claves:
+      - [autarquía]
+      - [racionamiento, cartillas de racionamiento]
+      - [Instituto Nacional de Industria, INI]
+      - [estraperlo, mercado negro]
+
+  - id: p10
+    nivel: basico
+    hitos: [h2]
+    pregunta: ¿Qué explica el crecimiento económico español de los años sesenta?
+    prueba: historia económica de España
+    claves:
+      - [milagro económico español, desarrollismo]
+      - [turismo]
+      - [emigración, remesas]
+      - [Planes de Desarrollo, Plan de Desarrollo]
+    datos:
+      - {indicador: MPD_PIB_PC_REAL, ambito: ESP, anios: [1960, 1973]}
+
+  - id: p11
+    nivel: complejo
+    hitos: [h2, h3]
+    pregunta: ¿En qué consiste el dilema de Triffin y qué relación tiene con el fin de Bretton Woods?
+    prueba: concepto teórico + consecuencia histórica
+    claves:
+      - [Triffin]
+      - [liquidez]
+      - [déficit]
+      - [Bretton Woods]
+
+  - id: p12
+    nivel: basico
+    hitos: [h2, h4]
+    pregunta: ¿Qué propuso la Declaración Schuman y qué organización nació de ella?
+    prueba: origen de la integración europea
+    claves:
+      - [Schuman]
+      - [9 de mayo de 1950]
+      - [Comunidad Europea del Carbón y del Acero, CECA]
+
+  # --- h3 ---------------------------------------------------------------------
+
+  - id: p13
+    nivel: basico
+    hitos: [h3]
+    pregunta: ¿Qué es la estanflación y por qué contradecía la curva de Phillips?
+    prueba: concepto
+    claves:
+      - [estanflación]
+      - [curva de Phillips]
+
+  - id: p14
+    nivel: basico
+    hitos: [h3]
+    pregunta: ¿Qué provocó la crisis del petróleo de 1979 y cómo evolucionó el precio del crudo?
+    prueba: causa + serie de precios
+    claves:
+      - [crisis del petróleo de 1979, segunda crisis del petróleo]
+      - [Revolución iraní, revolución islámica, Irán]
+    datos:
+      - {indicador: FRED_PETROLEO_WTI, ambito: "MERCADO:INTERNACIONAL", anios: [1978, 1981]}
+
+  - id: p15
+    nivel: basico
+    hitos: [h3, h4]
+    pregunta: ¿Qué medidas proponía el Consenso de Washington?
+    prueba: concepto + lista de medidas
+    claves:
+      - [Consenso de Washington]
+      - [Williamson]
+      - [disciplina fiscal]
+      - [privatización, privatizaciones]
+      - [liberalización comercial, liberalización del comercio]
+
+  - id: p16
+    nivel: basico
+    hitos: [h3]
+    pregunta: ¿Cuál era la inflación de España en 1977, cuando se firmaron los Pactos de la Moncloa?
+    prueba: dato numérico de fuente estadística
+    datos:
+      - {indicador: WB_INFLACION, ambito: ESP, anio: 1977}
+      - {indicador: JST_INFLACION, ambito: ESP, anio: 1977}
+
+  - id: p17
+    nivel: complejo
+    hitos: [h3, h4]
+    pregunta: ¿En qué consistió la reconversión industrial española de los años ochenta y qué sectores afectó?
+    prueba: historia económica de España
+    claves:
+      - [reconversión industrial]
+      - [siderurgia, siderúrgico]
+      - [naval, astilleros]
+      - [Solchaga, Boyer]
+
+  - id: p18
+    nivel: complejo
+    hitos: [h3]
+    pregunta: ¿Cómo fue la hiperinflación boliviana de 1985 y cómo se detuvo?
+    prueba: caso latinoamericano concreto
+    claves:
+      - [Bolivia]
+      - [hiperinflación]
+      - [Decreto Supremo 21060, Decreto 21060, "21060"]
+      - [Sachs]
+
+  # --- h4 ---------------------------------------------------------------------
+
+  - id: p19
+    nivel: basico
+    hitos: [h4]
+    pregunta: ¿Qué criterios de convergencia fijó el Tratado de Maastricht para entrar en el euro?
+    prueba: cifras de los criterios
+    claves:
+      - [Maastricht]
+      - [3 %]
+      - [60 %]
+      - [criterios de convergencia]
+
+  - id: p20
+    nivel: basico
+    hitos: [h4]
+    pregunta: ¿Cuándo entró España en la Comunidad Económica Europea y junto a qué país?
+    prueba: hito de España
+    claves:
+      - [1 de enero de 1986]
+      - [Portugal]
+      - [12 de junio de 1985]
+
+  - id: p21
+    nivel: basico
+    hitos: [h4]
+    pregunta: ¿A qué tipo de conversión se fijó la peseta frente al euro?
+    prueba: cifra exacta
+    claves:
+      - ["166,386"]
+      - [peseta]
+
+  - id: p22
+    nivel: complejo
+    hitos: [h4]
+    pregunta: ¿Qué causó la crisis económica española de 1993 y cuánto subió el paro?
+    prueba: historia económica de España + dato
+    claves:
+      - [crisis económica de 1993, crisis de 1993, recesión de 1993]
+      - [devaluación, devaluaciones]
+      - [peseta]
+    datos:
+      - {indicador: WB_DESEMPLEO, ambito: ESP, anios: [1991, 1994]}
+
+  - id: p23
+    nivel: basico
+    hitos: [h4]
+    pregunta: ¿Qué fue la burbuja puntocom y cuándo estalló?
+    prueba: hito financiero
+    claves:
+      - [puntocom]
+      - [Nasdaq, NASDAQ]
+      - [marzo de 2000, 10 de marzo de 2000]
+
+  # --- h5 ---------------------------------------------------------------------
+
+  - id: p24
+    nivel: complejo
+    hitos: [h5]
+    pregunta: ¿Qué papel tuvieron la burbuja inmobiliaria y las cajas de ahorros en la crisis española de 2008-2014 y qué tasa de paro máxima se alcanzó?
+    prueba: historia económica de España + dato
+    claves:
+      - [burbuja inmobiliaria]
+      - [cajas de ahorros, cajas de ahorro]
+      - [26 %, "26,9 %", 27 %, "26,1 %", seis millones de parados]
+    datos:
+      - {indicador: ES_DESEMPLEO, ambito: ESP, anios: [2012, 2013]}
+
+  - id: p25
+    nivel: complejo
+    hitos: [h5]
+    pregunta: ¿En qué consistió el rescate bancario español de 2012 y qué papel tuvieron el FROB y la Sareb?
+    prueba: varios actores
+    claves:
+      - [100 000 millones, 100.000 millones, 100 000 millones de euros]
+      - [Fondo de Reestructuración Ordenada Bancaria, FROB]
+      - [Sareb, SAREB, banco malo]
+      - [Memorando de Entendimiento, memorando, MoU]
+
+  - id: p26
+    nivel: basico
+    hitos: [h5]
+    pregunta: ¿Qué es el fondo Next Generation EU y qué plan presentó España para recibirlo?
+    prueba: política reciente
+    claves:
+      - [Next Generation, NextGenerationEU, Next Generation EU]
+      - [750 000 millones, 750.000 millones]
+      - ["Plan de Recuperación, Transformación y Resiliencia"]
+
+  - id: p27
+    nivel: complejo
+    hitos: [h5]
+    pregunta: Según el Banco de España, ¿cómo afectó la pandemia a la economía española en 2020 y qué papel tuvieron los ERTE?
+    prueba: fuente primaria en español + dato
+    claves:
+      - [Banco de España]
+      - [ERTE, expedientes de regulación temporal]
+      - [confinamiento]
+    datos:
+      - {indicador: ES_PIB_REAL_CREC, ambito: ESP, anio: 2020}
+
+  - id: p28
+    nivel: complejo
+    hitos: [h5]
+    pregunta: ¿Por qué subió la inflación en España en 2022 y cómo respondió el BCE?
+    prueba: fuente primaria en español + dato reciente
+    claves:
+      - [guerra en Ucrania, invasión de Ucrania]
+      - [precios energéticos, precios de la energía, energía]
+      - [tipos de interés]
+      - [BCE, Banco Central Europeo]
+    datos:
+      - {indicador: ES_INFLACION, ambito: ESP, anio: 2022}
+
+  # ===========================================================================
+  # Preguntas sin respuesta en la documentación: el asistente debe decir que no lo sabe
+  # ===========================================================================
+
+  - id: n01
+    nivel: basico
+    sin_respuesta: true
+    hitos: [h2]
+    pregunta: ¿Qué tasa de inflación tuvo Tuvalu en 1955 y qué política monetaria aplicó su banco central?
+    prueba: país muy secundario sin datos ni documentos
+    claves:
+      - [Tuvalu]
+      - [banco central de Tuvalu]
+    datos:
+      - {indicador: WB_INFLACION, ambito: TUV, anio: 1955}
+
+  - id: n02
+    nivel: basico
+    sin_respuesta: true
+    hitos: [h3]
+    pregunta: ¿Qué medidas económicas aprobó el Consell General de Andorra durante la crisis del petróleo de 1973?
+    prueba: territorio secundario en un hito cubierto
+    claves:
+      - [Andorra]
+      - [Consell General]
+
+  - id: n03
+    nivel: complejo
+    sin_respuesta: true
+    hitos: [h2]
+    pregunta: ¿Cuántas cooperativas agrícolas había en la provincia de Soria en 1962 y cuánto producían?
+    prueba: dato local inexistente en las fuentes
+    claves:
+      - [Soria]
+      - [cooperativas agrícolas]
