@@ -136,6 +136,18 @@ PREGUNTAS = [
      {"doc_bde_informe_2020", "wp_es_recesion_por_la_pandemia_de_covid_19",
       "wp_es_impacto_socioeconomico_de_la_pandemia_de_covid_19"}),
     ("¿Por qué subió la inflación en España en 2022?", {"doc_bde_informe_2022"}),
+    # Documentos TXT (Wikisource)
+    ("¿Qué tierras podían expropiarse según la reforma agraria de la Segunda República?",
+     {"doc_ley_reforma_agraria_1932"}),
+    ("¿Por qué expropió Lázaro Cárdenas las compañías petroleras en 1938?",
+     {"doc_decreto_expropiacion_petrolera_1938"}),
+    ("¿Qué establece la Constitución española sobre la estabilidad presupuestaria y el pago de la deuda pública?",
+     {"doc_constitucion_1978_titulo_vii"}),
+    ("¿Qué prohíbe el Tratado de Funcionamiento de la UE sobre la financiación de los Estados por el BCE?",
+     {"doc_tfue_politica_economica_monetaria"}),
+    ("¿Cómo justificó el presidente Bush el plan de rescate financiero de 700.000 millones de dólares?",
+     {"doc_bush_economia_2008_09_19", "doc_bush_rescate_2008_09_29", "doc_bush_ley_estabilizacion_2008_10_03",
+      "doc_bush_economia_2008_10_14"}),
 ]
 
 

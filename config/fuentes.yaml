@@ -25,6 +25,9 @@
 #                   publicar el fichero; entonces debe ir en carpeta restringido/,
 #                   que git ignora. Se usa en local y se reproduce con este script.
 #   formato      (opcional) html | pdf | txt | json: valida el tipo recibido al descargar
+#   marcado      (opcional, TXT) wikitexto: el fichero es el wikitexto de una página
+#                de Wikisource; al indexar se quitan plantillas, notas y marcado
+#   revision     (opcional) revisión fijada de la página de Wikisource (oldid)
 #
 # Campos adicionales de los documentos (tipo: documento):
 #   titulo, autor, fecha (del documento original), idioma (es | en)
@@ -266,8 +269,8 @@ fuentes:
 
   # ===========================================================================
   # DOCUMENTOS (PDF), todos en español: el corpus documental es solo en español.
-  # El texto se extrae en la fase de indexación. Los hitos sin documento propio
-  # (h1) se cubren con los artículos de Wikipedia (config/wikipedia.yaml).
+  # El texto se extrae en la fase de indexación. El h1 no tiene PDF propio: se
+  # cubre con los artículos de Wikipedia (config/wikipedia.yaml) y los TXT de abajo.
   # ===========================================================================
 
   # --- h2 · Gran Depresión, Bretton Woods y reconstrucción de posguerra -----
@@ -428,3 +431,158 @@ fuentes:
     fichero: bde_informe_anual_2022.pdf
     formato: pdf
     licencia: © Banco de España; reproducción permitida para fines docentes o sin ánimo de lucro citando la fuente
+
+  # ===========================================================================
+  # DOCUMENTOS (TXT): leyes, tratados y declaraciones oficiales, en español.
+  # Se toman de Wikisource en texto plano (wikitexto, action=raw) de una
+  # revisión fijada: url es el enlace permanente que se cita y url_descarga el
+  # texto de esa revisión. Al indexar se quita el marcado (marcado: wikitexto).
+  # Licencias: los textos legales y oficiales están excluidos de la propiedad
+  # intelectual (art. 13 de la Ley de Propiedad Intelectual española; art. 14
+  # de la Ley Federal del Derecho de Autor mexicana) y las obras del Gobierno
+  # federal de EE. UU., incluidas sus traducciones oficiales, son de dominio público.
+  # ===========================================================================
+
+  - id: doc_ley_reforma_agraria_1932
+    tipo: documento
+    titulo: Ley de Bases de la Reforma Agraria de 9 de septiembre de 1932
+    autor: Cortes de la Segunda República Española
+    fecha: '1932-09-09'
+    idioma: es
+    hitos: [h1, h2]
+    institucion: Gaceta de Madrid (texto en Wikisource)
+    descripcion: Ley de la Segunda República sobre expropiación de latifundios y asentamiento de campesinos, en plena Gran Depresión
+    url: https://es.wikisource.org/w/index.php?title=Ley_de_Bases_de_la_Reforma_Agraria_de_9_de_septiembre_de_1932&oldid=563210
+    url_descarga: https://es.wikisource.org/w/index.php?oldid=563210&action=raw
+    revision: 563210
+    carpeta: documentos
+    fichero: ley_reforma_agraria_1932.txt
+    formato: txt
+    marcado: wikitexto
+    licencia: Texto legal excluido de la propiedad intelectual (art. 13 LPI)
+
+  - id: doc_decreto_expropiacion_petrolera_1938
+    tipo: documento
+    titulo: Decreto de Expropiación Petrolera
+    autor: Lázaro Cárdenas, presidente de los Estados Unidos Mexicanos
+    fecha: '1938-03-18'
+    idioma: es
+    hitos: [h1, h2]
+    institucion: Gobierno de México (texto en Wikisource)
+    descripcion: Decreto por el que México expropia los bienes de las compañías petroleras extranjeras tras su negativa a acatar el laudo laboral
+    url: https://es.wikisource.org/w/index.php?title=Decreto_de_Expropiaci%C3%B3n_Petrolera_del_Presidente_L%C3%A1zaro_C%C3%A1rdenas&oldid=1371779
+    url_descarga: https://es.wikisource.org/w/index.php?oldid=1371779&action=raw
+    revision: 1371779
+    carpeta: documentos
+    fichero: decreto_expropiacion_petrolera_1938.txt
+    formato: txt
+    marcado: wikitexto
+    licencia: Texto legal excluido del derecho de autor (art. 14 de la Ley Federal del Derecho de Autor de México)
+
+  - id: doc_constitucion_1978_titulo_vii
+    tipo: documento
+    titulo: 'Constitución española de 1978, Título VII: Economía y Hacienda'
+    autor: Cortes Generales
+    fecha: '1978-12-29'
+    idioma: es
+    hitos: [h3, h5]
+    institucion: Boletín Oficial del Estado (texto en Wikisource)
+    descripcion: Artículos 128 a 136 (planificación, presupuestos, deuda pública, Tribunal de Cuentas); el artículo 135 en la redacción de la reforma de 2011 sobre estabilidad presupuestaria
+    url: https://es.wikisource.org/w/index.php?title=Constituci%C3%B3n_espa%C3%B1ola_de_1978/09&oldid=1519246
+    url_descarga: https://es.wikisource.org/w/index.php?oldid=1519246&action=raw
+    revision: 1519246
+    carpeta: documentos
+    fichero: constitucion_1978_titulo_vii.txt
+    formato: txt
+    marcado: wikitexto
+    licencia: Texto legal excluido de la propiedad intelectual (art. 13 LPI)
+
+  - id: doc_tfue_politica_economica_monetaria
+    tipo: documento
+    titulo: 'Tratado de Funcionamiento de la Unión Europea, Título VIII: Política Económica y Monetaria'
+    autor: Unión Europea
+    fecha: '2010-03-30'
+    idioma: es
+    hitos: [h4, h5]
+    institucion: Diario Oficial de la Unión Europea (versión consolidada, texto en Wikisource)
+    descripcion: Artículos 119 a 144 (coordinación de políticas económicas, déficit excesivo, prohibición de rescate, BCE, el euro y los Estados con excepción)
+    url: https://es.wikisource.org/w/index.php?title=Tratado_de_Funcionamiento_de_la_Uni%C3%B3n_Europea/Parte_3,_T%C3%ADtulo_8&oldid=1642220
+    url_descarga: https://es.wikisource.org/w/index.php?oldid=1642220&action=raw
+    revision: 1642220
+    carpeta: documentos
+    fichero: tfue_politica_economica_monetaria.txt
+    formato: txt
+    marcado: wikitexto
+    licencia: Texto legal excluido de la propiedad intelectual (art. 13 LPI); reutilización de textos de la UE autorizada (Decisión 2011/833/UE)
+
+  - id: doc_bush_economia_2008_09_19
+    tipo: documento
+    titulo: Declaraciones del Presidente sobre la Economía (19 de septiembre de 2008)
+    autor: George W. Bush
+    fecha: '2008-09-19'
+    idioma: es
+    hitos: [h5]
+    institucion: Casa Blanca (traducción oficial, texto en Wikisource)
+    descripcion: Anuncio del plan para retirar los activos hipotecarios dañados del sistema financiero tras la quiebra de Lehman Brothers
+    url: https://es.wikisource.org/w/index.php?title=Declaraciones_del_Presidente_sobre_la_Econom%C3%ADa_(19_de_septiembre_de_2008)&oldid=175104
+    url_descarga: https://es.wikisource.org/w/index.php?oldid=175104&action=raw
+    revision: 175104
+    carpeta: documentos
+    fichero: bush_economia_2008_09_19.txt
+    formato: txt
+    marcado: wikitexto
+    licencia: Dominio público (obra del Gobierno federal de EE. UU.)
+
+  - id: doc_bush_rescate_2008_09_29
+    tipo: documento
+    titulo: Declaraciones del Presidente sobre la Legislación de Rescate Financiero (29 de septiembre de 2008)
+    autor: George W. Bush
+    fecha: '2008-09-29'
+    idioma: es
+    hitos: [h5]
+    institucion: Casa Blanca (traducción oficial, texto en Wikisource)
+    descripcion: Defensa del acuerdo del Congreso sobre la Ley de Estabilización Económica de Emergencia (hasta 700.000 millones de dólares)
+    url: https://es.wikisource.org/w/index.php?title=Declaraciones_del_Presidente_sobre_la_Legislaci%C3%B3n_de_Rescate_Financiero_(29_de_septiembre_de_2008)&oldid=175094
+    url_descarga: https://es.wikisource.org/w/index.php?oldid=175094&action=raw
+    revision: 175094
+    carpeta: documentos
+    fichero: bush_rescate_2008_09_29.txt
+    formato: txt
+    marcado: wikitexto
+    licencia: Dominio público (obra del Gobierno federal de EE. UU.)
+
+  - id: doc_bush_ley_estabilizacion_2008_10_03
+    tipo: documento
+    titulo: Declaraciones del Presidente sobre la Ley de Estabilización Económica de Emergencia de 2008 (3 de octubre de 2008)
+    autor: George W. Bush
+    fecha: '2008-10-03'
+    idioma: es
+    hitos: [h5]
+    institucion: Casa Blanca (traducción oficial, texto en Wikisource)
+    descripcion: Declaración tras la aprobación y firma de la ley de rescate financiero (TARP)
+    url: https://es.wikisource.org/w/index.php?title=Declaraciones_del_Presidente_sobre_la_ley_de_Estabilizaci%C3%B3n_Econ%C3%B3mica_de_Emergencia_del_2008_(3_de_octubre_de_2008)&oldid=1339634
+    url_descarga: https://es.wikisource.org/w/index.php?oldid=1339634&action=raw
+    revision: 1339634
+    carpeta: documentos
+    fichero: bush_ley_estabilizacion_2008_10_03.txt
+    formato: txt
+    marcado: wikitexto
+    licencia: Dominio público (obra del Gobierno federal de EE. UU.)
+
+  - id: doc_bush_economia_2008_10_14
+    tipo: documento
+    titulo: Declaraciones del Presidente sobre la Economía (14 de octubre de 2008)
+    autor: George W. Bush
+    fecha: '2008-10-14'
+    idioma: es
+    hitos: [h5]
+    institucion: Casa Blanca (traducción oficial, texto en Wikisource)
+    descripcion: Anuncio de la compra de participaciones en bancos por el Tesoro, la garantía de depósitos y deuda bancaria y la coordinación con el G-7
+    url: https://es.wikisource.org/w/index.php?title=Declaraciones_del_Presidente_sobre_la_Econom%C3%ADa_(14_de_octubre_de_2008)&oldid=175089
+    url_descarga: https://es.wikisource.org/w/index.php?oldid=175089&action=raw
+    revision: 175089
+    carpeta: documentos
+    fichero: bush_economia_2008_10_14.txt
+    formato: txt
+    marcado: wikitexto
+    licencia: Dominio público (obra del Gobierno federal de EE. UU.)

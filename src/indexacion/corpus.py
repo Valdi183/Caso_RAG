@@ -15,7 +15,10 @@ tamaño adecuado para el modelo de embeddings:
   artículo que trae el JSON, al que se quitan antes las fichas, tablas,
   imágenes, llamadas a notas, cajas de navegación y las secciones finales
   (Referencias, Véase también, Enlaces externos...); después, como un HTML.
-- TXT: el texto entre las marcas de inicio y fin de Project Gutenberg.
+- TXT: textos de Wikisource (leyes, tratados, declaraciones oficiales) en el
+  wikitexto de una revisión fijada, al que se quitan plantillas, notas y
+  marcado (limpiar_wikitexto); en otros TXT, el texto entre las marcas de
+  inicio y fin de Project Gutenberg si las hay.
 
 Los tamaños se miden en tokens del propio modelo de embeddings, no en
 caracteres: un texto con muchas cifras o siglas tiene muchos más tokens por
@@ -27,6 +30,7 @@ demasiado largo se corta entre oraciones y el fragmento siguiente repite las
 
 from __future__ import annotations
 
+import html
 import json
 import re
 from collections import Counter
@@ -193,7 +197,8 @@ def extraer_bruto(fuente: dict) -> Extraccion:
             case "json":
                 _extracciones[fuente["id"]] = Extraccion([[p] for p in parrafos_wikipedia(ruta)])
             case "txt":
-                _extracciones[fuente["id"]] = Extraccion([[p] for p in parrafos_txt(ruta)])
+                wikitexto = fuente.get("marcado") == "wikitexto"
+                _extracciones[fuente["id"]] = Extraccion([[p] for p in parrafos_txt(ruta, wikitexto)])
             case _:
                 raise ValueError(f"{fuente['id']}: formato no soportado {fuente['formato']}")
     return _extracciones[fuente["id"]]
@@ -424,13 +429,55 @@ RUIDO_HTML = re.compile(
 RUIDO_EN_LINEA = re.compile(r"\s*Return to text\s*")
 
 
-def parrafos_txt(ruta: Path) -> list[str]:
+def parrafos_txt(ruta: Path, wikitexto: bool = False) -> list[str]:
     texto = ruta.read_text(encoding="utf-8-sig")
+    if wikitexto:
+        return [normalizar(p) for p in limpiar_wikitexto(texto) if normalizar(p)]
     inicio = re.search(r"^\*\*\* ?START OF.*\*\*\*$", texto, re.M)
     fin = re.search(r"^\*\*\* ?END OF.*\*\*\*$", texto, re.M)
     if inicio and fin:
         texto = texto[inicio.end():fin.start()]
     return [normalizar(p) for p in re.split(r"\n\s*\n", texto) if normalizar(p)]
+
+
+def limpiar_wikitexto(texto: str) -> list[str]:
+    """Párrafos del texto plano de una página de Wikisource (wikitexto de action=raw).
+
+    Los textos elegidos son casi solo prosa: se quitan las plantillas (cabecera
+    de navegación, licencia), las notas <ref>, las categorías y el marcado de
+    negrita, cursiva y enlaces (se queda el texto visible). «{{Artículo|128}}»
+    pasa a «Artículo 128» y las listas numeradas («# ...») se numeran como se
+    ven en la página. Cada línea es un párrafo, como en la página renderizada
+    (en estos textos no hay párrafos partidos en varias líneas).
+    """
+    texto = html.unescape(texto)
+    texto = re.sub(r"<ref[^>/]*/>|<ref[^>]*>.*?</ref>", "", texto, flags=re.S)
+    texto = re.sub(r"<br\s*/?>", "\n", texto)
+    texto = re.sub(r"</?(noinclude|includeonly|onlyinclude|center|small|big|span|div|poem)[^>]*>", "", texto)
+    texto = re.sub(r"\{\{\s*Art[ií]culo\s*\|\s*([^}|]+?)\s*\}\}", r"Artículo \1", texto)
+    while (sin := re.sub(r"\{\{[^{}]*\}\}", "", texto)) != texto:  # plantillas, de dentro afuera
+        texto = sin
+    texto = re.sub(r"\[\[(?:Categoría|Category|Archivo|File|Imagen):[^\]]*\]\]", "", texto)
+    texto = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", texto)
+    texto = re.sub(r"\[https?://\S+\s+([^\]]*)\]", r"\1", texto)
+    texto = re.sub(r"'{2,}", "", texto)
+    texto = re.sub(r"__[A-Z]+__", "", texto)
+    parrafos, numero = [], 0
+    for linea in texto.splitlines():
+        linea = linea.strip()
+        if not linea or linea.startswith("<<"):  # «<< Autor: ...» es navegación de Wikisource
+            numero = 0
+            continue
+        if encabezado := re.fullmatch(r"(=+)\s*(.*?)\s*\1", linea):
+            linea = encabezado.group(2)
+        if linea.startswith("#"):
+            numero += 1
+            linea = f"{numero}. {linea.lstrip('#').strip()}"
+        else:
+            numero = 0
+            linea = linea.lstrip(";:*").strip()
+        parrafos.append(linea)
+    return parrafos
 
 
 def normalizar(texto: str) -> str:

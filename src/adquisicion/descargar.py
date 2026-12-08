@@ -131,6 +131,11 @@ def procesar(fuente: dict, manifiesto: dict[str, dict], forzar: bool) -> str:
         raise ValueError(f"se esperaba un fichero de datos y se recibió {tipo}")
     if fuente.get("formato") == "pdf" and not respuesta.content.startswith(b"%PDF"):
         raise ValueError(f"se esperaba un PDF y se recibió {tipo}")
+    if fuente.get("formato") == "txt":
+        try:
+            respuesta.content.decode("utf-8")
+        except UnicodeDecodeError:
+            raise ValueError(f"se esperaba texto UTF-8 y se recibió {tipo}") from None
     if fuente.get("formato") == "json":
         try:
             datos = json.loads(respuesta.content)
