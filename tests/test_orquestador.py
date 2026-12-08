@@ -28,7 +28,7 @@ def simulado(plan: dict, respuesta: str, llamadas: list | None = None) -> Falso:
 
 def test_plan_no_valido_busca_la_pregunta_en_documentos():
     plan, avisos = normalizar_plan({"tipo": "otra cosa"}, "¿Qué fue el Plan Marshall?")
-    assert plan == {"tipo": "texto", "subpreguntas": ["¿Qué fue el Plan Marshall?"], "series": []}
+    assert plan == {"tipo": "texto", "subpreguntas": ["¿Qué fue el Plan Marshall?"], "series": [], "analisis": False}
     assert avisos
 
 
@@ -103,3 +103,43 @@ def test_ampliacion_con_vecinos(plan):
     r = responder("pregunta", simulado(plan, "x [T1]"))
     vecinos = [e for e in r.evidencias if e.fuente["similitud"] is None]
     assert vecinos, "los mejores fragmentos deben ampliarse con el anterior y el siguiente"
+
+
+# --- Análisis calculado -------------------------------------------------------------
+
+def test_resumen_calculado_de_una_serie():
+    series, _ = datos.consultar("PIB real", ["ESP"], 2007, 2019)
+    wb = next(s for s in series if s.indicador_id == "WB_PIB_REAL")
+    assert "recupera el nivel de 2008 en 2017" in wb.resumen
+    assert "tasa media anual compuesta" in wb.resumen
+
+
+def test_resumen_de_tasas_con_rachas():
+    series, _ = datos.consultar("Crecimiento del PIB real", ["ESP"], 1994, 2013)
+    wb = next(s for s in series if s.indicador_id == "WB_PIB_REAL_CREC")
+    assert "racha más larga de valores positivos: 15 (1994–2008)" in wb.resumen
+
+
+def test_el_resumen_usa_la_serie_completa_aunque_se_muestree():
+    series, _ = datos.consultar("Población", ["ESP"], 1, 2022)
+    maddison = next(s for s in series if s.indicador_id == "MPD_POBLACION")
+    assert maddison.muestreo > 1 and f"{len(maddison.valores_completos)} valores" in maddison.resumen
+
+
+def test_correlacion_entre_conceptos_del_mismo_ambito():
+    from src.orquestador.orquestador import evidencias
+
+    inflacion, _ = datos.consultar("Inflación", ["USA"], 1965, 1985)
+    paro, _ = datos.consultar("Desempleo", ["USA"], 1965, 1985)
+    bloques = evidencias(inflacion + paro, [])
+    relaciones = [b for b in bloques if "Relaciones calculadas" in b.texto]
+    assert len(relaciones) == 1 and "r = " in relaciones[0].texto
+
+
+def test_respuesta_en_otro_alfabeto_se_regenera():
+    respuestas = iter(["Va en la दिशा de la integración [T1].", "Va en la dirección de la integración [T1]."])
+    plan = {"tipo": "texto", "subpreguntas": ["Keynes sistema monetario"], "series": []}
+    llm = Falso(lambda instrucciones, entrada, json_: json.dumps(plan) if json_ else next(respuestas))
+    r = responder("pregunta", llm)
+    assert r.respuesta == "Va en la dirección de la integración [T1]."
+    assert any("otro alfabeto" in a for a in r.avisos)

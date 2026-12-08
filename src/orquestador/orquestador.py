@@ -37,9 +37,12 @@ from src.orquestador.llm import LLM, Respuesta, crear_llm
 K_SUBPREGUNTA = 6        # fragmentos recuperados por subpregunta
 MAX_FRAGMENTOS = 8       # fragmentos tras combinar las subpreguntas
 AMPLIAR = 3              # de los mejores, cuántos se amplían con sus vecinos
-MAX_SERIES = 12          # series numéricas como máximo en la evidencia
+MAX_SERIES = 16          # series numéricas como máximo en la evidencia (con varias fuentes por concepto)
 TIPOS = ("datos", "texto", "mixta", "fuera_de_ambito")
 CITA = re.compile(r"\[([DT]\d+)\]")
+# Letras de alfabetos no latinos (devanagari, cirílico, árabe, CJK...): no deben aparecer en una respuesta en español.
+OTRA_ESCRITURA = re.compile(r"[Ͱ-ϿЀ-ӿ֐-ۿऀ-෿฀-๿぀-ヿ一-鿿가-힯]")
+REGENERADA = "La respuesta contenía texto en otro alfabeto y se ha regenerado"
 
 
 @dataclass
@@ -99,7 +102,8 @@ def normalizar_plan(plan: dict, pregunta: str) -> tuple[dict, list[str]]:
         subpreguntas = [pregunta]
     if tipo == "datos" and not series:  # sin series que consultar, se buscan documentos
         tipo, subpreguntas = "texto", subpreguntas or [pregunta]
-    return {"tipo": tipo, "subpreguntas": subpreguntas, "series": series}, avisos
+    return {"tipo": tipo, "subpreguntas": subpreguntas, "series": series,
+            "analisis": plan.get("analisis") is True}, avisos
 
 
 def entero(valor) -> int | None:
@@ -152,6 +156,28 @@ def recuperar_series(consultas: list[dict]) -> tuple[list[datos.Serie], list[str
     return series[:MAX_SERIES], avisos
 
 
+def correlaciones(series: list[datos.Serie], maximo: int = 6) -> list[str]:
+    """Correlación entre series de conceptos distintos del mismo ámbito (p. ej. inflación y paro
+    en EE. UU.). De cada par de conceptos se usa el par de indicadores con más años en común."""
+    ids = {id(s): f"D{n}" for n, s in enumerate(series, 1)}
+    mejores: dict[tuple, tuple] = {}
+    for i, a in enumerate(series):
+        for b in series[i + 1:]:
+            if a.ambito_id != b.ambito_id or a.concepto == b.concepto or a.unidad.startswith("indicador") \
+                    or b.unidad.startswith("indicador"):
+                continue
+            r = datos.correlacion(a, b)
+            par = (a.ambito_id, *sorted((a.concepto, b.concepto)))
+            if r and (par not in mejores or r[1] > mejores[par][1][1]):
+                mejores[par] = ((a, b), r)
+    lineas = []
+    for (a, b), (r, n) in list(mejores.values())[:maximo]:
+        fuerza = "fuerte" if abs(r) >= 0.7 else "moderada" if abs(r) >= 0.4 else "débil"
+        lineas.append(f"- {a.concepto} [{ids[id(a)]}] y {b.concepto} [{ids[id(b)]}] en {a.ambito}: "
+                      f"r = {datos.formatear(r)} ({fuerza}, {'positiva' if r > 0 else 'negativa'}; {n} años)")
+    return lineas
+
+
 def evidencias(series: list[datos.Serie], textos: list[dict]) -> list[Evidencia]:
     resultado = []
     for n, s in enumerate(series, 1):
@@ -162,10 +188,19 @@ def evidencias(series: list[datos.Serie], textos: list[dict]) -> list[Evidencia]
         if s.muestreo > 1:
             cabecera += f" Valores mostrados: uno de cada {s.muestreo} años."
         valores = "; ".join(f"{p}: {datos.formatear(v)}{f' ({nota})' if nota else ''}" for p, v, nota, _ in s.valores)
-        resultado.append(Evidencia(f"D{n}", "datos", f"{cabecera}\n{valores}", {
+        resumen = f"\nResumen calculado sobre todos los valores: {s.resumen}." if s.resumen else ""
+        resultado.append(Evidencia(f"D{n}", "datos", f"{cabecera}\n{valores}{resumen}", {
             "titulo": f"{s.indicador} — {s.ambito}", "institucion": s.institucion, "conjunto": s.conjunto,
             "unidad": s.unidad, "url": s.url, "fichero": s.fichero, "fecha_descarga": s.fecha_descarga,
             "periodos": f"{s.valores[0][0]}–{s.valores[-1][0]}", "ubicacion": s.valores[0][3],
+        }))
+    if relaciones := correlaciones(series):
+        n = len(series) + 1
+        resultado.append(Evidencia(f"D{n}", "datos", f"[D{n}] Relaciones calculadas entre series (correlación de "
+                                   "Pearson en los años comunes; no implica causalidad):\n" + "\n".join(relaciones), {
+            "titulo": "Correlaciones calculadas por el asistente entre las series citadas",
+            "institucion": "Cálculo propio a partir de las series anteriores", "conjunto": "", "unidad": "",
+            "url": "", "fichero": "", "fecha_descarga": "", "periodos": "", "ubicacion": "",
         }))
     for n, r in enumerate(textos, 1):
         cabecera = f"[T{n}] {r['referencia']} — {r['ubicacion']}"
@@ -209,9 +244,15 @@ def responder(pregunta: str, llm: LLM | None = None, al_recibir: Callable[[str],
                + (f"Avisos de la consulta a la base de datos:\n" + "\n".join(f"- {a}" for a in avisos_datos) + "\n\n" if avisos_datos else "")
                + "Evidencia:\n\n" + "\n\n".join(e.texto for e in pruebas))
     r = llm.completar(prompts.RESPONDER, entrada, max_tokens=2500, al_recibir=al_recibir)
-    tiempos["responder"] = round(time.perf_counter() - t, 2)
     tokens["entrada"] += r.tokens_entrada
     tokens["salida"] += r.tokens_salida
+    if OTRA_ESCRITURA.search(r.texto):
+        # Fallo ocasional de estos modelos: una palabra en otro alfabeto («दिशा»). Se regenera una vez.
+        avisos.append(REGENERADA)
+        r = llm.completar(prompts.RESPONDER, entrada, max_tokens=2500)
+        tokens["entrada"] += r.tokens_entrada
+        tokens["salida"] += r.tokens_salida
+    tiempos["responder"] = round(time.perf_counter() - t, 2)
 
     texto = r.texto.strip()
     validos = {e.id for e in pruebas}

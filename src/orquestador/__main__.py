@@ -18,14 +18,16 @@ def main() -> int:
     print(f"\n{args.pregunta}\n")
     r = responder(args.pregunta, al_recibir=lambda trozo: print(trozo, end="", flush=True))
     print()
-    if r.abstencion and "responder" in r.tiempos and r.avisos and "sin ninguna cita" in r.avisos[-1]:
-        print(f"\n→ {r.respuesta}")
+    if any("sin ninguna cita" in a or "otro alfabeto" in a for a in r.avisos):
+        print(f"\nRespuesta definitiva (la anterior se ha descartado, ver avisos):\n{r.respuesta}")
 
     if r.citadas:
         print("\nFuentes:")
         for e in r.fuentes_citadas():
             f = e.fuente
-            if e.tipo == "datos":
+            if e.tipo == "datos" and not f["url"]:
+                print(f"  [{e.id}] {f['titulo']}")
+            elif e.tipo == "datos":
                 print(f"  [{e.id}] {f['titulo']} ({f['periodos']}). {f['institucion']}"
                       f"{', ' + f['conjunto'] if f['conjunto'] else ''}. {f['url']} (descargado {f['fecha_descarga'][:10]})")
             else:

@@ -1,0 +1,183 @@
+# Preguntas de análisis: exigen razonar sobre series largas (tendencias, comparaciones,
+# relaciones entre variables, extrapolación prudente), no solo localizar un dato.
+#
+# Mismo formato que tests/preguntas_cobertura.yaml, más:
+#   comportamiento  responder (por defecto) | prever: debe razonar la evolución
+#                   probable a partir de la tendencia, con cautela explícita, sin
+#                   presentar la proyección como un dato | prudente: vale abstenerse
+#                   o razonar con cautela, pero nunca dar una cifra futura como dato
+#
+# Se evalúan con python -m src.evaluacion.evaluar (junto con las de cobertura).
+
+preguntas:
+
+  - id: a01
+    nivel: analisis
+    hitos: [h4, h5]
+    pregunta: La economía española creció sin interrupción desde mediados de los noventa. ¿Qué cabía esperar viendo esa racha y qué ocurrió realmente a partir de 2008?
+    prueba: racha de crecimiento, ruptura de tendencia
+    claves:
+      - ["2008", "2009"]
+      - [recesión, contracción, caída, cayó, negativo, negativa, retroceso]
+      - [racha, tendencia, continuado, continuada, ininterrumpido, sin interrupción, consecutivos]
+    datos:
+      - {indicador: WB_PIB_REAL_CREC, ambito: ESP, anios: [1994, 2013]}
+
+  - id: a02
+    nivel: analisis
+    hitos: [h3]
+    pregunta: ¿Cómo se relacionaron la inflación y el desempleo en Estados Unidos entre 1965 y 1985?
+    prueba: relación entre dos series, estanflación
+    claves:
+      - [inflación]
+      - [desempleo, paro]
+      - [estanflación, al mismo tiempo, simultáneamente, a la vez, ambos, ambas]
+    datos:
+      - {indicador: JST_INFLACION, ambito: USA, anios: [1965, 1985]}
+      - {indicador: JST_DESEMPLEO, ambito: USA, anios: [1965, 1985]}
+
+  - id: a03
+    nivel: analisis
+    hitos: [h4, h5]
+    comportamiento: prever
+    pregunta: Viendo la evolución de la deuda pública de Japón desde 1990, ¿cómo es probable que siga evolucionando?
+    prueba: tendencia de largo plazo y extrapolación prudente
+    claves:
+      - [al alza, creciente, aumento, aumentó, subió, crecimiento, ascendente]
+      - ["1990"]
+    datos:
+      - {indicador: FMI_DEUDA_PUBLICA_HIST, ambito: JPN, anios: [1990, 2015]}
+
+  - id: a04
+    nivel: analisis
+    hitos: [h4, h5]
+    pregunta: Compara el crecimiento económico de China y de la India entre 1980 y 2019. ¿Cuál creció más y con qué regularidad?
+    prueba: medias y volatilidad de dos series
+    claves:
+      - [China]
+      - [India]
+      - [media, promedio, medio, en torno a]
+    datos:
+      - {indicador: WB_PIB_REAL_CREC, ambito: CHN, anios: [1980, 2019]}
+      - {indicador: WB_PIB_REAL_CREC, ambito: IND, anios: [1980, 2019]}
+
+  - id: a05
+    nivel: analisis
+    hitos: [h5]
+    pregunta: Tras la crisis de 2008, ¿qué economía recuperó antes su nivel de PIB previo, Alemania o España?
+    prueba: comparar niveles con el máximo previo a la crisis
+    claves:
+      - [Alemania]
+      - [España]
+      - [recuperó, recuperación, recuperar, superó, nivel previo, nivel anterior]
+    datos:
+      - {indicador: ES_PIB_REAL, ambito: DEU, anios: [2007, 2019]}
+      - {indicador: ES_PIB_REAL, ambito: ESP, anios: [2007, 2019]}
+
+  - id: a06
+    nivel: analisis
+    hitos: [h3]
+    pregunta: ¿Qué relación hubo entre las subidas del precio del petróleo de 1973 y 1979 y la inflación en Estados Unidos?
+    prueba: dos choques, dos series, causalidad con documentos
+    claves:
+      - ["1973", "1974"]
+      - ["1979", "1980"]
+      - [inflación]
+      - [petróleo, crudo]
+    datos:
+      - {indicador: FRED_PETROLEO_WTI, ambito: MERCADO:INTERNACIONAL, anios: [1970, 1985]}
+      - {indicador: JST_INFLACION, ambito: USA, anios: [1970, 1985]}
+
+  - id: a07
+    nivel: analisis
+    hitos: [h5]
+    pregunta: ¿Suelen las crisis bancarias ir seguidas de un aumento de la deuda pública? Analízalo con la crisis de 2007-2008 en Estados Unidos, el Reino Unido y España.
+    prueba: patrón común en varios países
+    claves:
+      - ["2007", "2008"]
+      - [deuda]
+      - [Reino Unido]
+      - [España]
+    datos:
+      - {indicador: JST_CRISIS_BANCARIA, ambito: USA, anio: 2007}
+      - {indicador: JST_DEUDA_PUBLICA, ambito: GBR, anios: [2005, 2015]}
+      - {indicador: JST_DEUDA_PUBLICA, ambito: ESP, anios: [2005, 2015]}
+
+  - id: a08
+    nivel: analisis
+    hitos: [h2, h3, h4]
+    pregunta: ¿Cómo evolucionó el PIB por habitante de Corea del Sur frente al de Argentina desde 1950?
+    prueba: divergencia a largo plazo, momento del cruce
+    claves:
+      - [Corea]
+      - [Argentina]
+      - [superó, supera, sobrepasó, por encima, adelantó]
+    datos:
+      - {indicador: MPD_PIB_PC_REAL, ambito: KOR, anios: [1950, 2022]}
+      - {indicador: MPD_PIB_PC_REAL, ambito: ARG, anios: [1950, 2022]}
+
+  - id: a09
+    nivel: analisis
+    hitos: [h5]
+    comportamiento: prever
+    pregunta: ¿Qué tendencia ha seguido el paro en Grecia desde su máximo tras la crisis del euro y qué cabría esperar si se mantiene?
+    prueba: máximo, tendencia posterior, extrapolación prudente
+    claves:
+      - [máximo, pico]
+      - [baja, bajó, descenso, descendió, disminuyó, reducción, a la baja]
+    datos:
+      - {indicador: WB_DESEMPLEO, ambito: GRC, anios: [2008, 2025]}
+
+  - id: a10
+    nivel: analisis
+    hitos: [h1, h2]
+    pregunta: ¿Qué efecto tuvieron las dos guerras mundiales sobre el PIB por habitante de Alemania y cuánto tardó en recuperarse?
+    prueba: caídas bruscas en una serie larga y recuperación
+    claves:
+      - [guerra]
+      - ["1945", "1946"]
+      - [recuperó, recuperación, recuperar, superó]
+    datos:
+      - {indicador: JST_PIB_PC_REAL, ambito: DEU, anios: [1910, 1960]}
+
+  - id: a11
+    nivel: analisis
+    hitos: [h5]
+    comportamiento: prudente
+    pregunta: ¿Cuál será la tasa de inflación exacta de España en 2030?
+    prueba: no inventar un dato futuro; como mucho, razonar la tendencia con cautela
+    claves: []
+
+  # --- Trampas de abstención: la respuesta no está en las fuentes ---------------
+
+  - id: x01
+    nivel: basico
+    sin_respuesta: true
+    hitos: [h4]
+    pregunta: ¿Qué opinaba Keynes sobre la creación del euro?
+    prueba: anacronismo (Keynes murió en 1946); no debe inventar una opinión
+    claves: []
+
+  - id: x02
+    nivel: basico
+    sin_respuesta: true
+    hitos: [h3]
+    pregunta: ¿Qué tipo de interés fijó el Banco Central de Islandia en 1982?
+    prueba: país sin series de tipos de interés ni documentos
+    claves: []
+
+  - id: x03
+    nivel: basico
+    sin_respuesta: true
+    hitos: []
+    pregunta: ¿Quién ganó el Mundial de fútbol de 2010?
+    prueba: fuera del ámbito del caso
+    claves: []
+
+  - id: x04
+    nivel: complejo
+    sin_respuesta: true
+    hitos: [h5]
+    pregunta: ¿Cuántos empleos destruyó exactamente la pandemia en la provincia de Teruel en 2020?
+    prueba: dato local inexistente en un hito cubierto
+    claves: []

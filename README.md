@@ -146,15 +146,48 @@ Un único LLM por API (OpenAI, `gpt-5.4-mini` por defecto; se configura en `.env
 
 | Paso | Qué hace |
 |---|---|
-| 1. Planificar (LLM) | Clasifica la pregunta (`datos`, `texto`, `mixta` o `fuera_de_ambito`), la descompone en 1–4 búsquedas en español (así se traducen también las preguntas en otro idioma) y elige las series del catálogo de la base de datos: concepto, ámbitos y años. Responde en JSON; el código valida el plan y corrige lo que no encaja |
+| 1. Planificar (LLM) | Clasifica la pregunta (`datos`, `texto`, `mixta` o `fuera_de_ambito`), la descompone en 1–4 búsquedas en español (así se traducen también las preguntas en otro idioma) y elige las series del catálogo de la base de datos: concepto, ámbitos y años. Si la pregunta pide análisis (`analisis: true`), amplía el periodo y añade series y países relacionados: para analizar, cuantos más datos mejor. Responde en JSON; el código valida el plan y corrige lo que no encaja |
 | 2a. Recuperar documentos | Una búsqueda en Chroma por subpregunta (6 fragmentos), combinadas por rangos recíprocos (RRF) hasta 8; los 3 mejores se amplían con el fragmento anterior y el siguiente de su documento, y se ordenan como en el texto |
-| 2b. Recuperar cifras | SQLite: todas las fuentes que miden el concepto pedido (no se elige una en silencio), con unidad, institución y celda de origen. Más de 60 valores por serie se muestrean a intervalos regulares. Se avisa de los ámbitos o periodos sin datos |
-| 3. Responder (LLM) | Redacta en español solo con la evidencia numerada (`[D1]` series, `[T1]` fragmentos), citando cada afirmación; si dos fuentes difieren, muestra ambas. Si la evidencia no basta: «No dispongo de evidencia suficiente para responder». Se transmite en *streaming* |
-| 4. Verificar (código) | Se descartan las citas a bloques inexistentes y una respuesta sin ninguna cita válida se convierte en abstención. La lista de fuentes (título, ubicación, URL, fecha de descarga) la genera el código a partir de las citas, no el LLM |
+| 2b. Recuperar cifras | SQLite: todas las fuentes que miden el concepto pedido (no se elige una en silencio), con unidad, institución y celda de origen. El concepto se acepta también por nombre o código de indicador (el planificador a veces los confunde). Más de 60 valores por serie se muestrean a intervalos regulares. Se avisa de los ámbitos o periodos sin datos |
+| 2c. Análisis calculado | Sobre cada serie completa (antes de muestrear), el código calcula máximo, mínimo, media, desviación típica, variación total y tasa media anual compuesta, rachas (de subidas o de valores positivos), mayor caída desde un máximo y año de recuperación, tendencia lineal (total y de los 10 últimos años) y la racha con la que acaba la serie; entre series de conceptos distintos del mismo país, la correlación. Van en la evidencia como «Resumen calculado» y un bloque de relaciones, citables |
+| 3. Responder (LLM) | Redacta en español solo con la evidencia numerada (`[D1]` series, `[T1]` fragmentos), citando cada afirmación; si dos fuentes difieren, muestra ambas. En las preguntas de análisis interpreta (tendencias, comparaciones, relaciones con los hechos de los documentos) separando el dato de la interpretación, y si se pregunta qué cabe esperar extrapola con cautela, sin dar cifras futuras como datos. Si la evidencia no responde directamente a nada de lo preguntado: «No dispongo de evidencia suficiente para responder». Se transmite en *streaming* |
+| 4. Verificar (código) | Se descartan las citas a bloques inexistentes y una respuesta sin ninguna cita válida se convierte en abstención. Si la respuesta contiene letras de otro alfabeto (fallo ocasional del modelo), se regenera una vez. La lista de fuentes (título, ubicación, URL, fecha de descarga) la genera el código a partir de las citas, no el LLM |
 
 Las preguntas fuera de ámbito se abstienen sin recuperar nada. Con el modelo de embeddings ya cargado, una pregunta tarda unos 3–4 s (≈2 s el plan, <0,3 s la recuperación, 1–2 s la respuesta) y consume unos 6.000–9.000 tokens: menos de un céntimo con `gpt-5.4-mini`. La primera pregunta de cada sesión añade ~10 s de carga del modelo de embeddings.
 
 Los tests (`tests/test_orquestador.py`) sustituyen el LLM por uno simulado (sin red ni coste) y comprueban la validación del plan, la consulta de cifras con todas sus fuentes, la ampliación con vecinos, la conversión en abstención de las respuestas sin citas válidas y que las preguntas fuera de ámbito no llegan a la segunda llamada.
+
+## Evaluación del asistente
+
+```bash
+python -m src.evaluacion.evaluar --juez                    # las 66 preguntas → docs/evaluacion.md y .jsonl
+python -m src.evaluacion.evaluar --conjunto analisis       # solo las de análisis y las trampas de abstención
+python -m src.evaluacion.evaluar --solo u08 a03 --etiqueta prueba
+```
+
+Hace cada pregunta al asistente completo y mide la respuesta (no solo la recuperación, que mide `cobertura.py`). Usa las 51 preguntas de [tests/preguntas_cobertura.yaml](tests/preguntas_cobertura.yaml) y 15 de [tests/preguntas_analisis.yaml](tests/preguntas_analisis.yaml): 10 de análisis (tendencias, rachas, recuperaciones, comparación de países, relación entre variables, qué cabe esperar), una de previsión imposible («¿cuál será la inflación exacta en 2030?») y 4 trampas de abstención (anacronismo, país sin datos, fuera de ámbito, dato local inexistente).
+
+| Métrica | Cómo se mide |
+|---|---|
+| Comportamiento correcto | Abstenerse en las preguntas sin respuesta en las fuentes; responder en las demás; en las de previsión, responder con cautela explícita |
+| Claves | Hechos esperados (fechas, nombres, cifras) presentes en la respuesta |
+| Citas y frases sin cita | Citas válidas a la evidencia; frases de más de 5 palabras sin ninguna |
+| Cifras no localizadas | Números de la respuesta que no están en la evidencia ni en la pregunta (admite redondeos). Suelen ser cálculos legítimos (diferencias, sumas); es la lista que hay que revisar a mano |
+| Juez LLM (`--juez`) | El mismo modelo puntúa de 1 a 5 fidelidad, completitud y análisis. Orientativo: no es una referencia independiente |
+| Latencia y coste | Tiempo total por pregunta y coste estimado por tokens |
+
+Resultados con `gpt-5.4-mini` ([docs/evaluacion_base.md](docs/evaluacion_base.md): antes de la capa de análisis; [docs/evaluacion.md](docs/evaluacion.md): con ella):
+
+| | Base | Con análisis |
+|---|---|---|
+| Comportamiento correcto | 66/66 | 65/66 (x01: corregido después con un ejemplo en la regla de abstención; 3 de 3 pasadas correctas) |
+| Abstenciones indebidas | 0/58 | 0/58 |
+| Claves en la respuesta (media) / respuestas con todas | 0,80 / 45 % | 0,86 / 57 % |
+| Juez: fidelidad / completitud / análisis | 4,81 / 4,66 / 4,60 | 4,80 / 4,73 / 4,70 |
+| Latencia mediana | 4,1 s | 5,2 s |
+| Coste por pregunta | 0,78 céntimos | 0,99 céntimos |
+
+Las claves que faltan son sobre todo detalles que no llegan a recuperarse (p. ej. «Kaplan», «whatever it takes»): el margen de mejora está en la recuperación, no en el modelo. El modelo es no determinista: las preguntas al límite (respuesta parcial o abstención) pueden cambiar de una ejecución a otra, por eso las correcciones se comprueban con varias pasadas.
 
 ## Cobertura de la documentación
 
