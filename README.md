@@ -23,7 +23,8 @@ Caso_RAG/
 ├── src/
 │   ├── adquisicion/  # Descarga de fuentes y manifiesto
 │   ├── preparacion/  # Normalización a SQLite
-│   └── indexacion/   # Extracción de texto, fragmentación y base vectorial (Chroma)
+│   ├── indexacion/   # Extracción de texto, fragmentación y base vectorial (Chroma)
+│   └── orquestador/  # Plan de la consulta, recuperación, respuesta citada con el LLM
 ├── tests/            # Pruebas automáticas y batería de evaluación
 ├── rag.py            # Código de referencia del profesor (punto de partida)
 ├── requirements.txt  # Dependencias de Python
@@ -38,6 +39,7 @@ Requiere Python 3.12 (las versiones de `requirements.txt` están fijadas y verif
 python -m venv .venv
 source .venv/Scripts/activate   # Git Bash en Windows
 pip install -r requirements.txt
+cp .env.ejemplo .env            # y poner en .env la clave de la API de OpenAI
 ```
 
 ## Adquisición de datos
@@ -132,6 +134,27 @@ El script extrae el texto de los 249 documentos (18 primarios y 231 artículos d
 Cada fragmento guarda como metadatos el documento (`fuente_id`, título, autor, institución, fecha), el idioma, los hitos (`hitos` y un booleano `h1`…`h5` para filtrar), la ubicación (`página 12`, `páginas 12–13` o `párrafos 3–5`), la URL, la fecha de descarga y la licencia. El texto extraído de cada documento se guarda en `data/processed/textos/` con la misma numeración, para revisar cualquier evidencia a mano.
 
 Los tests (`tests/test_corpus.py`) comprueban que la base está al día con `data/raw/`, que cada línea de cada fragmento es texto literal de la página o párrafo indicado, que los metadatos coinciden con el registro, que ningún fragmento supera los 512 tokens del modelo ni es ilegible, que todo el corpus está en español y que una batería de preguntas (al menos una por hito) recupera el documento esperado.
+
+## Orquestador: preguntas y respuestas
+
+```bash
+python -m src.orquestador "¿Qué medidas de moderación salarial incluyeron los Pactos de la Moncloa?"
+python -m src.orquestador "¿Cómo evolucionó la deuda pública de Grecia entre 2007 y 2015?" --detalle
+```
+
+Un único LLM por API (OpenAI, `gpt-5.4-mini` por defecto; se configura en `.env`) que **solo interpreta la pregunta y redacta la respuesta**: las llamadas no activan herramientas ni búsqueda web y se hacen con `store=False`. La recuperación es local. El acceso al modelo está aislado en [src/orquestador/llm.py](src/orquestador/llm.py): cambiar de proveedor es añadir una clase con el método `completar`.
+
+| Paso | Qué hace |
+|---|---|
+| 1. Planificar (LLM) | Clasifica la pregunta (`datos`, `texto`, `mixta` o `fuera_de_ambito`), la descompone en 1–4 búsquedas en español (así se traducen también las preguntas en otro idioma) y elige las series del catálogo de la base de datos: concepto, ámbitos y años. Responde en JSON; el código valida el plan y corrige lo que no encaja |
+| 2a. Recuperar documentos | Una búsqueda en Chroma por subpregunta (6 fragmentos), combinadas por rangos recíprocos (RRF) hasta 8; los 3 mejores se amplían con el fragmento anterior y el siguiente de su documento, y se ordenan como en el texto |
+| 2b. Recuperar cifras | SQLite: todas las fuentes que miden el concepto pedido (no se elige una en silencio), con unidad, institución y celda de origen. Más de 60 valores por serie se muestrean a intervalos regulares. Se avisa de los ámbitos o periodos sin datos |
+| 3. Responder (LLM) | Redacta en español solo con la evidencia numerada (`[D1]` series, `[T1]` fragmentos), citando cada afirmación; si dos fuentes difieren, muestra ambas. Si la evidencia no basta: «No dispongo de evidencia suficiente para responder». Se transmite en *streaming* |
+| 4. Verificar (código) | Se descartan las citas a bloques inexistentes y una respuesta sin ninguna cita válida se convierte en abstención. La lista de fuentes (título, ubicación, URL, fecha de descarga) la genera el código a partir de las citas, no el LLM |
+
+Las preguntas fuera de ámbito se abstienen sin recuperar nada. Con el modelo de embeddings ya cargado, una pregunta tarda unos 3–4 s (≈2 s el plan, <0,3 s la recuperación, 1–2 s la respuesta) y consume unos 6.000–9.000 tokens: menos de un céntimo con `gpt-5.4-mini`. La primera pregunta de cada sesión añade ~10 s de carga del modelo de embeddings.
+
+Los tests (`tests/test_orquestador.py`) sustituyen el LLM por uno simulado (sin red ni coste) y comprueban la validación del plan, la consulta de cifras con todas sus fuentes, la ampliación con vecinos, la conversión en abstención de las respuestas sin citas válidas y que las preguntas fuera de ámbito no llegan a la segunda llamada.
 
 ## Cobertura de la documentación
 

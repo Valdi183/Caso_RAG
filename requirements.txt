@@ -25,5 +25,9 @@ torch==2.15.0
 numpy==2.5.5
 chromadb==1.5.9
 
+# Orquestador: LLM por API (OpenAI) y clave en .env
+openai==3.66.0
+python-dotenv==1.2.4
+
 # Pruebas
 pytest==9.2.0

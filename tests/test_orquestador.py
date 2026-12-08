@@ -1,0 +1,105 @@
+"""Pruebas del orquestador sin red ni coste: el LLM se sustituye por uno simulado.
+
+Usan las bases locales reales (SQLite y Chroma), así que comprueban también
+que la recuperación entrega la evidencia esperada al modelo.
+"""
+
+import json
+
+import pytest
+
+from src.orquestador import datos, prompts
+from src.orquestador.llm import Falso
+from src.orquestador.orquestador import normalizar_plan, responder
+
+PLAN_MIXTO = {"tipo": "mixta", "subpreguntas": ["Pactos de la Moncloa: moderación salarial"],
+              "series": [{"concepto": "Inflación", "ambitos": ["ESP"], "desde": 1976, "hasta": 1978}]}
+
+
+def simulado(plan: dict, respuesta: str, llamadas: list | None = None) -> Falso:
+    def responder_(instrucciones, entrada, json_):
+        if llamadas is not None:
+            llamadas.append(entrada)
+        return json.dumps(plan) if json_ else respuesta
+    return Falso(responder_)
+
+
+# --- Plan -------------------------------------------------------------------------
+
+def test_plan_no_valido_busca_la_pregunta_en_documentos():
+    plan, avisos = normalizar_plan({"tipo": "otra cosa"}, "¿Qué fue el Plan Marshall?")
+    assert plan == {"tipo": "texto", "subpreguntas": ["¿Qué fue el Plan Marshall?"], "series": []}
+    assert avisos
+
+
+def test_plan_de_datos_sin_series_pasa_a_documentos():
+    plan, _ = normalizar_plan({"tipo": "datos", "series": []}, "pregunta")
+    assert plan["tipo"] == "texto" and plan["subpreguntas"] == ["pregunta"]
+
+
+def test_plan_normaliza_ambitos_y_anios():
+    plan, _ = normalizar_plan({"tipo": "datos", "series": [
+        {"concepto": "Inflación", "ambitos": ["esp", "WB:WLD"], "desde": "1970", "hasta": None}]}, "p")
+    assert plan["series"] == [{"concepto": "Inflación", "ambitos": ["ESP", "WB:WLD"], "desde": 1970, "hasta": None}]
+
+
+# --- Datos ------------------------------------------------------------------------
+
+def test_consulta_devuelve_todas_las_fuentes_del_concepto():
+    series, avisos = datos.consultar("Inflación", ["ESP"], 1977, 1977)
+    assert not avisos
+    assert {s.indicador_id for s in series} == {"JST_INFLACION", "WB_INFLACION"}
+    assert all(s.valores[0][0] == "1977" and s.valores[0][3] for s in series)  # periodo y celda de origen
+
+
+def test_consulta_avisa_de_lo_que_falta():
+    series, avisos = datos.consultar("Inflación", ["ESP", "XXX"], 1977, 1977)
+    assert series and any("XXX" in a for a in avisos)
+    assert datos.consultar("Precio del oro", ["ESP"])[0] == []
+
+
+def test_series_largas_se_muestrean():
+    series, _ = datos.consultar("Población", ["ESP"], 1, 2022)
+    maddison = next(s for s in series if s.indicador_id == "MPD_POBLACION")
+    assert maddison.muestreo > 1 and len(maddison.valores) <= datos.MAX_PUNTOS + 1
+
+
+def test_formato_espanol():
+    assert [datos.formatear(v) for v in (17.674, 1234567.0, 0.01234)] == ["17,67", "1.234.567", "0,01234"]
+
+
+# --- Respuesta y verificación -----------------------------------------------------
+
+def test_respuesta_citada_con_cifras_y_textos():
+    llamadas = []
+    r = responder("¿Qué pasó con los salarios y la inflación en 1977?",
+                  simulado(PLAN_MIXTO, "La inflación fue del 24,54 % en 1977 [D1]; los salarios se moderaron [T1].",
+                           llamadas))
+    assert not r.abstencion and r.citadas == ["D1", "T1"]
+    evidencia = llamadas[1]
+    assert "1977: 24,54" in evidencia and "[T1]" in evidencia
+    assert any("Moncloa" in e.fuente.get("titulo", "") for e in r.evidencias if e.tipo == "texto")
+
+
+def test_respuesta_sin_citas_validas_se_convierte_en_abstencion():
+    r = responder("pregunta", simulado(PLAN_MIXTO, "Afirmación inventada [T99]."))
+    assert r.abstencion and r.respuesta == prompts.ABSTENCION
+    assert any("T99" in a for a in r.avisos)
+
+
+def test_abstencion_del_modelo():
+    r = responder("pregunta", simulado(PLAN_MIXTO, prompts.ABSTENCION + "."))
+    assert r.abstencion and r.citadas == []
+
+
+def test_fuera_de_ambito_no_llama_a_responder():
+    llamadas = []
+    r = responder("¿Quién ganó el Mundial de 2010?", simulado({"tipo": "fuera_de_ambito"}, "no debería usarse", llamadas))
+    assert r.abstencion and r.respuesta == prompts.ABSTENCION and len(llamadas) == 1
+
+
+@pytest.mark.parametrize("plan", [{"tipo": "mixta", "subpreguntas": ["Pactos de la Moncloa"], "series": []}])
+def test_ampliacion_con_vecinos(plan):
+    r = responder("pregunta", simulado(plan, "x [T1]"))
+    vecinos = [e for e in r.evidencias if e.fuente["similitud"] is None]
+    assert vecinos, "los mejores fragmentos deben ampliarse con el anterior y el siguiente"

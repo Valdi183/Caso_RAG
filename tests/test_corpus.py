@@ -113,7 +113,8 @@ def test_fragmentos_legibles(indexado):
 # Una o más por hito; las fuentes primarias se aceptan junto a su artículo de Wikipedia.
 PREGUNTAS = [
     ("¿Qué pensaba Keynes de las reparaciones de guerra impuestas a Alemania?",
-     {"wp_es_las_consecuencias_economicas_de_la_paz", "wp_es_tratado_de_versalles_1919", "wp_es_plan_dawes"}),
+     {"wp_es_las_consecuencias_economicas_de_la_paz", "wp_es_tratado_de_versalles_1919", "wp_es_plan_dawes",
+      "wp_es_reparaciones_de_la_primera_guerra_mundial"}),
     ("¿Cómo se produjo la hiperinflación alemana de 1923?", {"wp_es_hiperinflacion_en_la_republica_de_weimar"}),
     ("¿Qué papel tuvo el patrón oro en la Gran Depresión?", {"wp_es_gran_depresion", "wp_es_patron_oro"}),
     ("¿Qué objetivos tenía el Plan de Estabilización de 1959?",

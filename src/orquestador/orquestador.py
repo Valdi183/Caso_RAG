@@ -1,0 +1,234 @@
+"""Orquestador del RAG: de la pregunta a una respuesta citada o a la abstención.
+
+Pasos:
+1. Planificar (LLM): clasifica la pregunta (cifras, documentos, ambas o fuera
+   de ámbito), la descompone en búsquedas en español y elige las series
+   numéricas del catálogo. Así se traduce también una pregunta en otro idioma:
+   el corpus está solo en español.
+2. Recuperar (local, sin red):
+   - documentos: una búsqueda por subpregunta en Chroma, combinadas por
+     rangos recíprocos (RRF), y ampliación de los mejores fragmentos con el
+     anterior y el siguiente de su documento (campo «orden»), para no dar al
+     modelo frases sin su contexto;
+   - cifras: consulta a la SQLite de cada serie pedida, con todas las fuentes
+     que miden el concepto.
+3. Responder (LLM): redacta en español solo con la evidencia numerada, citando
+   cada afirmación, o se abstiene con la frase fija del caso.
+4. Verificar (local): las citas deben corresponder a bloques entregados; una
+   respuesta sin ninguna cita válida se convierte en abstención. La lista de
+   fuentes la genera el código a partir de las citas, no el LLM.
+
+Uso:
+    python -m src.orquestador "¿Qué medidas incluyeron los Pactos de la Moncloa?"
+    python -m src.orquestador "¿Cómo evolucionó la deuda pública de Grecia entre 2007 y 2015?" --detalle
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import time
+from dataclasses import dataclass, field
+from typing import Callable
+
+from src.orquestador import datos, prompts
+from src.orquestador.llm import LLM, Respuesta, crear_llm
+
+K_SUBPREGUNTA = 6        # fragmentos recuperados por subpregunta
+MAX_FRAGMENTOS = 8       # fragmentos tras combinar las subpreguntas
+AMPLIAR = 3              # de los mejores, cuántos se amplían con sus vecinos
+MAX_SERIES = 12          # series numéricas como máximo en la evidencia
+TIPOS = ("datos", "texto", "mixta", "fuera_de_ambito")
+CITA = re.compile(r"\[([DT]\d+)\]")
+
+
+@dataclass
+class Evidencia:
+    id: str              # D1, T3...
+    tipo: str            # "datos" | "texto"
+    texto: str           # lo que lee el LLM
+    fuente: dict         # procedencia para citar (título, institución, URL, ubicación...)
+
+
+@dataclass
+class Resultado:
+    pregunta: str
+    respuesta: str
+    abstencion: bool
+    plan: dict
+    evidencias: list[Evidencia]
+    citadas: list[str]
+    avisos: list[str] = field(default_factory=list)
+    tiempos: dict[str, float] = field(default_factory=dict)
+    tokens: dict[str, int] = field(default_factory=dict)
+    modelo: str = ""
+
+    def fuentes_citadas(self) -> list[Evidencia]:
+        por_id = {e.id: e for e in self.evidencias}
+        return [por_id[c] for c in self.citadas]
+
+
+# --- 1. Planificar -------------------------------------------------------------
+
+def planificar(pregunta: str, llm: LLM) -> tuple[dict, list[str], Respuesta]:
+    instrucciones = prompts.PLANIFICAR.format(catalogo=datos.catalogo())
+    r = llm.completar(instrucciones, f"Pregunta: {pregunta}\n\nDevuelve el plan en json.", json=True, max_tokens=1500)
+    try:
+        plan = json.loads(r.texto)
+    except ValueError:
+        plan = {}
+    return *normalizar_plan(plan if isinstance(plan, dict) else {}, pregunta), r
+
+
+def normalizar_plan(plan: dict, pregunta: str) -> tuple[dict, list[str]]:
+    """Valida el plan del LLM; lo que no encaja se corrige o se descarta con un aviso."""
+    avisos = []
+    tipo = plan.get("tipo") if plan.get("tipo") in TIPOS else None
+    if tipo is None:
+        avisos.append("Plan no válido: se busca la pregunta tal cual en los documentos")
+        tipo = "texto"
+    subpreguntas = [s.strip() for s in plan.get("subpreguntas") or [] if isinstance(s, str) and s.strip()][:4]
+    series = []
+    for s in plan.get("series") or []:
+        if not isinstance(s, dict) or not s.get("concepto"):
+            continue
+        ambitos = [str(a).strip().upper() if ":" not in str(a) else str(a).strip() for a in s.get("ambitos") or []]
+        series.append({"concepto": str(s["concepto"]), "ambitos": ambitos,
+                       "desde": entero(s.get("desde")), "hasta": entero(s.get("hasta"))})
+    if tipo in ("texto", "mixta") and not subpreguntas:
+        subpreguntas = [pregunta]
+    if tipo == "datos" and not series:  # sin series que consultar, se buscan documentos
+        tipo, subpreguntas = "texto", subpreguntas or [pregunta]
+    return {"tipo": tipo, "subpreguntas": subpreguntas, "series": series}, avisos
+
+
+def entero(valor) -> int | None:
+    try:
+        return int(valor)
+    except (TypeError, ValueError):
+        return None
+
+
+# --- 2. Recuperar ----------------------------------------------------------------
+
+def recuperar_textos(subpreguntas: list[str]) -> list[dict]:
+    from src.indexacion.buscar import buscar, fusionar
+
+    if not subpreguntas:
+        return []
+    listas = [buscar(s, k=K_SUBPREGUNTA) for s in subpreguntas]
+    mejores = listas[0][:MAX_FRAGMENTOS] if len(listas) == 1 else fusionar(listas, MAX_FRAGMENTOS)
+    vecinos = ampliar(mejores[:AMPLIAR], {r["fragmento_id"] for r in mejores})
+    # Se agrupan por documento y en el orden del texto, para que los vecinos se lean seguidos.
+    primero = {}
+    for i, r in enumerate(mejores):
+        primero.setdefault(r["fuente_id"], i)
+    return sorted(mejores + vecinos, key=lambda r: (primero[r["fuente_id"]], r["orden"]))
+
+
+def ampliar(fragmentos: list[dict], ya: set[str]) -> list[dict]:
+    """Fragmento anterior y siguiente de cada uno, si no se han recuperado ya."""
+    from src.indexacion.buscar import coleccion
+
+    resultado = []
+    for r in fragmentos:
+        where = {"$and": [{"fuente_id": r["fuente_id"]}, {"orden": {"$in": [r["orden"] - 1, r["orden"] + 1]}}]}
+        vecinos = coleccion().get(where=where, include=["documents", "metadatas"])
+        for id_, texto, meta in zip(vecinos["ids"], vecinos["documents"], vecinos["metadatas"]):
+            if id_ not in ya:
+                ya.add(id_)
+                resultado.append({"fragmento_id": id_, "similitud": None, "texto": texto, "vecino": True, **meta})
+    return resultado
+
+
+def recuperar_series(consultas: list[dict]) -> tuple[list[datos.Serie], list[str]]:
+    series, avisos = [], []
+    for c in consultas:
+        s, a = datos.consultar(c["concepto"], c["ambitos"], c["desde"], c["hasta"])
+        series += s
+        avisos += a
+    if len(series) > MAX_SERIES:
+        avisos.append(f"Se han encontrado {len(series)} series; se usan las {MAX_SERIES} primeras")
+    return series[:MAX_SERIES], avisos
+
+
+def evidencias(series: list[datos.Serie], textos: list[dict]) -> list[Evidencia]:
+    resultado = []
+    for n, s in enumerate(series, 1):
+        cabecera = (f"[D{n}] {s.indicador} — {s.ambito} ({s.ambito_id}). Unidad: {s.unidad}. "
+                    f"Fuente: {s.institucion}{', ' + s.conjunto if s.conjunto else ''}.")
+        if s.transformacion:
+            cabecera += f" Transformación: {s.transformacion}."
+        if s.muestreo > 1:
+            cabecera += f" Valores mostrados: uno de cada {s.muestreo} años."
+        valores = "; ".join(f"{p}: {datos.formatear(v)}{f' ({nota})' if nota else ''}" for p, v, nota, _ in s.valores)
+        resultado.append(Evidencia(f"D{n}", "datos", f"{cabecera}\n{valores}", {
+            "titulo": f"{s.indicador} — {s.ambito}", "institucion": s.institucion, "conjunto": s.conjunto,
+            "unidad": s.unidad, "url": s.url, "fichero": s.fichero, "fecha_descarga": s.fecha_descarga,
+            "periodos": f"{s.valores[0][0]}–{s.valores[-1][0]}", "ubicacion": s.valores[0][3],
+        }))
+    for n, r in enumerate(textos, 1):
+        cabecera = f"[T{n}] {r['referencia']} — {r['ubicacion']}"
+        resultado.append(Evidencia(f"T{n}", "texto", f"{cabecera}\n{r['texto']}", {
+            "titulo": r["titulo"], "referencia": r["referencia"], "institucion": r["institucion"],
+            "ubicacion": r["ubicacion"], "url": r["url"], "fecha_descarga": r["fecha_descarga"],
+            "licencia": r["licencia"], "fragmento_id": r["fragmento_id"], "similitud": r.get("similitud"),
+        }))
+    return resultado
+
+
+# --- 3 y 4. Responder y verificar ------------------------------------------------
+
+def responder(pregunta: str, llm: LLM | None = None, al_recibir: Callable[[str], None] | None = None) -> Resultado:
+    llm = llm or crear_llm()
+    tiempos, tokens = {}, {"entrada": 0, "salida": 0}
+    inicio = time.perf_counter()
+
+    plan, avisos, r = planificar(pregunta, llm)
+    tiempos["planificar"] = round(time.perf_counter() - inicio, 2)
+    tokens["entrada"] += r.tokens_entrada
+    tokens["salida"] += r.tokens_salida
+
+    if plan["tipo"] == "fuera_de_ambito":
+        return terminar(Resultado(pregunta, prompts.ABSTENCION, True, plan, [], [], avisos + ["Pregunta fuera del ámbito del caso"]),
+                        tiempos, tokens, inicio, llm, al_recibir)
+
+    t = time.perf_counter()
+    series, avisos_datos = recuperar_series(plan["series"]) if plan["tipo"] in ("datos", "mixta") else ([], [])
+    textos = recuperar_textos(plan["subpreguntas"]) if plan["tipo"] in ("texto", "mixta") else []
+    pruebas = evidencias(series, textos)
+    avisos += avisos_datos
+    tiempos["recuperar"] = round(time.perf_counter() - t, 2)
+
+    if not pruebas:
+        return terminar(Resultado(pregunta, prompts.ABSTENCION, True, plan, [], [], avisos + ["No se ha recuperado ninguna evidencia"]),
+                        tiempos, tokens, inicio, llm, al_recibir)
+
+    t = time.perf_counter()
+    entrada = (f"Pregunta: {pregunta}\n\n"
+               + (f"Avisos de la consulta a la base de datos:\n" + "\n".join(f"- {a}" for a in avisos_datos) + "\n\n" if avisos_datos else "")
+               + "Evidencia:\n\n" + "\n\n".join(e.texto for e in pruebas))
+    r = llm.completar(prompts.RESPONDER, entrada, max_tokens=2500, al_recibir=al_recibir)
+    tiempos["responder"] = round(time.perf_counter() - t, 2)
+    tokens["entrada"] += r.tokens_entrada
+    tokens["salida"] += r.tokens_salida
+
+    texto = r.texto.strip()
+    validos = {e.id for e in pruebas}
+    citadas = list(dict.fromkeys(c for c in CITA.findall(texto) if c in validos))
+    inventadas = sorted({c for c in CITA.findall(texto) if c not in validos})
+    if inventadas:
+        avisos.append(f"El modelo citó bloques inexistentes: {', '.join(inventadas)}")
+    abstencion = texto.rstrip(".").strip() == prompts.ABSTENCION
+    if not abstencion and not citadas:
+        avisos.append("Respuesta sin ninguna cita válida: se sustituye por la abstención")
+        texto, abstencion = prompts.ABSTENCION, True
+    return terminar(Resultado(pregunta, texto, abstencion, plan, pruebas, citadas, avisos), tiempos, tokens, inicio, llm, None)
+
+
+def terminar(resultado: Resultado, tiempos, tokens, inicio, llm: LLM, al_recibir) -> Resultado:
+    if al_recibir and resultado.abstencion and "responder" not in tiempos:
+        al_recibir(resultado.respuesta)  # abstención sin pasar por el LLM: también se muestra
+    tiempos["total"] = round(time.perf_counter() - inicio, 2)
+    resultado.tiempos, resultado.tokens, resultado.modelo = tiempos, tokens, llm.nombre
+    return resultado
