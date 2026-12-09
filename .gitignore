@@ -246,3 +246,6 @@ data/processed/textos/
 
 # Fuentes cuya licencia no permite redistribuirlas (se descargan con el script)
 data/raw/restringido/
+
+# Registro de consultas de la demo (local de cada equipo)
+data/registro/
