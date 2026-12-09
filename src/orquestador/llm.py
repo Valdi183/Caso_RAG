@@ -6,7 +6,10 @@ proveedor es escribir otra clase con ese método y añadirla a crear_llm().
 El caso permite un único LLM por API siempre que se limite a interpretar la
 pregunta y a redactar la respuesta con la evidencia que se le da: las llamadas
 no activan herramientas (ni búsqueda web ni ejecución de código) y se hacen
-con store=False para que el proveedor no guarde las conversaciones.
+con store=False: la respuesta no queda almacenada en la cuenta para consultarla
+después. Que las consultas no se usen para entrenar depende de otro ajuste, el de
+compartición de datos de la organización en OpenAI (debe estar desactivado), y el
+proveedor puede conservarlas temporalmente por seguridad según su política.
 
 Configuración en .env (ver .env.ejemplo):
     LLM_PROVEEDOR      openai (por defecto; el único por ahora)
