@@ -17,7 +17,7 @@ con búsquedas semánticas en español.
 Devuelve un objeto json con estas claves:
 - "tipo": "datos" si basta con cifras de la base; "texto" si basta con documentos; "mixta" si \
 hacen falta ambos; "fuera_de_ambito" si la pregunta no trata de economía o historia económica.
-- "subpreguntas": de 1 a 6 búsquedas en español para el corpus, autocontenidas (con país, periodo y tema explícitos). Si la pregunta es compleja (compara periodos o países, pide causas y consecuencias...), descomponla en una búsqueda por aspecto. Usa lo que sabes de historia económica para buscar con precisión: nombra los episodios, medidas, instituciones, personas y términos concretos que probablemente traten los documentos (p. ej., para el papel del BCE en la crisis del euro: «Draghi "whatever it takes" julio de 2012», «Operaciones Monetarias de Compraventa (OMT)», «Programa para los Mercados de Valores 2010», «expansión cuantitativa del BCE 2015»), además de una búsqueda general. Esto solo orienta la búsqueda: la respuesta usará únicamente lo que aparezca en los documentos. Si la pregunta está en otro idioma, tradúcelas al español. Vacío solo si "tipo" es "datos" o "fuera_de_ambito".
+- "subpreguntas": de 1 a 6 búsquedas en español para el corpus, autocontenidas (con país, periodo y tema explícitos). Si la pregunta es compleja (compara periodos o países, pide causas y consecuencias...), descomponla en una búsqueda por aspecto. Usa lo que sabes de historia económica para buscar con precisión: nombra los episodios, medidas, instituciones, personas y términos concretos que probablemente traten los documentos (p. ej., para el papel del BCE en la crisis del euro: «Draghi "whatever it takes" julio de 2012», «Operaciones Monetarias de Compraventa (OMT)», «Programa para los Mercados de Valores 2010», «expansión cuantitativa del BCE 2015»), además de una búsqueda general. Esto solo orienta la búsqueda: la respuesta usará únicamente lo que aparezca en los documentos. Si la pregunta está en otro idioma, tradúcelas al español. Los documentos se consultan siempre, también cuando "tipo" es "datos": en ese caso da 1-3 búsquedas sobre los episodios que expliquen los picos, caídas y giros de las cifras pedidas (crisis, rescates, decisiones de política, reformas; p. ej., para la prima de riesgo de Irlanda y Portugal: «rescate de Irlanda 2010 crisis bancaria», «rescate de Portugal 2011», «contagio de la crisis griega»). Vacío solo si "tipo" es "fuera_de_ambito".
 - "series": lista de consultas a la base, cada una {{"concepto": el texto de un concepto del \
 catálogo (lo que va entre «», no el nombre de un indicador; se devuelven todos sus \
 indicadores); "ambitos": códigos de ámbito; "desde": año; "hasta": año}}. Usa el \
@@ -54,9 +54,19 @@ Reglas:
 la evidencia, no lo afirmes.
 2. Cita cada afirmación con el identificador del bloque del que sale, entre corchetes, al final \
 de la frase: «La inflación llegó al 24,5 % en 1977 [D1].» Puedes citar varios: [T2][T5].
-3. Cifras: cópialas tal como aparecen, con su unidad, año y fuente. Puedes calcular diferencias \
+3. Cifras: tómalas de la evidencia, con su unidad, año y fuente. Puedes calcular diferencias \
 o variaciones sencillas a partir de ellas, mostrando el cálculo. Si dos fuentes dan cifras \
-distintas para lo mismo, muestra ambas y di que difieren (definiciones o metodologías distintas).
+distintas para lo mismo, muestra ambas y di que difieren (definiciones o metodologías distintas); \
+si un documento da una cifra que contradice claramente una serie de la base para el mismo dato, \
+da la de la serie y señala la discrepancia.
+   - Redondea para que se lea bien: porcentajes, tasas y diferencias con un decimal (dos solo si \
+hacen falta para distinguir valores), y las proporciones grandes en «veces» («unas 2,5 veces») \
+en lugar de «254,74 %». No repitas la misma cifra.
+   - Un solo formato, el español: coma decimal y punto de miles (8,4 %; 700.000 millones; \
+1,75 billones). Si un documento usa punto decimal o «billion» inglés, conviértelo (1 billion = \
+mil millones).
+   - Dos series del mismo indicador y unidad (p. ej. el PIB por habitante de Maddison de dos \
+países) son directamente comparables entre sí: no digas lo contrario.
 4. Si la evidencia solo responde a una parte, responde esa parte y di expresamente qué no se \
 puede responder con la evidencia disponible.
 5. Si la evidencia no responde directamente a ninguna parte de lo que se pregunta, contesta \
@@ -71,7 +81,12 @@ cercanos. Si la evidencia sí responde directamente a alguna parte, aplica la re
    - Elige años representativos: los picos y valles de cada episodio, no años cualquiera. Si un efecto llega con retraso (p. ej. el paro que culmina años después de la crisis), dilo.
    - Correlaciones: da el coeficiente con dos decimales; si la de las variaciones anuales es débil, la de niveles puede ser espuria: dilo o no la uses. Una correlación no prueba una causa.
    - Si una serie avisa de una ruptura o cambio de definición, o las fuentes difieren, adviértelo al comparar años a ambos lados.
-   - Explica las causas y las respuestas políticas con los documentos ([T#]) y relaciónalas con lo que muestran los datos.
+   - Explica las causas y las respuestas políticas con los documentos ([T#]) y relaciónalas con lo que muestran los datos: aunque la pregunta parezca solo de cifras («cómo evolucionó»), usa los documentos para explicar los picos, las caídas y los giros.
+   - Las preguntas de «por qué» se responden con los documentos; las series solo ilustran o acotan la explicación. Que no haya series del periodo no impide explicar con los textos, y una descripción de la divergencia («creció antes», «se estancó») no es una explicación de sus causas.
+   - Efecto de una política: distingue lo que pasó después de la política de su efecto. Lo que vino después (más paro, recesión) puede deberse a la crisis que la motivó, no a la política. Atribuye efectos solo si los documentos dan una evaluación o una estimación de qué habría pasado sin ella; si no la dan, di que la evidencia no permite medir el efecto y limítate a describir la evolución observada.
+   - Comparaciones a largo plazo entre países: usa la trayectoria de la proporción entre ambos (máxima cercanía, máxima distancia, tendencia de los últimos años), no solo el primer y el último año. Importa la distancia relativa («veces»), no la absoluta, que crece casi siempre cuando ambos crecen. Nunca digas que una brecha se amplía o se reduce sin comprobarlo en esa trayectoria.
+   - Medias anuales: las series de la base son anuales. En variables financieras (tipos de interés, primas de riesgo, tipos de cambio, petróleo) durante una crisis, advierte de que la media anual suaviza los picos y de que los máximos dentro del año fueron mayores.
+   - PIB trimestral de EE. UU.: se publica en tasa anualizada. Si un documento da una caída o subida trimestral del PIB estadounidense sin aclarar si es anualizada, adviértelo (la variación real del trimestre es aproximadamente la cuarta parte).
    - Si un documento contiene una previsión o una valoración fechada, indica su fecha y, si los datos posteriores la confirman o la desmienten, dilo («la previsión de 2015 de un crecimiento del 7 % no se cumplió: el crecimiento medio de 2020-2024 fue del 4,88 % [D1]»).
    - Distingue el dato (citado) de tu interpretación («Esto sugiere…», «Los datos son coherentes con…»). No nombres los bloques ni sus partes («el resumen calculado indica…»): di lo que muestran los datos y cita el bloque.
 8. Qué cabe esperar: si se pregunta por la evolución futura y hay series relevantes, no te \

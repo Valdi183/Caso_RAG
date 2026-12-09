@@ -431,6 +431,46 @@ def comparar(s: Serie, ref: Serie) -> str:
         p_min, d_min = min(difs, key=lambda x: x[1])
         partes.append(f"diferencia {s.ambito} − {ref.ambito} (puntos): máxima {formatear(d_max)} ({p_max}), "
                       f"mínima {formatear(d_min)} ({p_min}), {formatear(an - bn)} en {pn}")
-    elif bn > 0:
-        partes.append(f"en {pn} {s.ambito} equivale al {formatear(100 * an / bn)} % de {ref.ambito}")
+    elif all(a > 0 and b > 0 for _, a, b in comunes):
+        partes.append(proporcion([(p, 100 * a / b) for p, a, b in comunes], s.ambito, ref.ambito))
     return "; ".join(partes)
+
+
+def porcentaje(r: float) -> str:
+    return f"{r:.0f} %"
+
+
+def veces(r: float) -> str:
+    """Una proporción en % como «N veces» (la mayor de las dos partes sobre la menor)."""
+    return f"{max(r, 1e4 / r) / 100:.1f}".replace(".", ",") + " veces"
+
+
+def proporcion(ratios: list[tuple[str, float]], nombre: str, ref: str) -> str:
+    """Trayectoria de la proporción entre dos países (en % del de referencia), no solo sus extremos:
+    máxima cercanía y máxima distancia con su año, la proporción por décadas y la tendencia de los
+    últimos 10 años. Sin ella, el modelo comparaba el primer y el último año de un siglo y no veía
+    que Argentina casi alcanza a Australia hacia 1930 ni que la brecha con China toca techo hacia 1978."""
+    import math
+
+    def distancia(x: tuple[str, float]) -> float:  # distancia relativa, simétrica: 50 % y 200 % igual de lejos
+        return abs(math.log(x[1] / 100))
+
+    (p0, r0), (pn, rn) = ratios[0], ratios[-1]
+    cerca, lejos = min(ratios, key=distancia), max(ratios, key=distancia)
+    texto = (f"{nombre} en % de {ref}: {porcentaje(r0)} en {p0} y {porcentaje(rn)} en {pn} "
+             f"(uno es {veces(rn)} el otro en {pn}); máxima cercanía {porcentaje(cerca[1])} ({cerca[0]}); "
+             f"máxima distancia {porcentaje(lejos[1])} ({lejos[0]}, {veces(lejos[1])})")
+    # Un valor por década (o por tramos más largos si la serie abarca siglos), el primero disponible.
+    anios = anio(pn) - anio(p0)
+    paso = max(10, -(-anios // 120) * 10)
+    por_tramo: dict[int, tuple[str, float]] = {}
+    for p, r in ratios:
+        por_tramo.setdefault(anio(p) // paso * paso, (p, r))
+    if len(por_tramo) >= 3:
+        texto += "; trayectoria: " + ", ".join(f"{p}: {porcentaje(r)}" for p, r in por_tramo.values())
+    hace_10 = next(((p, r) for p, r in ratios if anio(p) >= anio(pn) - 10), None)
+    if hace_10 and hace_10[0] != pn:
+        sentido = "se reduce" if distancia((pn, rn)) < distancia(hace_10) else "se amplía"
+        texto += (f"; últimos años: de {porcentaje(hace_10[1])} ({hace_10[0]}) a {porcentaje(rn)} ({pn}), "
+                  f"la distancia relativa {sentido}")
+    return texto

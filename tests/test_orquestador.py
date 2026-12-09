@@ -43,6 +43,17 @@ def test_plan_normaliza_ambitos_y_anios():
     assert plan["series"] == [{"concepto": "Inflación", "ambitos": ["ESP", "WB:WLD"], "desde": 1970, "hasta": None}]
 
 
+def test_plan_de_datos_tambien_busca_documentos():
+    """Sin documentos, una pregunta de cifras («cómo evolucionó la prima de riesgo») no puede
+    explicar los picos ni los giros: se buscan siempre, con la pregunta si el plan no da búsquedas."""
+    plan, _ = normalizar_plan({"tipo": "datos", "series": [{"concepto": "Inflación", "ambitos": ["ESP"]}]}, "p")
+    assert plan["tipo"] == "datos" and plan["subpreguntas"] == ["p"]
+    llamadas = []
+    r = responder("¿Cómo evolucionó la inflación en España tras los Pactos de la Moncloa?", simulado(
+        {**plan, "subpreguntas": ["Pactos de la Moncloa"]}, "x [D1]", llamadas))
+    assert any(e.tipo == "texto" for e in r.evidencias) and "[T1]" in llamadas[1]
+
+
 # --- Datos ------------------------------------------------------------------------
 
 def test_consulta_devuelve_todas_las_fuentes_del_concepto():
@@ -156,6 +167,16 @@ def test_cruce_entre_paises():
     series, _ = datos.consultar("Deuda pública", ["DEU", "ESP"], 2005, 2015)
     lineas = comparaciones([s for s in series if s.indicador_id.startswith("ES_")])
     assert len(lineas) == 1 and "supera a Alemania en 2012" in lineas[0]
+
+
+def test_proporcion_entre_paises_a_lo_largo_del_tiempo():
+    """No solo los extremos: Argentina casi alcanza a Australia hacia 1930 y la brecha se dispara después."""
+    from src.orquestador.orquestador import comparaciones
+
+    series, _ = datos.consultar("PIB real por habitante", ["ARG", "AUS"], 1900, 2000)
+    linea = next(l for l in comparaciones(series) if "Maddison" in l)
+    assert "máxima cercanía 115 % (1930)" in linea and "máxima distancia 267 % (1990, 2,7 veces)" in linea
+    assert "trayectoria: 1900: 140 %" in linea and "la distancia relativa se reduce" in linea
 
 
 def test_formato_de_cifras_grandes_y_pequenas():

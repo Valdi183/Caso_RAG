@@ -104,10 +104,12 @@ def normalizar_plan(plan: dict, pregunta: str) -> tuple[dict, list[str]]:
         ambitos = [str(a).strip().upper() if ":" not in str(a) else str(a).strip() for a in s.get("ambitos") or []]
         series.append({"concepto": str(s["concepto"]), "ambitos": ambitos,
                        "desde": entero(s.get("desde")), "hasta": entero(s.get("hasta"))})
-    if tipo in ("texto", "mixta") and not subpreguntas:
-        subpreguntas = [pregunta]
     if tipo == "datos" and not series:  # sin series que consultar, se buscan documentos
-        tipo, subpreguntas = "texto", subpreguntas or [pregunta]
+        tipo = "texto"
+    # Los documentos se consultan siempre, también en las preguntas de cifras: sin ellos la
+    # respuesta describe los números pero no puede explicar sus picos y giros.
+    if tipo != "fuera_de_ambito" and not subpreguntas:
+        subpreguntas = [pregunta]
     return {"tipo": tipo, "subpreguntas": subpreguntas, "series": series,
             "analisis": plan.get("analisis") is True}, avisos
 
@@ -245,7 +247,8 @@ def evidencias(series: list[datos.Serie], textos: list[dict]) -> list[Evidencia]
         }))
     calculados = [
         (comparaciones(series), "Comparaciones calculadas entre ámbitos (cruces: año en que una serie pasa "
-         "a estar por encima o por debajo de la otra; diferencias en puntos):",
+         "a estar por encima o por debajo de la otra; diferencias en puntos para las tasas; para los niveles, "
+         "proporción entre ambos a lo largo de todo el periodo, con su máxima cercanía y distancia):",
          "Comparaciones calculadas por el asistente entre las series citadas"),
         (correlaciones(series), "Relaciones calculadas entre series (correlación de Pearson en los años "
          "comunes; no implica causalidad):",
@@ -296,7 +299,7 @@ def responder(pregunta: str, llm: LLM | None = None, al_recibir: Callable[[str],
     avisar("fase", "recuperar")
     t = time.perf_counter()
     series, avisos_datos = recuperar_series(plan["series"]) if plan["tipo"] in ("datos", "mixta") else ([], [])
-    textos = recuperar_textos(plan["subpreguntas"]) if plan["tipo"] in ("texto", "mixta") else []
+    textos = recuperar_textos(plan["subpreguntas"])  # siempre, también en las de «datos»
     pruebas = evidencias(series, textos)
     avisos += avisos_datos
     tiempos["recuperar"] = round(time.perf_counter() - t, 2)
