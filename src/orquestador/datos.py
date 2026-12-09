@@ -164,9 +164,16 @@ def consultar(concepto: str, ambitos_ids: list[str], desde: int | None = None, h
 
 def formatear(valor: float) -> str:
     """Valor legible en notación española (1.234,56), redondeado a 2 decimales o 4 cifras
-    significativas si es menor que 1 (la base conserva el valor original)."""
+    significativas si es menor que 0,1, y en miles de millones o billones si es muy grande
+    (la base conserva el valor original)."""
+    if abs(valor) >= 1e12:
+        return formatear(round(valor / 1e12, 2)) + " billones"
+    if abs(valor) >= 1e9:
+        return formatear(round(valor / 1e9, 2)) + " miles de millones"
     if valor == int(valor) or abs(valor) >= 1000:
         texto = f"{valor:,.0f}"
+    elif 0.1 <= abs(valor) < 1:
+        texto = f"{valor:.2f}"
     elif abs(valor) < 1:
         texto = f"{valor:.4g}"
     else:
@@ -234,6 +241,82 @@ def mayor_caida(periodos: list[str], ys: list[float]) -> str:
                else f"sin recuperar el nivel de {periodos[i_max]} al final de la serie"))
 
 
+def anio(periodo: str) -> int:
+    return int(periodo[:4])
+
+
+def media(ys: list[float]) -> float:
+    return sum(ys) / len(ys)
+
+
+def por_decadas(periodos: list[str], ys: list[float], tasa: bool) -> str:
+    """Media de cada década (series en %) o tasa media anual compuesta (niveles): una sola
+    pendiente para un siglo esconde los cambios de ritmo (China crece ~10 % hasta 2010 y ~5 % después)."""
+    grupos: dict[int, list[tuple[str, float]]] = {}
+    for p, y in zip(periodos, ys):
+        grupos.setdefault(anio(p) // 10 * 10, []).append((p, y))
+    if len(grupos) < 2:
+        return ""
+    partes = []
+    for vals in grupos.values():
+        a, b = anio(vals[0][0]), anio(vals[-1][0])
+        if b - a < 2:  # tramos de 1-2 años en los extremos: no son una década
+            continue
+        rango = f"{a}-{b}" if a != b else str(a)
+        if tasa:
+            partes.append(f"{rango}: {formatear(media([y for _, y in vals]))}")
+        elif len(vals) >= 2 and vals[0][1] > 0 and vals[-1][1] > 0 and b > a:
+            partes.append(f"{rango}: {formatear(100 * ((vals[-1][1] / vals[0][1]) ** (1 / (b - a)) - 1))} % anual")
+    if not partes:
+        return ""
+    return ("media por décadas: " if tasa else "tasa media anual compuesta por décadas: ") + "; ".join(partes)
+
+
+def cambio_de_nivel(periodos: list[str], ys: list[float], desviacion: float) -> str:
+    """El corte que mejor separa la serie en dos tramos de media distinta (como mínimo 5 valores
+    por tramo). Solo se informa si la diferencia es apreciable (al menos media desviación típica)."""
+    n = len(ys)
+    if n < 12 or not desviacion:
+        return ""
+    mejor = (0.0, 0)
+    for k in range(5, n - 4):
+        dif = abs(media(ys[:k]) - media(ys[k:]))
+        puntuacion = dif * (k * (n - k) / n) ** 0.5
+        if puntuacion > mejor[0]:
+            mejor = (puntuacion, k)
+    k = mejor[1]
+    antes, despues = media(ys[:k]), media(ys[k:])
+    if not k or abs(antes - despues) < 0.5 * desviacion:
+        return ""
+    return (f"cambio de nivel más marcado: media {formatear(antes)} en {periodos[0]}–{periodos[k - 1]} "
+            f"y {formatear(despues)} en {periodos[k]}–{periodos[-1]}")
+
+
+def picos_y_valles(periodos: list[str], ys: list[float], ventana: int = 3, cuantos: int = 4) -> str:
+    """Máximos y mínimos locales (los más extremos de cada tipo), en orden cronológico: los años
+    representativos de cada episodio (p. ej. el paro máximo de 1985 y de 1994, no un año cualquiera)."""
+    if len(ys) < 10:
+        return ""
+    def locales(mayor: bool) -> list[int]:
+        idx = [i for i in range(len(ys))
+               if all((ys[i] >= ys[j]) if mayor else (ys[i] <= ys[j])
+                      for j in range(max(0, i - ventana), min(len(ys), i + ventana + 1)))]
+        idx = sorted(idx, key=lambda i: ys[i], reverse=mayor)[:cuantos]
+        return sorted(idx)
+    fmt = lambda idx: ", ".join(f"{formatear(ys[i])} ({periodos[i]})" for i in idx)
+    picos, valles = locales(True), locales(False)
+    return f"picos: {fmt(picos)}; valles: {fmt(valles)}" if picos and valles else ""
+
+
+def rupturas(s: Serie) -> str:
+    marcados = {}
+    for p, _, nota, _ in s.valores:
+        if nota in ("ruptura de serie", "definición diferente"):
+            marcados.setdefault(nota, []).append(p)
+    return "; ".join(f"AVISO: {nota} en {', '.join(ps)} (la fuente advierte de que los valores no son del todo "
+                     "comparables con los anteriores)" for nota, ps in marcados.items())
+
+
 def resumir(s: Serie) -> str:
     periodos = [v[0] for v in s.valores]
     ys = [v[1] for v in s.valores]
@@ -245,10 +328,13 @@ def resumir(s: Serie) -> str:
     partes = [f"{len(ys)} valores, {periodos[0]}–{periodos[-1]}"]
     i_max, i_min = ys.index(max(ys)), ys.index(min(ys))
     partes.append(f"máximo {formatear(ys[i_max])} ({periodos[i_max]}); mínimo {formatear(ys[i_min])} ({periodos[i_min]})")
-    media = sum(ys) / len(ys)
+    m = media(ys)
     if es_tasa(s):
-        desviacion = (sum((y - media) ** 2 for y in ys) / len(ys)) ** 0.5
-        partes.append(f"media {formatear(media)}; desviación típica {formatear(desviacion)}")
+        desviacion = (sum((y - m) ** 2 for y in ys) / len(ys)) ** 0.5
+        partes.append(f"media {formatear(m)}; desviación típica {formatear(desviacion)}")
+        partes.append(por_decadas(periodos, ys, True))
+        partes.append(cambio_de_nivel(periodos, ys, desviacion))
+        partes.append(picos_y_valles(periodos, ys))
         negativos = sum(y < 0 for y in ys)
         if negativos:
             n, a, b = racha_mas_larga(periodos, [y > 0 for y in ys])
@@ -259,31 +345,92 @@ def resumir(s: Serie) -> str:
             partes.append(f"variación total {formatear(100 * (ys[-1] / ys[0] - 1))} %; "
                           f"tasa media anual compuesta {formatear(100 * ((ys[-1] / ys[0]) ** (1 / anios) - 1))} %"
                           if anios else "")
+        partes.append(por_decadas(periodos, ys, False))
         n, a, b = racha_mas_larga(periodos[1:], [y > x for x, y in zip(ys, ys[1:])])
         if n >= 3:
             partes.append(f"racha más larga de subidas consecutivas: {n} periodos ({a}–{b})")
         caida = mayor_caida(periodos, ys)
         if caida:
             partes.append(caida)
-    partes.append(f"tendencia lineal {formatear(pendiente(ys))} por periodo en todo el tramo")
     if len(ys) >= 15:
-        partes.append(f"en los 10 últimos periodos {formatear(pendiente(ys[-10:]))} por periodo")
+        partes.append(f"tendencia en los 10 últimos periodos: {formatear(pendiente(ys[-10:]))} por periodo")
     n, sentido = racha_final(ys)
     if n >= 2:
         partes.append(f"al final de la serie lleva {n} periodos seguidos {sentido}")
+    partes.append(rupturas(s))
     return "; ".join(p for p in partes if p)
 
 
-def correlacion(a: Serie, b: Serie) -> tuple[float, int] | None:
-    """Correlación de Pearson en los periodos comunes (al menos 8)."""
-    va = {p: v for p, v, *_ in a.valores_completos}
-    comunes = [(va[p], v) for p, v, *_ in b.valores_completos if p in va]
-    if len(comunes) < 8:
-        return None
-    xs, ys = zip(*comunes)
-    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+def variaciones(s: Serie) -> dict[str, float]:
+    """Cambio respecto al periodo anterior: en puntos si la serie es una tasa, en % si es un nivel."""
+    vals = s.valores_completos
+    resultado = {}
+    for (p0, y0, *_), (p1, y1, *_) in zip(vals, vals[1:]):
+        if es_tasa(s):
+            resultado[p1] = y1 - y0
+        elif y0 > 0:
+            resultado[p1] = y1 / y0 - 1
+    return resultado
+
+
+def pearson(pares: list[tuple[float, float]]) -> float | None:
+    xs, ys = zip(*pares)
+    mx, my = media(list(xs)), media(list(ys))
     sx = sum((x - mx) ** 2 for x in xs) ** 0.5
     sy = sum((y - my) ** 2 for y in ys) ** 0.5
     if not sx or not sy:
         return None
-    return sum((x - mx) * (y - my) for x, y in comunes) / (sx * sy), len(comunes)
+    return sum((x - mx) * (y - my) for x, y in pares) / (sx * sy)
+
+
+def correlacion(a: Serie, b: Serie) -> tuple[float, float | None, int] | None:
+    """Correlación de Pearson en los periodos comunes (al menos 8): de los niveles y de las
+    variaciones anuales. Dos series con tendencia salen correlacionadas en niveles aunque no
+    tengan relación; la de las variaciones dice si se mueven juntas año a año."""
+    va = {p: v for p, v, *_ in a.valores_completos}
+    comunes = [(va[p], v) for p, v, *_ in b.valores_completos if p in va]
+    if len(comunes) < 8:
+        return None
+    r_niveles = pearson(comunes)
+    if r_niveles is None:
+        return None
+    da, db = variaciones(a), variaciones(b)
+    cambios = [(da[p], db[p]) for p in da if p in db]
+    r_cambios = pearson(cambios) if len(cambios) >= 8 else None
+    return r_niveles, r_cambios, len(comunes)
+
+
+def coeficiente(r: float) -> str:
+    return f"{r:.2f}".replace(".", ",").replace("-", "−")
+
+
+def comparar(s: Serie, ref: Serie) -> str:
+    """Cruces y diferencias entre dos ámbitos de un mismo indicador: «España supera a Alemania
+    en 2012» o el diferencial de tipos (prima de riesgo) con su máximo."""
+    vr = {p: v for p, v, *_ in ref.valores_completos}
+    comunes = [(p, v, vr[p]) for p, v, *_ in s.valores_completos if p in vr]
+    if len(comunes) < 3:
+        return ""
+    partes, signo = [], None
+    cruces = []
+    for p, a, b in comunes:
+        actual = a > b if a != b else signo
+        if signo is not None and actual != signo:
+            cruces.append(f"{'supera a' if actual else 'queda por debajo de'} {ref.ambito} en {p}")
+        signo = actual
+    p0, a0, b0 = comunes[0]
+    pn, an, bn = comunes[-1]
+    if cruces:
+        partes.append(f"{s.ambito} {'por encima' if a0 > b0 else 'por debajo'} de {ref.ambito} en {p0}; "
+                      + "; ".join(cruces[-4:]))
+    else:
+        partes.append(f"{s.ambito} siempre {'por encima' if a0 > b0 else 'por debajo'} de {ref.ambito} en {p0}–{pn}")
+    if es_tasa(s):
+        difs = [(p, a - b) for p, a, b in comunes]
+        p_max, d_max = max(difs, key=lambda x: x[1])
+        p_min, d_min = min(difs, key=lambda x: x[1])
+        partes.append(f"diferencia {s.ambito} − {ref.ambito} (puntos): máxima {formatear(d_max)} ({p_max}), "
+                      f"mínima {formatear(d_min)} ({p_min}), {formatear(an - bn)} en {pn}")
+    elif bn > 0:
+        partes.append(f"en {pn} {s.ambito} equivale al {formatear(100 * an / bn)} % de {ref.ambito}")
+    return "; ".join(partes)

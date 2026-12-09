@@ -35,7 +35,7 @@ from src.orquestador import datos, prompts
 from src.orquestador.llm import LLM, Respuesta, crear_llm
 
 K_SUBPREGUNTA = 6        # fragmentos recuperados por subpregunta
-MAX_FRAGMENTOS = 8       # fragmentos tras combinar las subpreguntas
+MAX_FRAGMENTOS = 10      # fragmentos tras combinar las subpreguntas
 AMPLIAR = 3              # de los mejores, cuántos se amplían con sus vecinos
 MAX_SERIES = 16          # series numéricas como máximo en la evidencia (con varias fuentes por concepto)
 TIPOS = ("datos", "texto", "mixta", "fuera_de_ambito")
@@ -96,7 +96,7 @@ def normalizar_plan(plan: dict, pregunta: str) -> tuple[dict, list[str]]:
     if tipo is None:
         avisos.append("Plan no válido: se busca la pregunta tal cual en los documentos")
         tipo = "texto"
-    subpreguntas = [s.strip() for s in plan.get("subpreguntas") or [] if isinstance(s, str) and s.strip()][:4]
+    subpreguntas = [s.strip() for s in plan.get("subpreguntas") or [] if isinstance(s, str) and s.strip()][:6]
     series = []
     for s in plan.get("series") or []:
         if not isinstance(s, dict) or not s.get("concepto"):
@@ -127,7 +127,16 @@ def recuperar_textos(subpreguntas: list[str]) -> list[dict]:
     if not subpreguntas:
         return []
     listas = [buscar(s, k=K_SUBPREGUNTA) for s in subpreguntas]
-    mejores = listas[0][:MAX_FRAGMENTOS] if len(listas) == 1 else fusionar(listas, MAX_FRAGMENTOS)
+    if len(listas) == 1:
+        mejores = listas[0][:MAX_FRAGMENTOS]
+    else:
+        # El primero de cada búsqueda entra siempre: la fusión premia lo que sale en varias búsquedas
+        # generales y perdería el único fragmento que responde a una búsqueda concreta (p. ej. Draghi).
+        fusion = fusionar(listas, len(listas) * K_SUBPREGUNTA)
+        primeros = {l[0]["fragmento_id"] for l in listas if l}
+        mejores = [r for r in fusion if r["fragmento_id"] in primeros]
+        mejores += [r for r in fusion if r["fragmento_id"] not in primeros][:max(0, MAX_FRAGMENTOS - len(mejores))]
+        mejores.sort(key=lambda r: -r["rrf"])
     vecinos = ampliar(mejores[:AMPLIAR], {r["fragmento_id"] for r in mejores})
     # Se agrupan por documento y en el orden del texto, para que los vecinos se lean seguidos.
     primero = {}
@@ -174,14 +183,46 @@ def correlaciones(series: list[datos.Serie], maximo: int = 6) -> list[str]:
                 continue
             r = datos.correlacion(a, b)
             par = (a.ambito_id, *sorted((a.concepto, b.concepto)))
-            if r and (par not in mejores or r[1] > mejores[par][1][1]):
+            if r and (par not in mejores or r[2] > mejores[par][1][2]):
                 mejores[par] = ((a, b), r)
     lineas = []
-    for (a, b), (r, n) in list(mejores.values())[:maximo]:
-        fuerza = "fuerte" if abs(r) >= 0.7 else "moderada" if abs(r) >= 0.4 else "débil"
-        lineas.append(f"- {a.concepto} [{ids[id(a)]}] y {b.concepto} [{ids[id(b)]}] en {a.ambito}: "
-                      f"r = {datos.formatear(r)} ({fuerza}, {'positiva' if r > 0 else 'negativa'}; {n} años)")
+    for (a, b), (r, r_cambios, n) in list(mejores.values())[:maximo]:
+        linea = (f"- {a.concepto} [{ids[id(a)]}] y {b.concepto} [{ids[id(b)]}] en {a.ambito} ({n} años): "
+                 f"en niveles r = {datos.coeficiente(r)} ({fuerza(r)})")
+        if r_cambios is not None:
+            linea += f"; en variaciones anuales r = {datos.coeficiente(r_cambios)} ({fuerza(r_cambios)})"
+            if abs(r) >= 0.4 and abs(r_cambios) < 0.25:
+                linea += (". La relación en niveles no se mantiene año a año: puede deberse solo a que ambas "
+                          "series tienen tendencia (correlación espuria)")
+        lineas.append(linea)
     return lineas
+
+
+def fuerza(r: float) -> str:
+    grado = "fuerte" if abs(r) >= 0.7 else "moderada" if abs(r) >= 0.4 else "débil"
+    return f"{grado}, {'positiva' if r > 0 else 'negativa'}"
+
+
+REFERENCIAS = ("DEU", "USA", "ESTAT:EA20", "ESTAT:EA", "WB:EMU", "ESTAT:EU27_2020", "WB:WLD", "MPD:WORLD")
+
+
+def comparaciones(series: list[datos.Serie], maximo: int = 8) -> list[str]:
+    """Para cada indicador con varios ámbitos, cada uno frente a un ámbito de referencia
+    (Alemania, EE. UU., la zona del euro... o el primero): cruces y diferencias."""
+    ids = {id(s): f"D{n}" for n, s in enumerate(series, 1)}
+    grupos: dict[str, list[datos.Serie]] = {}
+    for s in series:
+        if not s.unidad.startswith("indicador"):
+            grupos.setdefault(s.indicador_id, []).append(s)
+    lineas = []
+    for grupo in grupos.values():
+        if len(grupo) < 2:
+            continue
+        ref = next((s for r in REFERENCIAS for s in grupo if s.ambito_id == r), grupo[0])
+        for s in grupo:
+            if s is not ref and (texto := datos.comparar(s, ref)):
+                lineas.append(f"- {s.indicador} [{ids[id(s)]}] frente a [{ids[id(ref)]}]: {texto}")
+    return lineas[:maximo]
 
 
 def evidencias(series: list[datos.Serie], textos: list[dict]) -> list[Evidencia]:
@@ -202,14 +243,22 @@ def evidencias(series: list[datos.Serie], textos: list[dict]) -> list[Evidencia]
             "indicador_id": s.indicador_id, "ambito": s.ambito,
             "valores": [[p, v] for p, v, *_ in s.valores_completos],  # serie completa, para los gráficos
         }))
-    if relaciones := correlaciones(series):
-        n = len(series) + 1
-        resultado.append(Evidencia(f"D{n}", "datos", f"[D{n}] Relaciones calculadas entre series (correlación de "
-                                   "Pearson en los años comunes; no implica causalidad):\n" + "\n".join(relaciones), {
-            "titulo": "Correlaciones calculadas por el asistente entre las series citadas",
-            "institucion": "Cálculo propio a partir de las series anteriores", "conjunto": "", "unidad": "",
-            "url": "", "fichero": "", "fecha_descarga": "", "periodos": "", "ubicacion": "",
-        }))
+    calculados = [
+        (comparaciones(series), "Comparaciones calculadas entre ámbitos (cruces: año en que una serie pasa "
+         "a estar por encima o por debajo de la otra; diferencias en puntos):",
+         "Comparaciones calculadas por el asistente entre las series citadas"),
+        (correlaciones(series), "Relaciones calculadas entre series (correlación de Pearson en los años "
+         "comunes; no implica causalidad):",
+         "Correlaciones calculadas por el asistente entre las series citadas"),
+    ]
+    for lineas, encabezado, titulo in calculados:
+        if lineas:
+            n = len(resultado) + 1
+            resultado.append(Evidencia(f"D{n}", "datos", f"[D{n}] {encabezado}\n" + "\n".join(lineas), {
+                "titulo": titulo, "institucion": "Cálculo propio a partir de las series anteriores",
+                "conjunto": "", "unidad": "", "url": "", "fichero": "", "fecha_descarga": "",
+                "periodos": "", "ubicacion": "",
+            }))
     for n, r in enumerate(textos, 1):
         cabecera = f"[T{n}] {r['referencia']} — {r['ubicacion']}"
         resultado.append(Evidencia(f"T{n}", "texto", f"{cabecera}\n{r['texto']}", {

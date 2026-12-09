@@ -134,6 +134,33 @@ def test_correlacion_entre_conceptos_del_mismo_ambito():
     bloques = evidencias(inflacion + paro, [])
     relaciones = [b for b in bloques if "Relaciones calculadas" in b.texto]
     assert len(relaciones) == 1 and "r = " in relaciones[0].texto
+    assert "en variaciones anuales r = " in relaciones[0].texto
+
+
+def test_medias_por_decadas_y_cambio_de_nivel():
+    series, _ = datos.consultar("Crecimiento del PIB real", ["CHN"], 1980, 2024)
+    wb = next(s for s in series if s.indicador_id == "WB_PIB_REAL_CREC")
+    assert "media por décadas: 1980-1989: 9,74" in wb.resumen
+    assert "cambio de nivel más marcado" in wb.resumen and "tendencia lineal" not in wb.resumen
+
+
+def test_picos_del_paro_en_cada_crisis():
+    series, _ = datos.consultar("Desempleo", ["ESP"], 1970, 2020)
+    jst = next(s for s in series if s.indicador_id == "JST_DESEMPLEO")
+    assert all(f"({anio})" in jst.resumen.split("picos:")[1].split("valles:")[0] for anio in (1985, 1994, 2013))
+
+
+def test_cruce_entre_paises():
+    from src.orquestador.orquestador import comparaciones
+
+    series, _ = datos.consultar("Deuda pública", ["DEU", "ESP"], 2005, 2015)
+    lineas = comparaciones([s for s in series if s.indicador_id.startswith("ES_")])
+    assert len(lineas) == 1 and "supera a Alemania en 2012" in lineas[0]
+
+
+def test_formato_de_cifras_grandes_y_pequenas():
+    assert datos.formatear(16_312_522_122_670.0) == "16,31 billones"
+    assert datos.formatear(-0.6769) == "-0,68"
 
 
 def test_respuesta_en_otro_alfabeto_se_regenera():
