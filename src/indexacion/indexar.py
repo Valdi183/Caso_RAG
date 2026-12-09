@@ -41,6 +41,7 @@ CACHE_EMBEDDINGS = RAIZ / "data" / "processed" / "cache_embeddings.sqlite"
 COLECCION = "corpus"
 HITOS = ("h1", "h2", "h3", "h4", "h5")
 LOTE_EMBEDDINGS = 32
+TANDA_CACHE = 512  # fragmentos que se calculan antes de guardarlos en la caché
 LOTE_CHROMA = 1000
 
 
@@ -142,12 +143,22 @@ def embeddings(pasajes: list[str]) -> "np.ndarray":
             modelo = SentenceTransformer(MODELO_EMBEDDINGS, revision=MODELO_REVISION, device="cpu")
             modelo.max_seq_length = MAX_TOKENS
             inicio = time.time()
-            nuevos = modelo.encode([pasajes[i] for i in pendientes], batch_size=LOTE_EMBEDDINGS,
-                                   normalize_embeddings=True, show_progress_bar=True, convert_to_numpy=True)
+            # Se calcula y se guarda por tandas: si se interrumpe (Ctrl+C, apagado),
+            # lo ya calculado queda en la caché y la siguiente ejecución sigue desde ahí.
+            for t in range(0, len(pendientes), TANDA_CACHE):
+                tanda = pendientes[t:t + TANDA_CACHE]
+                nuevos = modelo.encode([pasajes[i] for i in tanda], batch_size=LOTE_EMBEDDINGS,
+                                       normalize_embeddings=True, show_progress_bar=False, convert_to_numpy=True)
+                filas = [(claves[i], v.astype(np.float32).tobytes()) for i, v in zip(tanda, nuevos)]
+                cache.executemany("INSERT OR REPLACE INTO vectores VALUES (?, ?)", filas)
+                cache.commit()
+                guardados.update(filas)
+                hechos = t + len(tanda)
+                transcurrido = time.time() - inicio
+                print(f"  {hechos}/{len(pendientes)} embeddings guardados en caché "
+                      f"({transcurrido / 60:.0f} min; quedan ~{transcurrido / hechos * (len(pendientes) - hechos) / 60:.0f} min)",
+                      flush=True)
             print(f"Calculados {len(pendientes)} embeddings en {time.time() - inicio:.0f} s")
-            filas = [(claves[i], v.astype(np.float32).tobytes()) for i, v in zip(pendientes, nuevos)]
-            cache.executemany("INSERT OR REPLACE INTO vectores VALUES (?, ?)", filas)
-            guardados.update(filas)
     return np.stack([np.frombuffer(guardados[c], dtype=np.float32) for c in claves])
 
 
