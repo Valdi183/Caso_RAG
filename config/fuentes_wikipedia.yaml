@@ -112,6 +112,24 @@ fuentes:
   fichero: es_conferencia_de_genova.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_crecimiento_economico
+  tipo: documento
+  titulo: Crecimiento económico
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h1, h2, h3, h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: aumento de la producción y el consumo en una economía (revisión 176637416, 2026-12-07)'
+  url: https://es.wikipedia.org/w/index.php?title=Crecimiento_econ%C3%B3mico&oldid=176637416
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176637416
+  pageid: 56176
+  revision: 176637416
+  fecha_revision: '2026-12-07'
+  carpeta: wikipedia
+  fichero: es_crecimiento_economico.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_crisis_financiera
   tipo: documento
   titulo: Crisis financiera
@@ -128,6 +146,24 @@ fuentes:
   fecha_revision: '2026-09-28'
   carpeta: wikipedia
   fichero: es_crisis_financiera.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_destruccion_creativa
+  tipo: documento
+  titulo: Destrucción creativa
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h1, h2, h3, h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: concepto en economía (revisión 175713086, 2026-10-07)'
+  url: https://es.wikipedia.org/w/index.php?title=Destrucci%C3%B3n_creativa&oldid=175713086
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175713086
+  pageid: 1520650
+  revision: 175713086
+  fecha_revision: '2026-10-07'
+  carpeta: wikipedia
+  fichero: es_destruccion_creativa.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_dictadura_de_primo_de_rivera
@@ -490,6 +526,24 @@ fuentes:
   fichero: es_ocupacion_del_ruhr.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_onda_de_kondratiev
+  tipo: documento
+  titulo: Onda de Kondrátiev
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h1, h2, h3, h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: hipotético fenómeno cíclico en la economía moderna (revisión 174951081, 2026-08-21)'
+  url: https://es.wikipedia.org/w/index.php?title=Onda_de_Kondr%C3%A1tiev&oldid=174951081
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=174951081
+  pageid: 4837863
+  revision: 174951081
+  fecha_revision: '2026-08-21'
+  carpeta: wikipedia
+  fichero: es_onda_de_kondratiev.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_papiermark
   tipo: documento
   titulo: Papiermark
@@ -596,6 +650,24 @@ fuentes:
   fecha_revision: '2026-07-26'
   carpeta: wikipedia
   fichero: es_plan_young.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_progreso_tecnico
+  tipo: documento
+  titulo: Progreso técnico
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h1, h2, h3, h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: proceso de invención, innovación y difusión de tecnología o procesos (revisión 174237853, 2026-07-04)'
+  url: https://es.wikipedia.org/w/index.php?title=Progreso_t%C3%A9cnico&oldid=174237853
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=174237853
+  pageid: 4436185
+  revision: 174237853
+  fecha_revision: '2026-07-04'
+  carpeta: wikipedia
+  fichero: es_progreso_tecnico.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_proteccionismo
@@ -724,6 +796,24 @@ fuentes:
   fichero: es_revolucion_industrial.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_segunda_revolucion_industrial
+  tipo: documento
+  titulo: Segunda Revolución Industrial
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h1]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: conjunto de transformaciones socioeconómicas de fines del siglo XIX y principios del siglo XX (revisión 176124529, 2026-11-03)'
+  url: https://es.wikipedia.org/w/index.php?title=Segunda_Revoluci%C3%B3n_Industrial&oldid=176124529
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176124529
+  pageid: 17533
+  revision: 176124529
+  fecha_revision: '2026-11-03'
+  carpeta: wikipedia
+  fichero: es_segunda_revolucion_industrial.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_sistema_de_la_reserva_federal
   tipo: documento
   titulo: Sistema de la Reserva Federal
@@ -812,6 +902,24 @@ fuentes:
   fecha_revision: '2026-11-08'
   carpeta: wikipedia
   fichero: es_acuerdos_de_bretton_woods.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_aplicaciones_de_la_mecanica_cuantica
+  tipo: documento
+  titulo: Aplicaciones de la mecánica cuántica
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h2, h3, h4]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 172473969, 2026-03-12)
+  url: https://es.wikipedia.org/w/index.php?title=Aplicaciones_de_la_mec%C3%A1nica_cu%C3%A1ntica&oldid=172473969
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=172473969
+  pageid: 11449302
+  revision: 172473969
+  fecha_revision: '2026-03-12'
+  carpeta: wikipedia
+  fichero: es_aplicaciones_de_la_mecanica_cuantica.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_asociacion_europea_de_libre_comercio
@@ -1264,6 +1372,24 @@ fuentes:
   fichero: es_edad_de_oro_del_capitalismo.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_energia_nuclear
+  tipo: documento
+  titulo: Energía nuclear
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h2, h3]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: energía liberada espontánea o artificialmente en las reacciones nucleares, así como su aprovechamiento (revisión 176144139, 2026-11-04)'
+  url: https://es.wikipedia.org/w/index.php?title=Energ%C3%ADa_nuclear&oldid=176144139
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176144139
+  pageid: 9853
+  revision: 176144139
+  fecha_revision: '2026-11-04'
+  carpeta: wikipedia
+  fichero: es_energia_nuclear.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_estado_del_bienestar
   tipo: documento
   titulo: Estado del bienestar
@@ -1370,6 +1496,24 @@ fuentes:
   fecha_revision: '2026-09-17'
   carpeta: wikipedia
   fichero: es_industrializacion_por_sustitucion_de_importaciones.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_investigacion_y_desarrollo
+  tipo: documento
+  titulo: Investigación y desarrollo
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h2, h3, h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: actividades, públicas o privadas, relacionadas con la innovación, la investigación y la aplicación práctica de los resultados (revisión 175850485, 2026-10-16)'
+  url: https://es.wikipedia.org/w/index.php?title=Investigaci%C3%B3n_y_desarrollo&oldid=175850485
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175850485
+  pageid: 4583689
+  revision: 175850485
+  fecha_revision: '2026-10-16'
+  carpeta: wikipedia
+  fichero: es_investigacion_y_desarrollo.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_keynesianismo
@@ -1571,6 +1715,24 @@ fuentes:
   fichero: es_milton_friedman.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_modelo_de_crecimiento_de_solow
+  tipo: documento
+  titulo: Modelo de crecimiento de Solow
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h2, h3]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: modelo de crecimiento económico a largo plazo (revisión 172935723, 2026-04-11)'
+  url: https://es.wikipedia.org/w/index.php?title=Modelo_de_crecimiento_de_Solow&oldid=172935723
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=172935723
+  pageid: 621444
+  revision: 172935723
+  fecha_revision: '2026-04-11'
+  carpeta: wikipedia
+  fichero: es_modelo_de_crecimiento_de_solow.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_moratoria_hoover
   tipo: documento
   titulo: Moratoria Hoover
@@ -1769,6 +1931,24 @@ fuentes:
   fichero: es_produccion_militar_durante_la_segunda_guerra_mundial.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_productividad_total_de_los_factores
+  tipo: documento
+  titulo: Productividad total de los factores
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h2, h3, h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: diferencia entre la tasa de crecimiento de la producción y la tasa ponderada de incremento de los factores (trabajo, capital) (revisión 175886530, 2026-10-18)'
+  url: https://es.wikipedia.org/w/index.php?title=Productividad_total_de_los_factores&oldid=175886530
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175886530
+  pageid: 1551209
+  revision: 175886530
+  fecha_revision: '2026-10-18'
+  carpeta: wikipedia
+  fichero: es_productividad_total_de_los_factores.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_recesion
   tipo: documento
   titulo: Recesión
@@ -1803,6 +1983,24 @@ fuentes:
   fecha_revision: '2026-10-03'
   carpeta: wikipedia
   fichero: es_recesion_de_1937_38.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_revolucion_verde
+  tipo: documento
+  titulo: Revolución verde
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h2, h3]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: período de incremento de la productividad agrícola (revisión 176350705, 2026-11-18)'
+  url: https://es.wikipedia.org/w/index.php?title=Revoluci%C3%B3n_verde&oldid=176350705
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176350705
+  pageid: 40393
+  revision: 176350705
+  fecha_revision: '2026-11-18'
+  carpeta: wikipedia
+  fichero: es_revolucion_verde.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_segunda_republica_espanola
@@ -1875,6 +2073,24 @@ fuentes:
   fecha_revision: '2026-08-18'
   carpeta: wikipedia
   fichero: es_teoria_general_del_empleo_el_interes_y_el_dinero.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_transistor
+  tipo: documento
+  titulo: Transistor
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h2, h3]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: dispositivo electrónico semiconductor que cumple funciones de amplificador, oscilador, conmutador o rectificador (revisión 176270054, 2026-11-12)'
+  url: https://es.wikipedia.org/w/index.php?title=Transistor&oldid=176270054
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176270054
+  pageid: 5366
+  revision: 176270054
+  fecha_revision: '2026-11-12'
+  carpeta: wikipedia
+  fichero: es_transistor.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_tratados_de_roma
@@ -2001,6 +2217,24 @@ fuentes:
   fecha_revision: '2025-12-31'
   carpeta: wikipedia
   fichero: es_caida_de_los_precios_del_petroleo_en_los_anos_1980.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_circuito_integrado
+  tipo: documento
+  titulo: Circuito integrado
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h3, h4]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: circuito electrónico manufacturado por litografía (revisión 175416707, 2026-09-18)'
+  url: https://es.wikipedia.org/w/index.php?title=Circuito_integrado&oldid=175416707
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175416707
+  pageid: 4533
+  revision: 175416707
+  fecha_revision: '2026-09-18'
+  carpeta: wikipedia
+  fichero: es_circuito_integrado.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_consenso_de_washington
@@ -2328,6 +2562,24 @@ fuentes:
   fichero: es_invierno_del_descontento.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_ley_de_moore
+  tipo: documento
+  titulo: Ley de Moore
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h3, h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: ley heurística (revisión 175688770, 2026-10-06)'
+  url: https://es.wikipedia.org/w/index.php?title=Ley_de_Moore&oldid=175688770
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175688770
+  pageid: 131114
+  revision: 175688770
+  fecha_revision: '2026-10-06'
+  carpeta: wikipedia
+  fichero: es_ley_de_moore.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_lunes_negro_1987
   tipo: documento
   titulo: Lunes negro (1987)
@@ -2344,6 +2596,24 @@ fuentes:
   fecha_revision: '2026-10-08'
   carpeta: wikipedia
   fichero: es_lunes_negro_1987.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_laser
+  tipo: documento
+  titulo: Láser
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h3, h4]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: dispositivo que genera un haz de luz coherente (revisión 175323750, 2026-09-12)'
+  url: https://es.wikipedia.org/w/index.php?title=L%C3%A1ser&oldid=175323750
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175323750
+  pageid: 17446
+  revision: 175323750
+  fecha_revision: '2026-09-12'
+  carpeta: wikipedia
+  fichero: es_laser.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_monetarismo
@@ -2598,6 +2868,24 @@ fuentes:
   fichero: es_robert_lucas.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_silicon_valley
+  tipo: documento
+  titulo: Silicon Valley
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h3, h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: región en el norte del estado estadounidense de California (revisión 176053956, 2026-10-29)'
+  url: https://es.wikipedia.org/w/index.php?title=Silicon_Valley&oldid=176053956
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176053956
+  pageid: 62778
+  revision: 176053956
+  fecha_revision: '2026-10-29'
+  carpeta: wikipedia
+  fichero: es_silicon_valley.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_sistema_monetario_europeo
   tipo: documento
   titulo: Sistema Monetario Europeo
@@ -2614,6 +2902,24 @@ fuentes:
   fecha_revision: '2025-01-01'
   carpeta: wikipedia
   fichero: es_sistema_monetario_europeo.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_tercera_revolucion_industrial
+  tipo: documento
+  titulo: Tercera Revolución Industrial
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h3, h4]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 176249618, 2026-11-11)
+  url: https://es.wikipedia.org/w/index.php?title=Tercera_Revoluci%C3%B3n_Industrial&oldid=176249618
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176249618
+  pageid: 17534
+  revision: 176249618
+  fecha_revision: '2026-11-11'
+  carpeta: wikipedia
+  fichero: es_tercera_revolucion_industrial.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_thatcherismo
@@ -3048,6 +3354,24 @@ fuentes:
   fichero: es_economia_de_la_republica_popular_china.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_era_de_la_informacion
+  tipo: documento
+  titulo: Era de la información
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: período de la historia de la humanidad (revisión 176192870, 2026-11-07)'
+  url: https://es.wikipedia.org/w/index.php?title=Era_de_la_informaci%C3%B3n&oldid=176192870
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176192870
+  pageid: 6527273
+  revision: 176192870
+  fecha_revision: '2026-11-07'
+  carpeta: wikipedia
+  fichero: es_era_de_la_informacion.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_euro
   tipo: documento
   titulo: Euro
@@ -3318,6 +3642,25 @@ fuentes:
   fichero: es_pacto_de_estabilidad_y_crecimiento.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_paradoja_de_la_productividad
+  tipo: documento
+  titulo: Paradoja de la productividad
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h4]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: desaceleración del crecimiento de productividad en los Estados Unidos en el los años 1970 y 1980 a pesar del rápido desarrollo en el campo de tecnología de información
+    (TI) (revisión 175185096, 2026-09-04)'
+  url: https://es.wikipedia.org/w/index.php?title=Paradoja_de_la_productividad&oldid=175185096
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175185096
+  pageid: 8369930
+  revision: 175185096
+  fecha_revision: '2026-09-04'
+  carpeta: wikipedia
+  fichero: es_paradoja_de_la_productividad.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_reunificacion_alemana
   tipo: documento
   titulo: Reunificación alemana
@@ -3352,6 +3695,24 @@ fuentes:
   fecha_revision: '2025-12-20'
   carpeta: wikipedia
   fichero: es_ronda_de_uruguay.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_teoria_del_crecimiento_endogeno
+  tipo: documento
+  titulo: Teoría del crecimiento endógeno
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h4]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: teoría económica (revisión 168850434, 2025-08-06)'
+  url: https://es.wikipedia.org/w/index.php?title=Teor%C3%ADa_del_crecimiento_end%C3%B3geno&oldid=168850434
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=168850434
+  pageid: 5527501
+  revision: 168850434
+  fecha_revision: '2025-08-06'
+  carpeta: wikipedia
+  fichero: es_teoria_del_crecimiento_endogeno.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_terapia_de_choque
@@ -3946,6 +4307,24 @@ fuentes:
   fecha_revision: '2026-09-28'
   carpeta: wikipedia
   fichero: es_crisis_inmobiliaria_espanola_de_2008_2014.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_cuarta_revolucion_industrial
+  tipo: documento
+  titulo: Cuarta Revolución Industrial
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: Descripción de la Revolución Industrial a partir del siglo XXI (revisión 176366363, 2026-11-19)'
+  url: https://es.wikipedia.org/w/index.php?title=Cuarta_Revoluci%C3%B3n_Industrial&oldid=176366363
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176366363
+  pageid: 7539728
+  revision: 176366363
+  fecha_revision: '2026-11-19'
+  carpeta: wikipedia
+  fichero: es_cuarta_revolucion_industrial.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_escasez_global_de_chips_2020_2023
