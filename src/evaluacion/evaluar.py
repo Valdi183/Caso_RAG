@@ -40,7 +40,7 @@ import yaml
 
 from src.evaluacion.cobertura import normalizar, patron
 from src.orquestador import prompts
-from src.orquestador.llm import crear_llm
+from src.orquestador.llm import coste, crear_llm
 from src.orquestador.orquestador import Resultado, responder
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -48,8 +48,6 @@ CONJUNTOS = {"cobertura": RAIZ / "tests" / "preguntas_cobertura.yaml",
              "analisis": RAIZ / "tests" / "preguntas_analisis.yaml"}
 DIR_INFORMES = RAIZ / "docs"
 
-# Precio en dólares por millón de tokens (entrada, salida), para estimar el coste.
-PRECIOS = {"gpt-5.4-mini": (0.75, 4.50), "gpt-5.4-nano": (0.20, 1.25)}
 
 ANALISIS = ["tendencia", "media", "promedio", "máximo", "mínimo", "pico", "racha", "acumulad", "volatil",
             "aceleró", "desaceler", "ritmo", "pendiente", "variación", "evolución", "comparación", "frente a",
@@ -188,9 +186,7 @@ def evaluar(conjunto: str, p: dict, llm, juez: bool) -> Evaluacion:
         "prever": not r.abstencion and e.cautela,
         "prudente": r.abstencion or e.cautela,
     }[e.esperado]
-    precio = next((v for k, v in PRECIOS.items() if k in r.modelo), None)
-    if precio:
-        e.coste = (r.tokens["entrada"] * precio[0] + r.tokens["salida"] * precio[1]) / 1e6
+    e.coste = coste(r.modelo, r.tokens["entrada"], r.tokens["salida"]) or 0.0
     if juez and not r.abstencion:
         e.juez = juzgar(llm, r, p.get("nivel") == "analisis" or e.esperado in ("prever", "prudente"))
     return e

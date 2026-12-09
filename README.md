@@ -24,7 +24,9 @@ Caso_RAG/
 │   ├── adquisicion/  # Descarga de fuentes y manifiesto
 │   ├── preparacion/  # Normalización a SQLite
 │   ├── indexacion/   # Extracción de texto, fragmentación y base vectorial (Chroma)
-│   └── orquestador/  # Plan de la consulta, recuperación, respuesta citada con el LLM
+│   ├── orquestador/  # Plan de la consulta, recuperación, respuesta citada con el LLM
+│   ├── evaluacion/   # Cobertura de las fuentes y evaluación del asistente
+│   └── demo/         # Aplicación de la demo: servidor FastAPI y página web
 ├── tests/            # Pruebas automáticas y batería de evaluación
 ├── rag.py            # Código de referencia del profesor (punto de partida)
 ├── requirements.txt  # Dependencias de Python
@@ -156,6 +158,24 @@ Un único LLM por API (OpenAI, `gpt-5.4-mini` por defecto; se configura en `.env
 Las preguntas fuera de ámbito se abstienen sin recuperar nada. Con el modelo de embeddings ya cargado, una pregunta tarda unos 3–4 s (≈2 s el plan, <0,3 s la recuperación, 1–2 s la respuesta) y consume unos 6.000–9.000 tokens: menos de un céntimo con `gpt-5.4-mini`. La primera pregunta de cada sesión añade ~10 s de carga del modelo de embeddings.
 
 Los tests (`tests/test_orquestador.py`) sustituyen el LLM por uno simulado (sin red ni coste) y comprueban la validación del plan, la consulta de cifras con todas sus fuentes, la ampliación con vecinos, la conversión en abstención de las respuestas sin citas válidas y que las preguntas fuera de ámbito no llegan a la segunda llamada.
+
+## Aplicación de la demo
+
+```bash
+python -m src.demo                 # abre http://127.0.0.1:8000 en el navegador
+python -m src.demo --puerto 8080 --no-abrir
+```
+
+Servidor **FastAPI** con una página web propia (HTML, CSS y JavaScript sin librerías externas: funciona sin internet salvo la llamada al LLM). Solo escucha en `127.0.0.1`, así que no queda expuesto a la red del laboratorio. Al arrancar carga el modelo de embeddings, para que la primera pregunta no espere ~10 s.
+
+- **Respuesta en vivo**: la página recibe por *Server-Sent Events* cada fase (interpretar → recuperar → redactar → verificar) y la respuesta según se escribe; al final se sustituye por la versión verificada.
+- **Citas clicables** (`[D1]` series, `[T1]` documentos) que resaltan su fuente: título, ubicación (página o párrafo), institución, URL y fecha de descarga.
+- **Gráficos de las series citadas**, dibujados con los valores de la SQLite (no los genera el LLM), uno por unidad.
+- **Trazabilidad**: desplegables con el plan, toda la evidencia recuperada y **el texto exacto que se envía al LLM** en cada llamada; tiempos por fase, tokens y coste.
+- **Registro de auditoría**: cada consulta se añade a `data/registro/consultas.jsonl` (pregunta, respuesta, fuentes, plan, avisos, tiempos, coste y lo enviado al LLM). El enlace del pie descarga el registro en CSV para Excel (UTF-8, separador «;»), base para la plantilla de las cinco respuestas de la demostración.
+- `/?q=pregunta` abre la página con esa pregunta ya lanzada; `/docs` documenta la API.
+
+Los tests (`tests/test_demo.py`) usan un LLM simulado: comprueban el flujo de eventos, los gráficos, lo enviado al LLM y el registro con su exportación.
 
 ## Evaluación del asistente
 

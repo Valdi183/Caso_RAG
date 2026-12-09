@@ -26,6 +26,15 @@ from typing import Callable, Protocol
 RAIZ = Path(__file__).resolve().parents[2]
 
 
+# Precio en dólares por millón de tokens (entrada, salida), para estimar el coste de cada consulta.
+PRECIOS = {"gpt-5.4-mini": (0.75, 4.50), "gpt-5.4-nano": (0.20, 1.25)}
+
+
+def coste(modelo: str, tokens_entrada: int, tokens_salida: int) -> float | None:
+    precio = next((v for k, v in PRECIOS.items() if k in modelo), None)
+    return (tokens_entrada * precio[0] + tokens_salida * precio[1]) / 1e6 if precio else None
+
+
 @dataclass
 class Respuesta:
     texto: str

@@ -29,5 +29,10 @@ chromadb==1.5.9
 openai==3.66.0
 python-dotenv==1.2.4
 
+# Aplicación de la demo (servidor web local)
+fastapi==0.166.0
+uvicorn==0.55.0
+httpx==0.29.0           # también lo usa openai; aquí, para los tests de la demo
+
 # Pruebas
 pytest==9.2.0

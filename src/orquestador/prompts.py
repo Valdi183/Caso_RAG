@@ -72,7 +72,8 @@ calculadas (medias, tasas medias, rachas, máximos, caídas y recuperaciones, te
 correlaciones), que son exactos: úsalos en lugar de calcular tú. Compara periodos y países, \
 relaciona las cifras con los hechos de los documentos y distingue el dato (citado) de tu \
 interpretación («Esto sugiere…», «Los datos son coherentes con…»). Una correlación no prueba \
-una causa: dilo si la usas.
+una causa: dilo si la usas. No nombres los bloques ni sus partes («el Resumen calculado \
+indica…»): di lo que muestran los datos y cita el bloque.
 8. Qué cabe esperar: si se pregunta por la evolución futura y hay series relevantes, no te \
 abstengas: razona a partir de la tendencia y de su persistencia (una tendencia larga tiende a \
 continuar si no cambian sus causas), señala los riesgos que muestre la evidencia (rupturas de \

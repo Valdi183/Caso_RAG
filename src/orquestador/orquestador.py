@@ -65,6 +65,7 @@ class Resultado:
     tiempos: dict[str, float] = field(default_factory=dict)
     tokens: dict[str, int] = field(default_factory=dict)
     modelo: str = ""
+    enviado: dict = field(default_factory=dict)   # instrucciones y entrada de cada llamada al LLM, tal cual
 
     def fuentes_citadas(self) -> list[Evidencia]:
         por_id = {e.id: e for e in self.evidencias}
@@ -73,9 +74,14 @@ class Resultado:
 
 # --- 1. Planificar -------------------------------------------------------------
 
+def peticion_plan(pregunta: str) -> tuple[str, str]:
+    """Instrucciones y entrada de la llamada de planificación."""
+    return prompts.PLANIFICAR.format(catalogo=datos.catalogo()), f"Pregunta: {pregunta}\n\nDevuelve el plan en json."
+
+
 def planificar(pregunta: str, llm: LLM) -> tuple[dict, list[str], Respuesta]:
-    instrucciones = prompts.PLANIFICAR.format(catalogo=datos.catalogo())
-    r = llm.completar(instrucciones, f"Pregunta: {pregunta}\n\nDevuelve el plan en json.", json=True, max_tokens=1500)
+    instrucciones, entrada = peticion_plan(pregunta)
+    r = llm.completar(instrucciones, entrada, json=True, max_tokens=1500)
     try:
         plan = json.loads(r.texto)
     except ValueError:
@@ -193,6 +199,8 @@ def evidencias(series: list[datos.Serie], textos: list[dict]) -> list[Evidencia]
             "titulo": f"{s.indicador} — {s.ambito}", "institucion": s.institucion, "conjunto": s.conjunto,
             "unidad": s.unidad, "url": s.url, "fichero": s.fichero, "fecha_descarga": s.fecha_descarga,
             "periodos": f"{s.valores[0][0]}–{s.valores[-1][0]}", "ubicacion": s.valores[0][3],
+            "indicador_id": s.indicador_id, "ambito": s.ambito,
+            "valores": [[p, v] for p, v, *_ in s.valores_completos],  # serie completa, para los gráficos
         }))
     if relaciones := correlaciones(series):
         n = len(series) + 1
@@ -214,41 +222,54 @@ def evidencias(series: list[datos.Serie], textos: list[dict]) -> list[Evidencia]
 
 # --- 3 y 4. Responder y verificar ------------------------------------------------
 
-def responder(pregunta: str, llm: LLM | None = None, al_recibir: Callable[[str], None] | None = None) -> Resultado:
+def responder(pregunta: str, llm: LLM | None = None, al_recibir: Callable[[str], None] | None = None,
+              al_evento: Callable[[str, object], None] | None = None) -> Resultado:
+    """al_recibir: trozos de la respuesta según llegan. al_evento(tipo, datos): avance por fases
+    («fase», «plan», «evidencias»), para mostrarlo en la interfaz."""
     llm = llm or crear_llm()
+    avisar = al_evento or (lambda tipo, datos: None)
     tiempos, tokens = {}, {"entrada": 0, "salida": 0}
     inicio = time.perf_counter()
 
+    avisar("fase", "planificar")
+    instrucciones, entrada_plan = peticion_plan(pregunta)
+    enviado = {"plan": {"instrucciones": instrucciones, "entrada": entrada_plan}}
     plan, avisos, r = planificar(pregunta, llm)
+    avisar("plan", plan)
     tiempos["planificar"] = round(time.perf_counter() - inicio, 2)
     tokens["entrada"] += r.tokens_entrada
     tokens["salida"] += r.tokens_salida
 
     if plan["tipo"] == "fuera_de_ambito":
-        return terminar(Resultado(pregunta, prompts.ABSTENCION, True, plan, [], [], avisos + ["Pregunta fuera del ámbito del caso"]),
-                        tiempos, tokens, inicio, llm, al_recibir)
+        return terminar(Resultado(pregunta, prompts.ABSTENCION, True, plan, [], [], avisos + ["Pregunta fuera del ámbito del caso"],
+                                  enviado=enviado), tiempos, tokens, inicio, llm, al_recibir)
 
+    avisar("fase", "recuperar")
     t = time.perf_counter()
     series, avisos_datos = recuperar_series(plan["series"]) if plan["tipo"] in ("datos", "mixta") else ([], [])
     textos = recuperar_textos(plan["subpreguntas"]) if plan["tipo"] in ("texto", "mixta") else []
     pruebas = evidencias(series, textos)
     avisos += avisos_datos
     tiempos["recuperar"] = round(time.perf_counter() - t, 2)
+    avisar("evidencias", pruebas)
 
     if not pruebas:
-        return terminar(Resultado(pregunta, prompts.ABSTENCION, True, plan, [], [], avisos + ["No se ha recuperado ninguna evidencia"]),
-                        tiempos, tokens, inicio, llm, al_recibir)
+        return terminar(Resultado(pregunta, prompts.ABSTENCION, True, plan, [], [], avisos + ["No se ha recuperado ninguna evidencia"],
+                                  enviado=enviado), tiempos, tokens, inicio, llm, al_recibir)
 
     t = time.perf_counter()
     entrada = (f"Pregunta: {pregunta}\n\n"
                + (f"Avisos de la consulta a la base de datos:\n" + "\n".join(f"- {a}" for a in avisos_datos) + "\n\n" if avisos_datos else "")
                + "Evidencia:\n\n" + "\n\n".join(e.texto for e in pruebas))
+    enviado["respuesta"] = {"instrucciones": prompts.RESPONDER, "entrada": entrada}
+    avisar("fase", "responder")
     r = llm.completar(prompts.RESPONDER, entrada, max_tokens=2500, al_recibir=al_recibir)
     tokens["entrada"] += r.tokens_entrada
     tokens["salida"] += r.tokens_salida
     if OTRA_ESCRITURA.search(r.texto):
         # Fallo ocasional de estos modelos: una palabra en otro alfabeto («दिशा»). Se regenera una vez.
         avisos.append(REGENERADA)
+        avisar("fase", "regenerar")
         r = llm.completar(prompts.RESPONDER, entrada, max_tokens=2500)
         tokens["entrada"] += r.tokens_entrada
         tokens["salida"] += r.tokens_salida
@@ -264,7 +285,8 @@ def responder(pregunta: str, llm: LLM | None = None, al_recibir: Callable[[str],
     if not abstencion and not citadas:
         avisos.append("Respuesta sin ninguna cita válida: se sustituye por la abstención")
         texto, abstencion = prompts.ABSTENCION, True
-    return terminar(Resultado(pregunta, texto, abstencion, plan, pruebas, citadas, avisos), tiempos, tokens, inicio, llm, None)
+    return terminar(Resultado(pregunta, texto, abstencion, plan, pruebas, citadas, avisos, enviado=enviado),
+                    tiempos, tokens, inicio, llm, None)
 
 
 def terminar(resultado: Resultado, tiempos, tokens, inicio, llm: LLM, al_recibir) -> Resultado:

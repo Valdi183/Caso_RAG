@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La memoria económica · asistente RAG</title>
+  <link rel="stylesheet" href="/static/estilo.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>La memoria económica</h1>
+      <p class="subtitulo">Asistente de historia económica (1900–hoy) con respuestas citadas y verificables</p>
+    </div>
+    <div id="estado" class="estado">Cargando…</div>
+  </header>
+
+  <main>
+    <form id="formulario" autocomplete="off">
+      <textarea id="pregunta" rows="2" maxlength="1000"
+                placeholder="Escribe una pregunta… p. ej. ¿Cómo evolucionó la inflación en España tras la crisis del petróleo?"></textarea>
+      <button id="enviar" type="submit">Preguntar</button>
+    </form>
+    <div id="ejemplos" class="ejemplos"></div>
+
+    <div id="consultas"></div>
+  </main>
+
+  <footer>
+    Recuperación local (Chroma + SQLite) · el LLM solo interpreta la pregunta y redacta con la evidencia que se le da ·
+    <a href="/api/registro.csv">descargar registro de consultas (CSV)</a>
+  </footer>
+
+  <template id="plantilla-consulta">
+    <article class="consulta">
+      <h2 class="titulo-pregunta"></h2>
+      <ol class="fases">
+        <li data-fase="planificar">Interpretar la pregunta <small>LLM</small></li>
+        <li data-fase="recuperar">Recuperar evidencia <small>local</small></li>
+        <li data-fase="responder">Redactar la respuesta <small>LLM</small></li>
+        <li data-fase="verificar">Verificar citas <small>local</small></li>
+      </ol>
+      <div class="cuerpo">
+        <section class="principal">
+          <div class="respuesta"><span class="cursor"></span></div>
+          <div class="graficos"></div>
+        </section>
+        <aside class="fuentes">
+          <h3>Fuentes citadas</h3>
+          <ol class="lista-fuentes"><li class="vacio">Aparecerán al terminar la respuesta.</li></ol>
+        </aside>
+      </div>
+      <div class="metricas"></div>
+      <div class="detalles"></div>
+    </article>
+  </template>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
