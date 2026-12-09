@@ -51,6 +51,22 @@ def coleccion():
     return c
 
 
+def con_coleccion(operacion):
+    """Ejecuta operacion(coleccion) y, si la colección ya no existe, la vuelve a abrir y repite.
+
+    La reindexación sustituye la colección por una nueva (con otro identificador): un proceso
+    que la tenía abierta, como el servidor de la demo, fallaría con «Collection [...] does not
+    exist» hasta reiniciarse.
+    """
+    try:
+        return operacion(coleccion())
+    except Exception as e:  # chromadb.errors.NotFoundError (la clase cambia entre versiones)
+        if "does not exist" not in str(e):
+            raise
+        coleccion.cache_clear()
+        return operacion(coleccion())
+
+
 def filtro(hitos: list[str] | None = None, idioma: str | None = None,
            fuentes: list[str] | None = None) -> dict | None:
     condiciones = []
@@ -86,8 +102,8 @@ def buscar(consulta: str, k: int = 5, hitos: list[str] | None = None, idioma: st
 
 
 def consultar(vector, k: int, where: dict | None) -> list[dict]:
-    resultado = coleccion().query(query_embeddings=vector, n_results=k, where=where,
-                                  include=["documents", "metadatas", "distances"])
+    resultado = con_coleccion(lambda c: c.query(query_embeddings=vector, n_results=k, where=where,
+                                                include=["documents", "metadatas", "distances"]))
     return [
         {"fragmento_id": id_, "similitud": round(1 - distancia, 4), "texto": texto, **meta}
         for id_, texto, meta, distancia in zip(resultado["ids"][0], resultado["documents"][0],

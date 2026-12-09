@@ -89,6 +89,7 @@ def test_respuesta_citada_con_cifras_y_textos():
     assert not r.abstencion and r.citadas == ["D1", "T1"]
     evidencia = llamadas[1]
     assert "1977: 24,54" in evidencia and "[T1]" in evidencia
+    assert "(documento oficial o primario)" in evidencia  # los Pactos de la Moncloa, frente a Wikipedia
     assert any("Moncloa" in e.fuente.get("titulo", "") for e in r.evidencias if e.tipo == "texto")
 
 
@@ -177,6 +178,17 @@ def test_proporcion_entre_paises_a_lo_largo_del_tiempo():
     linea = next(l for l in comparaciones(series) if "Maddison" in l)
     assert "máxima cercanía 115 % (1930)" in linea and "máxima distancia 267 % (1990, 2,7 veces)" in linea
     assert "trayectoria: 1900: 140 %" in linea and "la distancia relativa se reduce" in linea
+
+
+def test_nota_de_medias_anuales_en_series_financieras():
+    plan = {"tipo": "datos", "subpreguntas": ["rescate de Irlanda 2010"],
+            "series": [{"concepto": "Tipo de interés a largo plazo", "ambitos": ["IRL"], "desde": 2009, "hasta": 2012}]}
+    r = responder("prima irlandesa", simulado(plan, "El tipo irlandés llegó al 9,6 % en 2011 [D1]."))
+    assert r.respuesta.endswith("los máximos dentro de cada año fueron mayores.") and "[D1]" in r.respuesta.split("Nota:")[1]
+    r = responder("prima irlandesa", simulado(plan, "En media anual, el tipo llegó al 9,6 % en 2011 [D1]."))
+    assert "Nota:" not in r.respuesta  # ya lo advierte el modelo
+    r = responder("inflación", simulado(PLAN_MIXTO, "La inflación fue del 24,54 % en 1977 [D1]."))
+    assert "Nota:" not in r.respuesta  # la inflación no es una variable financiera
 
 
 def test_formato_de_cifras_grandes_y_pequenas():

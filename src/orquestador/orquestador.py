@@ -149,12 +149,12 @@ def recuperar_textos(subpreguntas: list[str]) -> list[dict]:
 
 def ampliar(fragmentos: list[dict], ya: set[str]) -> list[dict]:
     """Fragmento anterior y siguiente de cada uno, si no se han recuperado ya."""
-    from src.indexacion.buscar import coleccion
+    from src.indexacion.buscar import con_coleccion
 
     resultado = []
     for r in fragmentos:
         where = {"$and": [{"fuente_id": r["fuente_id"]}, {"orden": {"$in": [r["orden"] - 1, r["orden"] + 1]}}]}
-        vecinos = coleccion().get(where=where, include=["documents", "metadatas"])
+        vecinos = con_coleccion(lambda c: c.get(where=where, include=["documents", "metadatas"]))
         for id_, texto, meta in zip(vecinos["ids"], vecinos["documents"], vecinos["metadatas"]):
             if id_ not in ya:
                 ya.add(id_)
@@ -242,7 +242,7 @@ def evidencias(series: list[datos.Serie], textos: list[dict]) -> list[Evidencia]
             "titulo": f"{s.indicador} — {s.ambito}", "institucion": s.institucion, "conjunto": s.conjunto,
             "unidad": s.unidad, "url": s.url, "fichero": s.fichero, "fecha_descarga": s.fecha_descarga,
             "periodos": f"{s.valores[0][0]}–{s.valores[-1][0]}", "ubicacion": s.valores[0][3],
-            "indicador_id": s.indicador_id, "ambito": s.ambito,
+            "indicador_id": s.indicador_id, "ambito": s.ambito, "concepto": s.concepto,
             "valores": [[p, v] for p, v, *_ in s.valores_completos],  # serie completa, para los gráficos
         }))
     calculados = [
@@ -263,7 +263,10 @@ def evidencias(series: list[datos.Serie], textos: list[dict]) -> list[Evidencia]
                 "periodos": "", "ubicacion": "",
             }))
     for n, r in enumerate(textos, 1):
-        cabecera = f"[T{n}] {r['referencia']} — {r['ubicacion']}"
+        # El tipo de fuente decide qué cifra prevalece si discrepan (regla 3 del prompt): Wikipedia
+        # tiene errores puntuales (p. ej. un paro máximo del 11 % en EE. UU. en 2009, que fue del 10 %).
+        clase = "Wikipedia, fuente terciaria" if r["fuente_id"].startswith("wp_") else "documento oficial o primario"
+        cabecera = f"[T{n}] {r['referencia']} — {r['ubicacion']} ({clase})"
         resultado.append(Evidencia(f"T{n}", "texto", f"{cabecera}\n{r['texto']}", {
             "titulo": r["titulo"], "referencia": r["referencia"], "institucion": r["institucion"],
             "ubicacion": r["ubicacion"], "url": r["url"], "fecha_descarga": r["fecha_descarga"],
@@ -337,8 +340,27 @@ def responder(pregunta: str, llm: LLM | None = None, al_recibir: Callable[[str],
     if not abstencion and not citadas:
         avisos.append("Respuesta sin ninguna cita válida: se sustituye por la abstención")
         texto, abstencion = prompts.ABSTENCION, True
+    if not abstencion:
+        texto = nota_medias_anuales(texto, citadas, pruebas)
     return terminar(Resultado(pregunta, texto, abstencion, plan, pruebas, citadas, avisos, enviado=enviado),
                     tiempos, tokens, inicio, llm, None)
+
+
+FINANCIERAS = ("Tipo de interés a largo plazo", "Tipo de interés a corto plazo",
+               "Tipo de cambio frente al dólar", "Precio del petróleo")
+MEDIAS_ANUALES = re.compile(r"medias? anual", re.IGNORECASE)
+
+
+def nota_medias_anuales(texto: str, citadas: list[str], pruebas: list[Evidencia]) -> str:
+    """Si la respuesta cita series financieras anuales y no lo advierte, se añade la nota fija:
+    la media anual esconde los picos de una crisis (el tipo irlandés a 10 años de 2011 es del 9,6 %
+    en media anual y rozó el 14 % en julio). El modelo no la incluye de forma fiable."""
+    por_id = {e.id: e for e in pruebas}
+    financieras = [c for c in citadas if por_id[c].fuente.get("concepto") in FINANCIERAS]
+    if not financieras or MEDIAS_ANUALES.search(texto):
+        return texto
+    return (texto + f"\n\nNota: las cifras de {''.join(f'[{c}]' for c in financieras)} son medias anuales, "
+            "que suavizan los picos: los máximos dentro de cada año fueron mayores.")
 
 
 def terminar(resultado: Resultado, tiempos, tokens, inicio, llm: LLM, al_recibir) -> Resultado:
