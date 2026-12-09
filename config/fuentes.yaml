@@ -202,6 +202,17 @@ fuentes:
     fichero: gov_10dd_edpt1.csv
     licencia: Reutilización permitida citando la fuente (Decisión 2011/833/UE)
 
+  # Tipos del criterio de convergencia de Maastricht: cubren Grecia (JST no la
+  # incluye) y el resto de la UE, para la prima de riesgo de la crisis del euro.
+  - id: es_tipo_largo
+    institucion: Eurostat
+    conjunto: irt_lt_mcby_a (EMU convergence criterion series - annual data)
+    descripcion: Rendimiento de la deuda pública a 10 años, media anual (%), criterio de convergencia de la UEM
+    url: https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/irt_lt_mcby_a/A.MCBY.?format=SDMX-CSV&compressed=false
+    carpeta: eurostat
+    fichero: irt_lt_mcby_a.csv
+    licencia: Reutilización permitida citando la fuente (Decisión 2011/833/UE)
+
   # ---------------------------------------------------------------------------
   # Series históricas largas (cubren el periodo anterior a 1960)
   # ---------------------------------------------------------------------------

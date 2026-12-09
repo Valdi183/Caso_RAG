@@ -148,6 +148,42 @@ fuentes:
   fichero: es_dictadura_de_primo_de_rivera.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_economia_de_australia
+  tipo: documento
+  titulo: Economía de Australia
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h1, h2, h3, h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: conjunto de actividades productivas desarrolladas en Australia (revisión 175909671, 2026-10-19)'
+  url: https://es.wikipedia.org/w/index.php?title=Econom%C3%ADa_de_Australia&oldid=175909671
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175909671
+  pageid: 157337
+  revision: 175909671
+  fecha_revision: '2026-10-19'
+  carpeta: wikipedia
+  fichero: es_economia_de_australia.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_economia_de_la_dinastia_qing
+  tipo: documento
+  titulo: Economía de la dinastía Qing
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h1]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 175912424, 2026-10-20)
+  url: https://es.wikipedia.org/w/index.php?title=Econom%C3%ADa_de_la_dinast%C3%ADa_Qing&oldid=175912424
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175912424
+  pageid: 11248655
+  revision: 175912424
+  fecha_revision: '2026-10-20'
+  carpeta: wikipedia
+  fichero: es_economia_de_la_dinastia_qing.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_felices_anos_veinte
   tipo: documento
   titulo: Felices años veinte
@@ -164,6 +200,24 @@ fuentes:
   fecha_revision: '2026-11-05'
   carpeta: wikipedia
   fichero: es_felices_anos_veinte.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_gran_divergencia
+  tipo: documento
+  titulo: Gran divergencia
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h1]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 175405521, 2026-09-17)
+  url: https://es.wikipedia.org/w/index.php?title=Gran_divergencia&oldid=175405521
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175405521
+  pageid: 5080378
+  revision: 175405521
+  fecha_revision: '2026-09-17'
+  carpeta: wikipedia
+  fichero: es_gran_divergencia.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_hiperinflacion
@@ -236,6 +290,24 @@ fuentes:
   fecha_revision: '2026-11-25'
   carpeta: wikipedia
   fichero: es_historia_economica_de_alemania.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_historia_economica_de_argentina
+  tipo: documento
+  titulo: Historia económica de Argentina
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h1, h2, h3, h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: aspecto de la evolución económica de Argentina (revisión 176333820, 2026-11-17)'
+  url: https://es.wikipedia.org/w/index.php?title=Historia_econ%C3%B3mica_de_Argentina&oldid=176333820
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176333820
+  pageid: 4039328
+  revision: 176333820
+  fecha_revision: '2026-11-17'
+  carpeta: wikipedia
+  fichero: es_historia_economica_de_argentina.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_historia_economica_de_espana
@@ -580,6 +652,24 @@ fuentes:
   fichero: es_panico_financiero_de_1907.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_rebelion_taiping
+  tipo: documento
+  titulo: Rebelión Taiping
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h1]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: Rebelión en China en 1851 (revisión 175958841, 2026-10-23)'
+  url: https://es.wikipedia.org/w/index.php?title=Rebeli%C3%B3n_Taiping&oldid=175958841
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175958841
+  pageid: 208664
+  revision: 175958841
+  fecha_revision: '2026-10-23'
+  carpeta: wikipedia
+  fichero: es_rebelion_taiping.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_rentenmark
   tipo: documento
   titulo: Rentenmark
@@ -614,6 +704,24 @@ fuentes:
   fecha_revision: '2026-11-21'
   carpeta: wikipedia
   fichero: es_reparaciones_de_la_primera_guerra_mundial.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_revolucion_industrial
+  tipo: documento
+  titulo: Revolución Industrial
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h1]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: período histórico de transformaciones económicas y sociales (1762-1847) (revisión 176363091, 2026-11-19)'
+  url: https://es.wikipedia.org/w/index.php?title=Revoluci%C3%B3n_Industrial&oldid=176363091
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176363091
+  pageid: 17532
+  revision: 176363091
+  fecha_revision: '2026-11-19'
+  carpeta: wikipedia
+  fichero: es_revolucion_industrial.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_sistema_de_la_reserva_federal
@@ -1046,6 +1154,24 @@ fuentes:
   fecha_revision: '2026-10-05'
   carpeta: wikipedia
   fichero: es_deflacion.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_desarrollismo
+  tipo: documento
+  titulo: Desarrollismo
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h2, h3]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: corriente económica que se centró en la industrialización y la rápida expansión económica (revisión 173164532, 2026-04-26)'
+  url: https://es.wikipedia.org/w/index.php?title=Desarrollismo&oldid=173164532
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=173164532
+  pageid: 457186
+  revision: 173164532
+  fecha_revision: '2026-04-26'
+  carpeta: wikipedia
+  fichero: es_desarrollismo.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_dilema_de_triffin
@@ -2868,6 +2994,42 @@ fuentes:
   fichero: es_decada_perdida_japon.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_economia_de_grecia
+  tipo: documento
+  titulo: Economía de Grecia
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: conjunto de actividades productivas desarrolladas en Grecia (revisión 175910732, 2026-10-20)'
+  url: https://es.wikipedia.org/w/index.php?title=Econom%C3%ADa_de_Grecia&oldid=175910732
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175910732
+  pageid: 108733
+  revision: 175910732
+  fecha_revision: '2026-10-20'
+  carpeta: wikipedia
+  fichero: es_economia_de_grecia.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_economia_de_portugal
+  tipo: documento
+  titulo: Economía de Portugal
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: conjunto de actividades productivas desarrolladas en Portugal (revisión 175911854, 2026-10-20)'
+  url: https://es.wikipedia.org/w/index.php?title=Econom%C3%ADa_de_Portugal&oldid=175911854
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175911854
+  pageid: 15363
+  revision: 175911854
+  fecha_revision: '2026-10-20'
+  carpeta: wikipedia
+  fichero: es_economia_de_portugal.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_economia_de_la_republica_popular_china
   tipo: documento
   titulo: Economía de la República Popular China
@@ -3210,6 +3372,24 @@ fuentes:
   fichero: es_terapia_de_choque.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_tigre_celta
+  tipo: documento
+  titulo: Tigre Celta
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 157679852, 2024-01-25)
+  url: https://es.wikipedia.org/w/index.php?title=Tigre_Celta&oldid=157679852
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=157679852
+  pageid: 256936
+  revision: 157679852
+  fecha_revision: '2024-01-25'
+  carpeta: wikipedia
+  fichero: es_tigre_celta.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_tratado_de_libre_comercio_de_america_del_norte
   tipo: documento
   titulo: Tratado de Libre Comercio de América del Norte
@@ -3262,6 +3442,24 @@ fuentes:
   fecha_revision: '2026-01-11'
   carpeta: wikipedia
   fichero: es_union_economica_y_monetaria_de_la_union_europea.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_american_international_group
+  tipo: documento
+  titulo: American International Group
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 174501585, 2026-07-22)
+  url: https://es.wikipedia.org/w/index.php?title=American_International_Group&oldid=174501585
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=174501585
+  pageid: 1894852
+  revision: 174501585
+  fecha_revision: '2026-07-22'
+  carpeta: wikipedia
+  fichero: es_american_international_group.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_aranceles_del_dia_de_la_liberacion
@@ -3336,6 +3534,42 @@ fuentes:
   fichero: es_basilea_iii.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_bear_stearns
+  tipo: documento
+  titulo: Bear Stearns
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: empresa estadounidense de inversiones financieras (revisión 162952484, 2024-10-10)'
+  url: https://es.wikipedia.org/w/index.php?title=Bear_Stearns&oldid=162952484
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=162952484
+  pageid: 5066289
+  revision: 162952484
+  fecha_revision: '2024-10-10'
+  carpeta: wikipedia
+  fichero: es_bear_stearns.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_ben_bernanke
+  tipo: documento
+  titulo: Ben Bernanke
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: economista estadounidense (revisión 176076014, 2026-10-30)'
+  url: https://es.wikipedia.org/w/index.php?title=Ben_Bernanke&oldid=176076014
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176076014
+  pageid: 220991
+  revision: 176076014
+  fecha_revision: '2026-10-30'
+  carpeta: wikipedia
+  fichero: es_ben_bernanke.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_burbuja_inmobiliaria_de_los_estados_unidos
   tipo: documento
   titulo: Burbuja inmobiliaria de los Estados Unidos
@@ -3352,6 +3586,24 @@ fuentes:
   fecha_revision: '2026-10-27'
   carpeta: wikipedia
   fichero: es_burbuja_inmobiliaria_de_los_estados_unidos.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_burbuja_inmobiliaria_en_irlanda
+  tipo: documento
+  titulo: Burbuja inmobiliaria en Irlanda
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 174987792, 2026-08-23)
+  url: https://es.wikipedia.org/w/index.php?title=Burbuja_inmobiliaria_en_Irlanda&oldid=174987792
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=174987792
+  pageid: 6075949
+  revision: 174987792
+  fecha_revision: '2026-08-23'
+  carpeta: wikipedia
+  fichero: es_burbuja_inmobiliaria_en_irlanda.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_colapso_bursatil_de_2025
@@ -3388,6 +3640,24 @@ fuentes:
   fecha_revision: '2025-01-26'
   carpeta: wikipedia
   fichero: es_colapso_de_silicon_valley_bank.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_corralito_en_grecia_de_2015
+  tipo: documento
+  titulo: Corralito en Grecia de 2015
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 157491414, 2024-01-22)
+  url: https://es.wikipedia.org/w/index.php?title=Corralito_en_Grecia_de_2015&oldid=157491414
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=157491414
+  pageid: 6938404
+  revision: 157491414
+  fecha_revision: '2024-01-22'
+  carpeta: wikipedia
+  fichero: es_corralito_en_grecia_de_2015.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_credit_suisse
@@ -3460,6 +3730,24 @@ fuentes:
   fecha_revision: '2026-10-24'
   carpeta: wikipedia
   fichero: es_crisis_de_la_deuda_soberana_en_grecia.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_crisis_de_la_industria_automotriz_de_2008_2010
+  tipo: documento
+  titulo: Crisis de la industria automotriz de 2008-2010
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 175564972, 2026-09-28)
+  url: https://es.wikipedia.org/w/index.php?title=Crisis_de_la_industria_automotriz_de_2008-2010&oldid=175564972
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175564972
+  pageid: 2395278
+  revision: 175564972
+  fecha_revision: '2026-09-28'
+  carpeta: wikipedia
+  fichero: es_crisis_de_la_industria_automotriz_de_2008_2010.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_crisis_de_las_hipotecas_subprime
@@ -3586,6 +3874,24 @@ fuentes:
   fecha_revision: '2025-08-13'
   carpeta: wikipedia
   fichero: es_crisis_financiera_en_chipre_de_2012_2013.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_crisis_financiera_en_irlanda_de_2008_2013
+  tipo: documento
+  titulo: Crisis financiera en Irlanda de 2008-2013
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: crisis política y financiera en Irlanda durante 2008 a 2013 (revisión 175566695, 2026-09-28)'
+  url: https://es.wikipedia.org/w/index.php?title=Crisis_financiera_en_Irlanda_de_2008-2013&oldid=175566695
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175566695
+  pageid: 2397108
+  revision: 175566695
+  fecha_revision: '2026-09-28'
+  carpeta: wikipedia
+  fichero: es_crisis_financiera_en_irlanda_de_2008_2013.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_crisis_financiera_en_islandia_de_2008_2011
@@ -3715,6 +4021,24 @@ fuentes:
   fichero: es_frob.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_fannie_mae
+  tipo: documento
+  titulo: Fannie Mae
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: empresa patrocinada por el gobierno de Estados Unidos (revisión 163175429, 2024-10-23)'
+  url: https://es.wikipedia.org/w/index.php?title=Fannie_Mae&oldid=163175429
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=163175429
+  pageid: 1940528
+  revision: 163175429
+  fecha_revision: '2024-10-23'
+  carpeta: wikipedia
+  fichero: es_fannie_mae.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_fondo_europeo_de_estabilidad_financiera
   tipo: documento
   titulo: Fondo Europeo de Estabilidad Financiera
@@ -3731,6 +4055,24 @@ fuentes:
   fecha_revision: '2026-09-08'
   carpeta: wikipedia
   fichero: es_fondo_europeo_de_estabilidad_financiera.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_freddie_mac
+  tipo: documento
+  titulo: Freddie Mac
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: empresa patrocinada por el gobierno de Estados Unidos (revisión 174518574, 2026-07-24)'
+  url: https://es.wikipedia.org/w/index.php?title=Freddie_Mac&oldid=174518574
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=174518574
+  pageid: 1940738
+  revision: 174518574
+  fecha_revision: '2026-07-24'
+  carpeta: wikipedia
+  fichero: es_freddie_mac.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_gran_recesion
@@ -3986,6 +4328,24 @@ fuentes:
   fichero: es_plan_de_recuperacion_transformacion_y_resiliencia.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_prueba_de_resistencia_bancaria
+  tipo: documento
+  titulo: Prueba de resistencia bancaria
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 173436309, 2026-05-13)
+  url: https://es.wikipedia.org/w/index.php?title=Prueba_de_resistencia_bancaria&oldid=173436309
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=173436309
+  pageid: 4768318
+  revision: 173436309
+  fecha_revision: '2026-05-13'
+  carpeta: wikipedia
+  fichero: es_prueba_de_resistencia_bancaria.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_quiebra_de_lehman_brothers
   tipo: documento
   titulo: Quiebra de Lehman Brothers
@@ -4058,6 +4418,42 @@ fuentes:
   fichero: es_reestructuracion_del_sistema_financiero_en_espana.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_referendum_de_grecia_de_2015
+  tipo: documento
+  titulo: Referéndum de Grecia de 2015
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 175830737, 2026-10-14)
+  url: https://es.wikipedia.org/w/index.php?title=Refer%C3%A9ndum_de_Grecia_de_2015&oldid=175830737
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175830737
+  pageid: 6945541
+  revision: 175830737
+  fecha_revision: '2026-10-14'
+  carpeta: wikipedia
+  fichero: es_referendum_de_grecia_de_2015.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_reorganizacion_de_general_motors_bajo_el_capitulo_11
+  tipo: documento
+  titulo: Reorganización de General Motors bajo el Capítulo 11
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 176634183, 2026-12-07)
+  url: https://es.wikipedia.org/w/index.php?title=Reorganizaci%C3%B3n_de_General_Motors_bajo_el_Cap%C3%ADtulo_11&oldid=176634183
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176634183
+  pageid: 11660777
+  revision: 176634183
+  fecha_revision: '2026-12-07'
+  carpeta: wikipedia
+  fichero: es_reorganizacion_de_general_motors_bajo_el_capitulo_11.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_rescate_bancario_espanol
   tipo: documento
   titulo: Rescate bancario español
@@ -4074,6 +4470,24 @@ fuentes:
   fecha_revision: '2026-10-11'
   carpeta: wikipedia
   fichero: es_rescate_bancario_espanol.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_salida_de_grecia_de_la_eurozona
+  tipo: documento
+  titulo: Salida de Grecia de la eurozona
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 157623935, 2024-01-24)
+  url: https://es.wikipedia.org/w/index.php?title=Salida_de_Grecia_de_la_eurozona&oldid=157623935
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=157623935
+  pageid: 6871324
+  revision: 157623935
+  fecha_revision: '2024-01-24'
+  carpeta: wikipedia
+  fichero: es_salida_de_grecia_de_la_eurozona.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_salida_del_reino_unido_de_la_union_europea

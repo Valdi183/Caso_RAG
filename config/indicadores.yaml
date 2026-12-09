@@ -230,6 +230,20 @@ indicadores:
     definicion: Deuda bruta consolidada del conjunto de administraciones públicas (S13) a valor nominal, según el Procedimiento de Déficit Excesivo.
     origen: {filtro: {unit: PC_GDP, sector: S13, na_item: GD}}
 
+  - id: ES_TIPO_LARGO
+    fuente: es_tipo_largo
+    concepto: Tipo de interés a largo plazo
+    nombre: Rendimiento de la deuda pública a 10 años (Eurostat, criterio de convergencia)
+    unidad: '% anual'
+    precios: nominal
+    frecuencia: anual
+    definicion: >-
+      Media anual del rendimiento de los bonos del Estado a unos 10 años usado como criterio de
+      convergencia de Maastricht. Al ser una media anual, suaviza los picos de las crisis (p. ej.
+      los máximos mensuales de Grecia, Irlanda y Portugal en 2011-2012 fueron mayores). La
+      diferencia con Alemania es la prima de riesgo.
+    origen: {filtro: {int_rt: MCBY}}
+
   # ===========================================================================
   # Maddison Project Database 2023
   # origen.columna = columna de la hoja "Full data" (países) y bloque

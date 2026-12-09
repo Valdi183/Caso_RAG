@@ -213,10 +213,29 @@ articulos:
     - Ley de Estabilización Económica de Urgencia de 2008
     - Ley de Reinversión y Recuperación de Estados Unidos de 2009
     - Expansión cuantitativa
+    # Respuesta de la Fed y del Tesoro en 2008-2009 (huecos de la evaluación: Bear Stearns,
+    # Fannie Mae y Freddie Mac, AIG, pruebas de resistencia, rescate del automóvil).
+    - Ben Bernanke
+    - Bear Stearns
+    - Fannie Mae
+    - Freddie Mac
+    - American International Group
+    - Prueba de resistencia bancaria
+    - Crisis de la industria automotriz de 2008-2010
+    - Reorganización de General Motors bajo el Capítulo 11
     - Ley Dodd-Frank de Reforma de Wall Street y Protección al Consumidor
     - Basilea III
     - Crisis de la deuda soberana europea
     - Crisis de la deuda soberana en Grecia
+    # Grecia, Irlanda y Portugal en la crisis del euro (prima de riesgo, rescates, contagio).
+    - Economía de Grecia [h4]
+    - Corralito en Grecia de 2015
+    - Referéndum de Grecia de 2015
+    - Salida de Grecia de la eurozona
+    - Crisis financiera en Irlanda de 2008-2013
+    - Tigre Celta [h4]
+    - Burbuja inmobiliaria en Irlanda
+    - Economía de Portugal [h4]
     - Troika europea
     - Fondo Europeo de Estabilidad Financiera
     - Mecanismo Europeo de Estabilidad
@@ -253,6 +272,16 @@ articulos:
     - Historia económica de España [h1, h2, h3, h4, h5]
     - Historia económica de los Estados Unidos [h1, h2, h3, h4, h5]
     - Historia de la economía [h1, h2, h3, h4, h5]
+    # Divergencias de largo plazo (huecos de la evaluación): Europa frente a China y
+    # Argentina frente a Australia. Las raíces de la Gran Divergencia son anteriores
+    # a 1900; se asignan a h1 como contexto de partida del periodo del caso.
+    - Gran divergencia [h1]
+    - Revolución Industrial [h1]
+    - Economía de la dinastía Qing [h1]
+    - Rebelión Taiping [h1]
+    - Historia económica de Argentina [h1, h2, h3, h4, h5]
+    - Economía de Australia [h1, h2, h3, h4, h5]
+    - Desarrollismo [h2, h3]
     - Banco de España [h1, h2, h3, h4, h5]
     - Banco de Inglaterra [h1, h2, h3]
     - Banco central [h1, h2, h3, h4, h5]
