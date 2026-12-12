@@ -184,6 +184,24 @@ fuentes:
   fichero: es_dictadura_de_primo_de_rivera.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_dinamo
+  tipo: documento
+  titulo: Dinamo
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h1]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: generador eléctrico que produce corriente continua con el uso de un conmutador (revisión 176181787, 2026-11-06)'
+  url: https://es.wikipedia.org/w/index.php?title=Dinamo&oldid=176181787
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176181787
+  pageid: 179913
+  revision: 176181787
+  fecha_revision: '2026-11-06'
+  carpeta: wikipedia
+  fichero: es_dinamo.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_economia_de_australia
   tipo: documento
   titulo: Economía de Australia
@@ -220,6 +238,42 @@ fuentes:
   fichero: es_economia_de_la_dinastia_qing.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_electrificacion
+  tipo: documento
+  titulo: Electrificación
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h1]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: hacer que algo funcione con electricidad (revisión 170353953, 2025-11-06)'
+  url: https://es.wikipedia.org/w/index.php?title=Electrificaci%C3%B3n&oldid=170353953
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=170353953
+  pageid: 1742694
+  revision: 170353953
+  fecha_revision: '2025-11-06'
+  carpeta: wikipedia
+  fichero: es_electrificacion.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_emigracion_espanola
+  tipo: documento
+  titulo: Emigración española
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h1, h2]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: comunidades de españoles por el mundo (revisión 176121184, 2026-11-03)'
+  url: https://es.wikipedia.org/w/index.php?title=Emigraci%C3%B3n_espa%C3%B1ola&oldid=176121184
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176121184
+  pageid: 543179
+  revision: 176121184
+  fecha_revision: '2026-11-03'
+  carpeta: wikipedia
+  fichero: es_emigracion_espanola.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_felices_anos_veinte
   tipo: documento
   titulo: Felices años veinte
@@ -238,6 +292,60 @@ fuentes:
   fichero: es_felices_anos_veinte.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_ferrocarril
+  tipo: documento
+  titulo: Ferrocarril
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h1]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: sistema de transporte terrestre de personas y mercancías guiado sobre carril (revisión 175038701, 2026-08-26)'
+  url: https://es.wikipedia.org/w/index.php?title=Ferrocarril&oldid=175038701
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175038701
+  pageid: 15356
+  revision: 175038701
+  fecha_revision: '2026-08-26'
+  carpeta: wikipedia
+  fichero: es_ferrocarril.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_ford_t
+  tipo: documento
+  titulo: Ford T
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h1]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: modelo de automóvil producido entre 1908 y 1927 (revisión 171575238, 2026-01-18)'
+  url: https://es.wikipedia.org/w/index.php?title=Ford_T&oldid=171575238
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=171575238
+  pageid: 375756
+  revision: 171575238
+  fecha_revision: '2026-01-18'
+  carpeta: wikipedia
+  fichero: es_ford_t.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_fordismo
+  tipo: documento
+  titulo: Fordismo
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h1, h2, h3]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: sistema de producción en cadena (revisión 175288463, 2026-09-10)'
+  url: https://es.wikipedia.org/w/index.php?title=Fordismo&oldid=175288463
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175288463
+  pageid: 4423703
+  revision: 175288463
+  fecha_revision: '2026-09-10'
+  carpeta: wikipedia
+  fichero: es_fordismo.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_gran_divergencia
   tipo: documento
   titulo: Gran divergencia
@@ -254,6 +362,24 @@ fuentes:
   fecha_revision: '2026-09-17'
   carpeta: wikipedia
   fichero: es_gran_divergencia.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_henry_ford
+  tipo: documento
+  titulo: Henry Ford
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h1, h2]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: empresario industrial estadounidense (revisión 176193915, 2026-11-07)'
+  url: https://es.wikipedia.org/w/index.php?title=Henry_Ford&oldid=176193915
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176193915
+  pageid: 40921
+  revision: 176193915
+  fecha_revision: '2026-11-07'
+  carpeta: wikipedia
+  fichero: es_henry_ford.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_hiperinflacion
@@ -544,6 +670,24 @@ fuentes:
   fichero: es_onda_de_kondratiev.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_pandemia_de_gripe_de_1918
+  tipo: documento
+  titulo: Pandemia de gripe de 1918
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h1]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: pandemia mundial de influenza de 1918-1920 causada por el virus de la influenza A H1N1 (revisión 176302196, 2026-11-15)'
+  url: https://es.wikipedia.org/w/index.php?title=Pandemia_de_gripe_de_1918&oldid=176302196
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176302196
+  pageid: 73481
+  revision: 176302196
+  fecha_revision: '2026-11-15'
+  carpeta: wikipedia
+  fichero: es_pandemia_de_gripe_de_1918.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_papiermark
   tipo: documento
   titulo: Papiermark
@@ -650,6 +794,24 @@ fuentes:
   fecha_revision: '2026-07-26'
   carpeta: wikipedia
   fichero: es_plan_young.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_produccion_en_cadena
+  tipo: documento
+  titulo: Producción en cadena
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h1, h2]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: producción de grandes (revisión 175990963, 2026-10-25)'
+  url: https://es.wikipedia.org/w/index.php?title=Producci%C3%B3n_en_cadena&oldid=175990963
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175990963
+  pageid: 474174
+  revision: 175990963
+  fecha_revision: '2026-10-25'
+  carpeta: wikipedia
+  fichero: es_produccion_en_cadena.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_progreso_tecnico
@@ -796,6 +958,24 @@ fuentes:
   fichero: es_revolucion_industrial.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_robert_fogel
+  tipo: documento
+  titulo: Robert Fogel
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h1]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: economista e historiador estadounidense (revisión 170548474, 2025-11-18)'
+  url: https://es.wikipedia.org/w/index.php?title=Robert_Fogel&oldid=170548474
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=170548474
+  pageid: 430415
+  revision: 170548474
+  fecha_revision: '2025-11-18'
+  carpeta: wikipedia
+  fichero: es_robert_fogel.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_segunda_revolucion_industrial
   tipo: documento
   titulo: Segunda Revolución Industrial
@@ -848,6 +1028,24 @@ fuentes:
   fecha_revision: '2025-12-27'
   carpeta: wikipedia
   fichero: es_sistema_monetario_internacional.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_taylorismo
+  tipo: documento
+  titulo: Taylorismo
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h1, h2]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 176082591, 2026-10-31)
+  url: https://es.wikipedia.org/w/index.php?title=Taylorismo&oldid=176082591
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176082591
+  pageid: 313367
+  revision: 176082591
+  fecha_revision: '2026-10-31'
+  carpeta: wikipedia
+  fichero: es_taylorismo.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_tratado_de_versalles_1919
@@ -994,6 +1192,24 @@ fuentes:
   fichero: es_bancor.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_brecha_salarial_de_genero
+  tipo: documento
+  titulo: Brecha salarial de género
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h2, h3, h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: diferencia media en los importes de remuneración entre hombres y mujeres (revisión 175975808, 2026-10-24)'
+  url: https://es.wikipedia.org/w/index.php?title=Brecha_salarial_de_g%C3%A9nero&oldid=175975808
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175975808
+  pageid: 5199740
+  revision: 175975808
+  fecha_revision: '2026-10-24'
+  carpeta: wikipedia
+  fichero: es_brecha_salarial_de_genero.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_comecon
   tipo: documento
   titulo: COMECON
@@ -1046,6 +1262,24 @@ fuentes:
   fecha_revision: '2026-08-21'
   carpeta: wikipedia
   fichero: es_ciclo_economico.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_claudia_goldin
+  tipo: documento
+  titulo: Claudia Goldin
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h2, h3, h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: economista estadounidense (revisión 175353686, 2026-09-14)'
+  url: https://es.wikipedia.org/w/index.php?title=Claudia_Goldin&oldid=175353686
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175353686
+  pageid: 9752034
+  revision: 175353686
+  fecha_revision: '2026-09-14'
+  carpeta: wikipedia
+  fichero: es_claudia_goldin.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_comercio_libre
@@ -1282,6 +1516,42 @@ fuentes:
   fichero: es_desarrollismo.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_descolonizacion
+  tipo: documento
+  titulo: Descolonización
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h2, h3]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: proceso de dejar una situación colonial (revisión 176608345, 2026-12-05)'
+  url: https://es.wikipedia.org/w/index.php?title=Descolonizaci%C3%B3n&oldid=176608345
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176608345
+  pageid: 390652
+  revision: 176608345
+  fecha_revision: '2026-12-05'
+  carpeta: wikipedia
+  fichero: es_descolonizacion.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_descolonizacion_de_africa
+  tipo: documento
+  titulo: Descolonización de África
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h2, h3]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: fin del dominio colonial europeo en Africa (revisión 176096599, 2026-11-01)'
+  url: https://es.wikipedia.org/w/index.php?title=Descolonizaci%C3%B3n_de_%C3%81frica&oldid=176096599
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176096599
+  pageid: 455701
+  revision: 176096599
+  fecha_revision: '2026-11-01'
+  carpeta: wikipedia
+  fichero: es_descolonizacion_de_africa.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_dilema_de_triffin
   tipo: documento
   titulo: Dilema de Triffin
@@ -1424,6 +1694,24 @@ fuentes:
   fecha_revision: '2026-11-27'
   carpeta: wikipedia
   fichero: es_fondo_monetario_internacional.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_franco_cfa
+  tipo: documento
+  titulo: Franco CFA
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h2, h3, h4]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: dos monedas comunes de 14 países africanos (revisión 176441988, 2026-11-24)'
+  url: https://es.wikipedia.org/w/index.php?title=Franco_CFA&oldid=176441988
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176441988
+  pageid: 70042
+  revision: 176441988
+  fecha_revision: '2026-11-24'
+  carpeta: wikipedia
+  fichero: es_franco_cfa.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_gran_depresion
@@ -1985,6 +2273,24 @@ fuentes:
   fichero: es_recesion_de_1937_38.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_remesa
+  tipo: documento
+  titulo: Remesa
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h2, h4]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: ganancias que los emigrantes envían a su país de origen, normalmente a sus familiares (revisión 175667632, 2026-10-05)'
+  url: https://es.wikipedia.org/w/index.php?title=Remesa&oldid=175667632
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175667632
+  pageid: 63577
+  revision: 175667632
+  fecha_revision: '2026-10-05'
+  carpeta: wikipedia
+  fichero: es_remesa.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_revolucion_verde
   tipo: documento
   titulo: Revolución verde
@@ -2037,6 +2343,24 @@ fuentes:
   fecha_revision: '2026-11-03'
   carpeta: wikipedia
   fichero: es_sistema_financiero_global.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_sociedad_de_consumo
+  tipo: documento
+  titulo: Sociedad de consumo
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h2, h3]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: forma de sociedad (revisión 176687676, 2026-12-10)'
+  url: https://es.wikipedia.org/w/index.php?title=Sociedad_de_consumo&oldid=176687676
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176687676
+  pageid: 83540
+  revision: 176687676
+  fecha_revision: '2026-12-10'
+  carpeta: wikipedia
+  fichero: es_sociedad_de_consumo.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_tasa_de_cambio
@@ -2181,6 +2505,42 @@ fuentes:
   fecha_revision: '2025-09-20'
   carpeta: wikipedia
   fichero: es_acuerdo_del_plaza.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_ajuste_estructural
+  tipo: documento
+  titulo: Ajuste estructural
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h3, h4]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: concesión de préstamos por el Fondo Monetario Internacional y el Banco Mundial a países que experimentaron crisis económicas (revisión 171754001, 2026-01-27)'
+  url: https://es.wikipedia.org/w/index.php?title=Ajuste_estructural&oldid=171754001
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=171754001
+  pageid: 1795301
+  revision: 171754001
+  fecha_revision: '2026-01-27'
+  carpeta: wikipedia
+  fichero: es_ajuste_estructural.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_alan_greenspan
+  tipo: documento
+  titulo: Alan Greenspan
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h3, h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: economista y asesor financiero estadounidense (1926-2026) (revisión 174116998, 2026-06-26)'
+  url: https://es.wikipedia.org/w/index.php?title=Alan_Greenspan&oldid=174116998
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=174116998
+  pageid: 166827
+  revision: 174116998
+  fecha_revision: '2026-06-26'
+  carpeta: wikipedia
+  fichero: es_alan_greenspan.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_burbuja_financiera_e_inmobiliaria_en_japon
@@ -2400,6 +2760,24 @@ fuentes:
   fichero: es_curva_de_phillips.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_desregulacion
+  tipo: documento
+  titulo: Desregulación
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h3, h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: proceso de reducir regulaciones (revisión 174325475, 2026-07-11)'
+  url: https://es.wikipedia.org/w/index.php?title=Desregulaci%C3%B3n&oldid=174325475
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=174325475
+  pageid: 182010
+  revision: 174325475
+  fecha_revision: '2026-07-11'
+  carpeta: wikipedia
+  fichero: es_desregulacion.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_deuda_publica
   tipo: documento
   titulo: Deuda pública
@@ -2472,6 +2850,24 @@ fuentes:
   fichero: es_estanflacion.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_eugene_fama
+  tipo: documento
+  titulo: Eugene Fama
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h3, h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 175184472, 2026-09-04)
+  url: https://es.wikipedia.org/w/index.php?title=Eugene_Fama&oldid=175184472
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175184472
+  pageid: 1558077
+  revision: 175184472
+  fecha_revision: '2026-09-04'
+  carpeta: wikipedia
+  fichero: es_eugene_fama.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_gran_moderacion
   tipo: documento
   titulo: Gran Moderación
@@ -2488,6 +2884,24 @@ fuentes:
   fecha_revision: '2024-08-21'
   carpeta: wikipedia
   fichero: es_gran_moderacion.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_hipotesis_del_mercado_eficiente
+  tipo: documento
+  titulo: Hipótesis del mercado eficiente
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h3, h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 174355842, 2026-07-13)
+  url: https://es.wikipedia.org/w/index.php?title=Hip%C3%B3tesis_del_mercado_eficiente&oldid=174355842
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=174355842
+  pageid: 186621
+  revision: 174355842
+  fecha_revision: '2026-07-13'
+  carpeta: wikipedia
+  fichero: es_hipotesis_del_mercado_eficiente.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_historia_de_la_deuda_externa_argentina
@@ -2758,6 +3172,24 @@ fuentes:
   fecha_revision: '2026-02-18'
   carpeta: wikipedia
   fichero: es_plan_brady.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_posfordismo
+  tipo: documento
+  titulo: Posfordismo
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h3, h4]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 173611547, 2026-05-24)
+  url: https://es.wikipedia.org/w/index.php?title=Posfordismo&oldid=173611547
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=173611547
+  pageid: 406433
+  revision: 173611547
+  fecha_revision: '2026-05-24'
+  carpeta: wikipedia
+  fichero: es_posfordismo.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_reaganomia
@@ -3803,6 +4235,24 @@ fuentes:
   fecha_revision: '2026-01-11'
   carpeta: wikipedia
   fichero: es_union_economica_y_monetaria_de_la_union_europea.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_organo_de_solucion_de_diferencias
+  tipo: documento
+  titulo: Órgano de Solución de Diferencias
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h4]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 158011215, 2024-02-06)
+  url: https://es.wikipedia.org/w/index.php?title=%C3%93rgano_de_Soluci%C3%B3n_de_Diferencias&oldid=158011215
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=158011215
+  pageid: 9367335
+  revision: 158011215
+  fecha_revision: '2024-02-06'
+  carpeta: wikipedia
+  fichero: es_organo_de_solucion_de_diferencias.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_american_international_group

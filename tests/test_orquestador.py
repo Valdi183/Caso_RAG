@@ -205,6 +205,25 @@ def test_respuesta_en_otro_alfabeto_se_regenera():
     assert any("otro alfabeto" in a for a in r.avisos)
 
 
+def test_regenerada_en_otro_alfabeto_se_corrige():
+    respuestas = iter(["Un mecanismo de विवादios reforzado [T1].", "Un mecanismo de विवादios reforzado [T1].",
+                       "Un mecanismo de disputas reforzado [T1]."])
+    plan = {"tipo": "texto", "subpreguntas": ["GATT y OMC"], "series": []}
+    llm = Falso(lambda instrucciones, entrada, json_: json.dumps(plan) if json_ else next(respuestas))
+    r = responder("pregunta", llm)
+    assert r.respuesta == "Un mecanismo de disputas reforzado [T1]."
+    assert any("se han corregido" in a for a in r.avisos)
+
+
+def test_si_la_correccion_falla_se_eliminan_las_palabras_en_otro_alfabeto():
+    plan = {"tipo": "texto", "subpreguntas": ["GATT y OMC"], "series": []}
+    llm = Falso(lambda instrucciones, entrada, json_: json.dumps(plan) if json_
+                else "Un mecanismo de विवादios reforzado [T1].")
+    r = responder("pregunta", llm)
+    assert r.respuesta == "Un mecanismo de reforzado [T1]."
+    assert any("se han eliminado" in a for a in r.avisos)
+
+
 def test_respuesta_demasiado_larga_se_condensa():
     larga = " ".join(["La integración avanzó de forma gradual en aquellos años [T1]."] * 25)
     corta = "La integración avanzó de forma gradual [T1]."

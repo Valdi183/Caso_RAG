@@ -41,6 +41,13 @@ nombres_es:
   WB:LMY: Países de ingreso bajo y mediano
   WB:CEB: Europa central y países bálticos
   WB:ARB: Mundo árabe
+  # Las mismas regiones sin los países de ingreso alto (Asia oriental y el Pacífico incluye
+  # Japón, Corea, Australia...): son las adecuadas para comparar economías en desarrollo
+  WB:EAP: Asia oriental y el Pacífico (sin países de ingreso alto)
+  WB:ECA: Europa y Asia Central (sin países de ingreso alto)
+  WB:LAC: América Latina y el Caribe (sin países de ingreso alto)
+  WB:MNA: Oriente Medio, Norte de África, Afganistán y Pakistán (sin países de ingreso alto)
+  WB:SSA: África subsahariana (sin países de ingreso alto)
   # Eurostat
   ESTAT:EA: Zona del euro (composición cambiante)
   ESTAT:EA12: Zona del euro, 12 países (2001-2006)

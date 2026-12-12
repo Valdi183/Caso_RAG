@@ -44,6 +44,9 @@ CITA = re.compile(r"\[([DT]\d+)\]")
 OTRA_ESCRITURA = re.compile(r"[Ͱ-ϿЀ-ӿ֐-ۿऀ-෿฀-๿぀-ヿ一-鿿가-힯]")
 REGENERADA = "La respuesta contenía texto en otro alfabeto y se ha regenerado"
 CONDENSADA = "La respuesta era demasiado larga y se ha condensado"
+CORREGIDA = "La respuesta regenerada seguía con palabras en otro alfabeto: se han corregido"
+# Palabra que contiene algún carácter de otro alfabeto («विवादios»), para eliminarla si todo falla
+PALABRA_OTRA_ESCRITURA = re.compile(r"\S*[Ͱ-ϿЀ-ӿ֐-ۿऀ-෿฀-๿぀-ヿ一-鿿가-힯]\S*")
 # Aperturas que niegan tener evidencia para lo preguntado: si después se añade «lo más cercano…»,
 # es una abstención con contexto cercano (regla 5), no una respuesta parcial (que empieza por lo que sí responde).
 INICIO_ABSTENCION = re.compile(r"(No (hay|dispongo de|tengo|se dispone de) (evidencia|información|datos|constancia)|No consta|La evidencia (disponible )?no (menciona|recoge|incluye|contiene|permite|dice|trata|aporta))\b", re.IGNORECASE)
@@ -380,6 +383,19 @@ def responder(pregunta: str, llm: LLM | None = None, al_recibir: Callable[[str],
             r = c
         else:
             avisos.append("La versión condensada no conservaba bien las citas: se mantiene la original")
+    if OTRA_ESCRITURA.search(r.texto):
+        # La regeneración puede repetir el fallo (pasó con «mecanismo de विवादios»): se pide una
+        # corrección mínima de esas palabras y, si aun así quedan, se eliminan.
+        avisar("fase", "regenerar")
+        c = llm.completar(prompts.CORREGIR_ESCRITURA, r.texto, max_tokens=1500)
+        tokens["entrada"] += c.tokens_entrada
+        tokens["salida"] += c.tokens_salida
+        if not OTRA_ESCRITURA.search(c.texto) and set(CITA.findall(c.texto)) == set(CITA.findall(r.texto)):
+            r = c
+            avisos.append(CORREGIDA)
+        else:
+            r = Respuesta(re.sub(r" {2,}", " ", PALABRA_OTRA_ESCRITURA.sub("", r.texto)), r.modelo, 0, 0, 0.0)
+            avisos.append("Quedaban palabras en otro alfabeto y se han eliminado")
     tiempos["responder"] = round(time.perf_counter() - t, 2)
 
     texto = r.texto.strip()
