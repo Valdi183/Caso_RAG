@@ -281,3 +281,13 @@ def test_recuperacion_posterior_al_periodo_consultado():
     series, _ = datos.consultar("PIB real", ["ESP"], 2000, 2015)
     wb = next(s for s in series if s.indicador_id == "WB_PIB_REAL")
     assert "recupera el nivel de 2008 en 2017 (después del periodo consultado)" in wb.resumen
+
+
+def test_fases_de_una_serie_de_nivel_muestran_la_recaida():
+    periodos = [str(a) for a in range(1929, 1941)]
+    ys = [100, 91, 85, 74, 72, 80, 87, 95, 98, 94, 99, 106]  # caída, recuperación, recaída de 1938
+    texto = datos.fases(periodos, ys)
+    assert "cae 1929–1933 -28" in texto
+    assert "sube 1933–1937 +36,1 %" in texto
+    assert "cae 1937–1938" in texto and "sube 1938–1940" in texto
+    assert datos.fases(periodos, [100 + i for i in range(12)]) == ""  # sin giros: nada que añadir

@@ -360,16 +360,17 @@ def leer_jst(ruta: Path, indicadores: list[dict], ambitos: Ambitos) -> list[tupl
 
 
 def leer_fred(ruta: Path, indicadores: list[dict], ambitos: Ambitos) -> list[tuple]:
-    """CSV de FRED: observation_date + una columna por serie. Se usa para precios de referencia
-    internacionales, que no pertenecen a ningún territorio."""
+    """CSV de FRED: observation_date + una columna por serie. Sin origen.pais, la serie es un
+    precio de referencia internacional, que no pertenece a ningún territorio."""
     datos = pd.read_csv(ruta, dtype=str, keep_default_na=False)
     if not datos["observation_date"].str.endswith("-01-01").all():
         raise ValueError(f"{ruta.name}: se esperaban observaciones anuales (fechas AAAA-01-01)")
-    ambito = ambitos.agregado("MERCADO:INTERNACIONAL", "International market (benchmark price)", "FRED",
+    mercado = ambitos.agregado("MERCADO:INTERNACIONAL", "International market (benchmark price)", "FRED",
                               "Precio de referencia internacional; no corresponde a un territorio.")
     observaciones = []
     for indicador in indicadores:
         columna = indicador["origen"]["columna"]
+        ambito = ambitos.pais(indicador["origen"]["pais"]) if "pais" in indicador["origen"] else mercado
         for i, fila in datos.iterrows():
             if fila[columna] in ("", "."):  # FRED marca los valores ausentes con "."
                 continue

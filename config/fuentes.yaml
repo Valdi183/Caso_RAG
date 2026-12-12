@@ -265,6 +265,16 @@ fuentes:
     licencia: Términos de uso de FRED; la serie puede estar sujeta a derechos de terceros
     redistribuible: false
 
+  - id: fred_productividad_usa
+    institucion: Federal Reserve Bank of St. Louis - FRED (BLS)
+    conjunto: Nonfarm Business Sector - Labor Productivity (Output per Hour of All Persons) (OPHNFB)
+    descripcion: Productividad del trabajo del sector empresarial no agrícola de EE. UU. (producción por hora), variación anual en % de la media anual, calculada por FRED; desde 1948
+    url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=OPHNFB&fq=Annual&fam=avg&transformation=pch
+    carpeta: restringido/fred
+    fichero: OPHNFB_variacion_anual.csv
+    licencia: Términos de uso de FRED; datos del Bureau of Labor Statistics (dominio público)
+    redistribuible: false
+
   # Historical Public Debt Database del FMI. La API del FMI bloquea las
   # descargas automáticas (403), así que se obtiene de DBnomics, réplica
   # pública que reproduce los datos del FMI sin modificarlos.

@@ -406,6 +406,20 @@ indicadores:
       descarga). Precio nominal: para comparar épocas hay que deflactarlo.
     origen: {columna: WTISPLC}
 
+  - id: FRED_PRODUCTIVIDAD_USA
+    fuente: fred_productividad_usa
+    concepto: Productividad del trabajo
+    nombre: Crecimiento de la productividad del trabajo, sector empresarial no agrícola de EE. UU.
+    unidad: "% de variación anual"
+    precios: real
+    frecuencia: anual
+    definicion: >-
+      Variación anual de la producción por hora trabajada en el sector empresarial no agrícola
+      de Estados Unidos (BLS, serie OPHNFB), calculada por FRED sobre la media anual de los
+      datos trimestrales. Sirve para la paradoja de la productividad (estancamiento de
+      1973-1995 y aceleración de 1995-2004).
+    origen: {columna: OPHNFB_PCH, pais: USA}
+
   # ===========================================================================
   # FMI - Historical Public Debt Database (vía DBnomics)
   # origen.indicador = código INDICATOR de las series de DBnomics

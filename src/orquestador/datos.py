@@ -256,6 +256,42 @@ def mayor_caida(periodos: list[str], ys: list[float], posteriores: list[tuple[st
                else f"sin recuperar el nivel de {periodos[i_max]} al final de la serie"))
 
 
+def fases(periodos: list[str], ys: list[float], umbral: float = 0.03, cuantas: int = 8) -> str:
+    """Subidas y caídas sucesivas de una serie de nivel (giros de más del umbral, algoritmo
+    zigzag): muestra recaídas dentro de una recuperación (EE. UU. 1937-38) y el ritmo de cada
+    tramo (+35 % en 1933-37), que el máximo y el mínimo de toda la serie no dejan ver."""
+    if len(ys) < 4 or min(ys) <= 0:
+        return ""
+    pivotes, sentido, cand, i_alto, i_bajo = [], 0, 0, 0, 0
+    for i in range(1, len(ys)):
+        if sentido == 0:
+            i_alto = i if ys[i] > ys[i_alto] else i_alto
+            i_bajo = i if ys[i] < ys[i_bajo] else i_bajo
+            if ys[i] / ys[i_bajo] - 1 >= umbral and i_bajo < i:
+                pivotes, sentido, cand = [i_bajo], 1, i
+            elif ys[i] / ys[i_alto] - 1 <= -umbral and i_alto < i:
+                pivotes, sentido, cand = [i_alto], -1, i
+        elif (ys[i] - ys[cand]) * sentido >= 0:
+            cand = i
+        elif abs(ys[i] / ys[cand] - 1) >= umbral:
+            pivotes.append(cand)
+            sentido, cand = -sentido, i
+    if sentido == 0:
+        return ""
+    pivotes.append(cand)
+    tramos = [(a, b, ys[b] / ys[a] - 1) for a, b in zip(pivotes, pivotes[1:])]
+    if len(tramos) < 2:
+        return ""
+    if len(tramos) > cuantas:
+        tramos = sorted(sorted(tramos, key=lambda t: -abs(t[2]))[:cuantas])
+        cabecera = f"fases principales (las {cuantas} de mayor cambio)"
+    else:
+        cabecera = "fases"
+    return (f"{cabecera}: " + "; ".join(
+        f"{'sube' if c > 0 else 'cae'} {periodos[a]}–{periodos[b]} {100 * c:+.1f} %".replace(".", ",")
+        for a, b, c in tramos))
+
+
 def anio(periodo: str) -> int:
     return int(periodo[:4])
 
@@ -369,6 +405,7 @@ def resumir(s: Serie) -> str:
         n, a, b = racha_mas_larga(periodos[1:], [y > x for x, y in zip(ys, ys[1:])])
         if n >= 3:
             partes.append(f"racha más larga de subidas consecutivas: {n} periodos ({a}–{b})")
+        partes.append(fases(periodos, ys))
         caida = mayor_caida(periodos, ys, s.posteriores)
         if caida:
             partes.append(caida)

@@ -220,6 +220,24 @@ fuentes:
   fichero: es_economia_de_australia.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_economia_de_la_union_sovietica
+  tipo: documento
+  titulo: Economía de la Unión Soviética
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h1, h2, h3, h4]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: conjunto de actividades productivas desarrolladas en la Unión Soviética (revisión 175912398, 2026-10-20)'
+  url: https://es.wikipedia.org/w/index.php?title=Econom%C3%ADa_de_la_Uni%C3%B3n_Sovi%C3%A9tica&oldid=175912398
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175912398
+  pageid: 132405
+  revision: 175912398
+  fecha_revision: '2026-10-20'
+  carpeta: wikipedia
+  fichero: es_economia_de_la_union_sovietica.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_economia_de_la_dinastia_qing
   tipo: documento
   titulo: Economía de la dinastía Qing
@@ -2309,6 +2327,24 @@ fuentes:
   fichero: es_revolucion_verde.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_robert_solow
+  tipo: documento
+  titulo: Robert Solow
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h2, h3, h4]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: economista estadounidense (revisión 171687604, 2026-01-24)'
+  url: https://es.wikipedia.org/w/index.php?title=Robert_Solow&oldid=171687604
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=171687604
+  pageid: 428034
+  revision: 171687604
+  fecha_revision: '2026-01-24'
+  carpeta: wikipedia
+  fichero: es_robert_solow.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_segunda_republica_espanola
   tipo: documento
   titulo: Segunda República española
@@ -2325,6 +2361,24 @@ fuentes:
   fecha_revision: '2026-11-03'
   carpeta: wikipedia
   fichero: es_segunda_republica_espanola.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_semiconductor
+  tipo: documento
+  titulo: Semiconductor
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h2, h3, h4]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: elemento que se comporta como un conductor o como aislante dependiendo de diversos factores (revisión 176347311, 2026-11-18)'
+  url: https://es.wikipedia.org/w/index.php?title=Semiconductor&oldid=176347311
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176347311
+  pageid: 3957
+  revision: 176347311
+  fecha_revision: '2026-11-18'
+  carpeta: wikipedia
+  fichero: es_semiconductor.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_sistema_financiero_global
@@ -3136,6 +3190,24 @@ fuentes:
   fecha_revision: '2026-08-19'
   carpeta: wikipedia
   fichero: es_paul_volcker.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_petrodolar
+  tipo: documento
+  titulo: Petrodólar
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h3]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 172502201, 2026-03-14)
+  url: https://es.wikipedia.org/w/index.php?title=Petrod%C3%B3lar&oldid=172502201
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=172502201
+  pageid: 315110
+  revision: 172502201
+  fecha_revision: '2026-03-14'
+  carpeta: wikipedia
+  fichero: es_petrodolar.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_plan_baker
@@ -4038,6 +4110,24 @@ fuentes:
   fichero: es_miercoles_negro.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_nueva_economia
+  tipo: documento
+  titulo: Nueva economía
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h4]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: término acuñado por el economista Brian Arthur, aunque fue popularizado principalmente por Kevin Kelly, el editor de la revista "Wired" (revisión 174139869, 2026-06-27)'
+  url: https://es.wikipedia.org/w/index.php?title=Nueva_econom%C3%ADa&oldid=174139869
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=174139869
+  pageid: 398980
+  revision: 174139869
+  fecha_revision: '2026-06-27'
+  carpeta: wikipedia
+  fichero: es_nueva_economia.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_organizacion_mundial_del_comercio
   tipo: documento
   titulo: Organización Mundial del Comercio
@@ -4091,6 +4181,24 @@ fuentes:
   fecha_revision: '2026-09-04'
   carpeta: wikipedia
   fichero: es_paradoja_de_la_productividad.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_perestroika
+  tipo: documento
+  titulo: Perestroika
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h4]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: reformas políticas y económicas en la URSS iniciadas por Mijaíl Gorbachov (revisión 175055002, 2026-08-27)'
+  url: https://es.wikipedia.org/w/index.php?title=Perestroika&oldid=175055002
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175055002
+  pageid: 172645
+  revision: 175055002
+  fecha_revision: '2026-08-27'
+  carpeta: wikipedia
+  fichero: es_perestroika.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_reunificacion_alemana
