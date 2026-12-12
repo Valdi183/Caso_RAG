@@ -40,6 +40,7 @@ class Serie:
     muestreo: int = 1   # 1 = todos los valores; n = uno de cada n
     resumen: str = ""   # estadísticos calculados sobre todos los valores (ver resumir)
     valores_completos: list[tuple[str, float, str | None, str]] = field(default_factory=list)  # antes de muestrear
+    posteriores: list[tuple[str, float]] = field(default_factory=list)  # tras el periodo pedido (solo para ver si se recupera)
 
 
 @lru_cache(maxsize=1)
@@ -152,6 +153,12 @@ def consultar(concepto: str, ambitos_ids: list[str], desde: int | None = None, h
             avisos.append(f"Sin datos de «{concepto}» para {a} entre {max(desde, 0)} y {min(hasta, 9999)}")
     for s in series.values():
         s.valores_completos = list(s.valores)
+        if hasta < 10_000 and not es_tasa(s):
+            # Si la caída no se recupera dentro del periodo pedido, el resumen dice cuándo se
+            # recuperó después (el planificador corta a veces la serie al final del episodio).
+            s.posteriores = [(r["periodo"], r["valor"]) for r in conexion().execute(
+                "SELECT periodo, valor FROM v_observaciones WHERE indicador_id = ? AND ambito_id = ? "
+                "AND anio > ? ORDER BY anio, trimestre", [s.indicador_id, s.ambito_id, hasta])]
         s.resumen = resumir(s)  # sobre la serie completa, antes de muestrear
         if len(s.valores) > MAX_PUNTOS:
             s.muestreo = -(-len(s.valores) // MAX_PUNTOS)  # división entera hacia arriba
@@ -224,8 +231,9 @@ def racha_final(ys: list[float]) -> tuple[int, str]:
     return n, "al alza" if sentido else "a la baja"
 
 
-def mayor_caida(periodos: list[str], ys: list[float]) -> str:
-    """Mayor caída desde un máximo previo y cuándo (o si) se recuperó ese máximo."""
+def mayor_caida(periodos: list[str], ys: list[float], posteriores: list[tuple[str, float]] = ()) -> str:
+    """Mayor caída desde un máximo previo y cuándo (o si) se recuperó ese máximo; si no se
+    recupera en el periodo, se busca en los valores posteriores."""
     pico, i_pico, peor = ys[0], 0, (0.0, 0, 0)
     for i, y in enumerate(ys):
         if y > pico:
@@ -236,6 +244,13 @@ def mayor_caida(periodos: list[str], ys: list[float]) -> str:
     if caida > -0.03:
         return ""
     recuperado = next((periodos[i] for i in range(i_min, len(ys)) if ys[i] >= ys[i_max]), None)
+    if not recuperado and posteriores:
+        despues = next((p for p, y in posteriores if y >= ys[i_max]), None)
+        recuperado = f"{despues} (después del periodo consultado)" if despues else None
+        if not recuperado:
+            return (f"mayor caída desde un máximo: {formatear(100 * caida)} % (de {periodos[i_max]} a "
+                    f"{periodos[i_min]}); sin recuperar el nivel de {periodos[i_max]} en el último dato "
+                    f"disponible ({posteriores[-1][0]})")
     return (f"mayor caída desde un máximo: {formatear(100 * caida)} % (de {periodos[i_max]} a {periodos[i_min]}); "
             + (f"recupera el nivel de {periodos[i_max]} en {recuperado}" if recuperado
                else f"sin recuperar el nivel de {periodos[i_max]} al final de la serie"))
@@ -247,6 +262,11 @@ def anio(periodo: str) -> int:
 
 def media(ys: list[float]) -> float:
     return sum(ys) / len(ys)
+
+
+def desviacion(ys: list[float]) -> float:
+    m = media(ys)
+    return (sum((y - m) ** 2 for y in ys) / len(ys)) ** 0.5
 
 
 def por_decadas(periodos: list[str], ys: list[float], tasa: bool) -> str:
@@ -349,7 +369,7 @@ def resumir(s: Serie) -> str:
         n, a, b = racha_mas_larga(periodos[1:], [y > x for x, y in zip(ys, ys[1:])])
         if n >= 3:
             partes.append(f"racha más larga de subidas consecutivas: {n} periodos ({a}–{b})")
-        caida = mayor_caida(periodos, ys)
+        caida = mayor_caida(periodos, ys, s.posteriores)
         if caida:
             partes.append(caida)
     if len(ys) >= 15:
@@ -431,6 +451,14 @@ def comparar(s: Serie, ref: Serie) -> str:
         p_min, d_min = min(difs, key=lambda x: x[1])
         partes.append(f"diferencia {s.ambito} − {ref.ambito} (puntos): máxima {formatear(d_max)} ({p_max}), "
                       f"mínima {formatear(d_min)} ({p_min}), {formatear(an - bn)} en {pn}")
+        if len(comunes) >= 8:
+            # El modelo confunde a veces el sentido de la desviación típica («2,7 frente a 1,9:
+            # más regular»): se le da la comparación ya hecha.
+            sa, sb = desviacion([a for _, a, _ in comunes]), desviacion([b for _, _, b in comunes])
+            partes.append(f"en {p0}–{pn}: media {s.ambito} {formatear(media([a for _, a, _ in comunes]))} y "
+                          f"{ref.ambito} {formatear(media([b for _, _, b in comunes]))}; desviación típica "
+                          f"{s.ambito} {formatear(sa)} y {ref.ambito} {formatear(sb)}: más regular (menos "
+                          f"volátil) {s.ambito if sa < sb else ref.ambito}")
     elif all(a > 0 and b > 0 for _, a, b in comunes):
         partes.append(proporcion([(p, 100 * a / b) for p, a, b in comunes], s.ambito, ref.ambito))
     return "; ".join(partes)

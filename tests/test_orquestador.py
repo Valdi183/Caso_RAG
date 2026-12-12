@@ -95,7 +95,7 @@ def test_respuesta_citada_con_cifras_y_textos():
 
 def test_respuesta_sin_citas_validas_se_convierte_en_abstencion():
     r = responder("pregunta", simulado(PLAN_MIXTO, "Afirmación inventada [T99]."))
-    assert r.abstencion and r.respuesta == prompts.ABSTENCION
+    assert r.abstencion and r.respuesta == prompts.ABSTENCION and not r.citadas
     assert any("T99" in a for a in r.avisos)
 
 
@@ -203,3 +203,62 @@ def test_respuesta_en_otro_alfabeto_se_regenera():
     r = responder("pregunta", llm)
     assert r.respuesta == "Va en la dirección de la integración [T1]."
     assert any("otro alfabeto" in a for a in r.avisos)
+
+
+def test_respuesta_demasiado_larga_se_condensa():
+    larga = " ".join(["La integración avanzó de forma gradual en aquellos años [T1]."] * 25)
+    corta = "La integración avanzó de forma gradual [T1]."
+    plan = {"tipo": "texto", "subpreguntas": ["integración monetaria europea"], "series": []}
+    llm = Falso(lambda instrucciones, entrada, json_: json.dumps(plan) if json_
+                else corta if instrucciones == prompts.CONDENSAR else larga)
+    r = responder("pregunta", llm)
+    assert r.respuesta == corta and any("condensado" in a for a in r.avisos)
+
+
+def test_condensada_que_inventa_citas_se_descarta():
+    larga = " ".join(["La integración avanzó de forma gradual en aquellos años [T1]."] * 25)
+    plan = {"tipo": "texto", "subpreguntas": ["integración monetaria europea"], "series": []}
+    llm = Falso(lambda instrucciones, entrada, json_: json.dumps(plan) if json_
+                else "Resumen [T99]." if instrucciones == prompts.CONDENSAR else larga)
+    r = responder("pregunta", llm)
+    assert r.respuesta.startswith("La integración avanzó")
+
+
+def test_abstencion_con_contexto_anadido_queda_en_abstencion():
+    texto = ("No dispongo de evidencia suficiente para saber qué opinaba Keynes del euro. "
+             "La evidencia solo indica que propuso el bancor [T1].")
+    plan = {"tipo": "texto", "subpreguntas": ["Keynes euro"], "series": []}
+    llm = Falso(lambda instrucciones, entrada, json_: json.dumps(plan) if json_ else texto)
+    r = responder("¿Qué opinaba Keynes del euro?", llm)
+    assert r.abstencion and r.respuesta == prompts.ABSTENCION and not r.citadas
+
+
+def test_respuesta_parcial_que_empieza_negando_se_reordena():
+    respuestas = iter(["No dispongo de evidencia sobre el TPI. Draghi prometió salvar el euro [T1].",
+                       "Draghi prometió salvar el euro [T1]. No hay evidencia sobre el TPI."])
+    plan = {"tipo": "texto", "subpreguntas": ["Draghi 2012"], "series": []}
+    llm = Falso(lambda instrucciones, entrada, json_: json.dumps(plan) if json_ else next(respuestas))
+    r = responder("¿Qué dijo Draghi y qué es el TPI?", llm)
+    assert not r.abstencion and r.respuesta.startswith("Draghi prometió")
+
+
+def test_periodo_anterior_a_la_serie_anade_el_concepto_de_largo_plazo():
+    from src.orquestador.orquestador import recuperar_series
+
+    series, avisos = recuperar_series([{"concepto": "PIB real", "ambitos": ["USA"], "desde": 1927, "hasta": 1940}])
+    assert any(s.concepto == "PIB real por habitante" for s in series)
+    assert any("empiezan después de 1927" in a for a in avisos)
+
+
+def test_comparacion_de_regularidad_entre_paises():
+    from src.orquestador.orquestador import comparaciones
+
+    series, _ = datos.consultar("Crecimiento del PIB real", ["CHN", "IND"], 1980, 2019)
+    lineas = comparaciones([s for s in series if s.indicador_id == "WB_PIB_REAL_CREC"])
+    assert "más regular (menos volátil) India" in lineas[0]
+
+
+def test_recuperacion_posterior_al_periodo_consultado():
+    series, _ = datos.consultar("PIB real", ["ESP"], 2000, 2015)
+    wb = next(s for s in series if s.indicador_id == "WB_PIB_REAL")
+    assert "recupera el nivel de 2008 en 2017 (después del periodo consultado)" in wb.resumen

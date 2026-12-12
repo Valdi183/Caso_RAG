@@ -43,6 +43,10 @@ CITA = re.compile(r"\[([DT]\d+)\]")
 # Letras de alfabetos no latinos (devanagari, cirílico, árabe, CJK...): no deben aparecer en una respuesta en español.
 OTRA_ESCRITURA = re.compile(r"[Ͱ-ϿЀ-ӿ֐-ۿऀ-෿฀-๿぀-ヿ一-鿿가-힯]")
 REGENERADA = "La respuesta contenía texto en otro alfabeto y se ha regenerado"
+CONDENSADA = "La respuesta era demasiado larga y se ha condensado"
+# Aperturas que niegan tener evidencia para lo preguntado: si después se añade «lo más cercano…»,
+# es una abstención con contexto cercano (regla 5), no una respuesta parcial (que empieza por lo que sí responde).
+INICIO_ABSTENCION = re.compile(r"(No (hay|dispongo de|tengo|se dispone de) (evidencia|información|datos|constancia)|No consta|La evidencia (disponible )?no (menciona|recoge|incluye|contiene|permite|dice|trata|aporta))\b", re.IGNORECASE)
 
 
 @dataclass
@@ -162,12 +166,31 @@ def ampliar(fragmentos: list[dict], ya: set[str]) -> list[dict]:
     return resultado
 
 
+# Conceptos cuyas series empiezan tarde (1960, 1975) y el concepto que cubre el periodo anterior.
+LARGO_PLAZO = {"PIB real": "PIB real por habitante", "Crecimiento del PIB real": "PIB real por habitante",
+               "PIB nominal": "PIB real por habitante", "PIB por habitante nominal": "PIB real por habitante"}
+
+
 def recuperar_series(consultas: list[dict]) -> tuple[list[datos.Serie], list[str]]:
     series, avisos = [], []
+    pedidos = {datos.resolver_concepto(c["concepto"]) for c in consultas}
     for c in consultas:
         s, a = datos.consultar(c["concepto"], c["ambitos"], c["desde"], c["hasta"])
         series += s
         avisos += a
+        # Si ninguna serie del concepto llega al inicio del periodo pedido (p. ej. el PIB real
+        # del Banco Mundial empieza en 1960 y se pregunta por 1929), se añade el concepto de largo
+        # plazo: el planificador no siempre lo recuerda.
+        concepto = datos.resolver_concepto(c["concepto"])
+        alternativo = LARGO_PLAZO.get(concepto)
+        if c["desde"] and alternativo and alternativo not in pedidos \
+                and (not s or min(datos.anio(x.valores_completos[0][0]) for x in s) > c["desde"] + 2):
+            extra, a = datos.consultar(alternativo, c["ambitos"], c["desde"], c["hasta"])
+            if extra:
+                pedidos.add(alternativo)
+                series += extra
+                avisos.append(f"Las series de «{concepto}» empiezan después de {c['desde']}: se añade "
+                              f"«{alternativo}», que cubre el periodo anterior")
     if len(series) > MAX_SERIES:
         avisos.append(f"Se han encontrado {len(series)} series; se usan las {MAX_SERIES} primeras")
     return series[:MAX_SERIES], avisos
@@ -275,6 +298,11 @@ def evidencias(series: list[datos.Serie], textos: list[dict]) -> list[Evidencia]
     return resultado
 
 
+def palabras(texto: str) -> int:
+    """Palabras de una respuesta sin contar las citas [D1][T3]."""
+    return len(CITA.sub(" ", texto).split())
+
+
 # --- 3 y 4. Responder y verificar ------------------------------------------------
 
 def responder(pregunta: str, llm: LLM | None = None, al_recibir: Callable[[str], None] | None = None,
@@ -328,6 +356,30 @@ def responder(pregunta: str, llm: LLM | None = None, al_recibir: Callable[[str],
         r = llm.completar(prompts.RESPONDER, entrada, max_tokens=2500)
         tokens["entrada"] += r.tokens_entrada
         tokens["salida"] += r.tokens_salida
+    if INICIO_ABSTENCION.match(r.texto.strip()) and r.texto.strip().rstrip(".") != prompts.ABSTENCION:
+        # Empieza negando la evidencia: o es una abstención con contexto cercano añadido (regla 5)
+        # o una respuesta parcial mal ordenada (regla 4). Se pide al modelo que decida.
+        avisar("fase", "regenerar")
+        d = llm.completar(prompts.RESPONDER, entrada + "\n\n" + prompts.DECIDIR.format(respuesta=r.texto), max_tokens=2500)
+        tokens["entrada"] += d.tokens_entrada
+        tokens["salida"] += d.tokens_salida
+        avisos.append("La respuesta empezaba negando la evidencia: se ha pedido al modelo que responda o se abstenga")
+        r = d
+    if palabras(r.texto) > prompts.LIMITE_PALABRAS and r.texto.strip().rstrip(".") != prompts.ABSTENCION:
+        # Respuesta demasiado larga para leerla en pantalla (el profesor pidió unas 10 líneas como
+        # máximo): una segunda llamada la condensa conservando citas y cifras.
+        avisar("fase", "condensar")
+        c = llm.completar(prompts.CONDENSAR, f"Pregunta: {pregunta}\n\nRespuesta demasiado larga:\n{r.texto}",
+                          max_tokens=1200)
+        tokens["entrada"] += c.tokens_entrada
+        tokens["salida"] += c.tokens_salida
+        validas = {e.id for e in pruebas}
+        if CITA.search(c.texto) and not OTRA_ESCRITURA.search(c.texto) \
+                and set(CITA.findall(c.texto)) <= set(CITA.findall(r.texto)) & validas:
+            avisos.append(f"{CONDENSADA} ({palabras(r.texto)} → {palabras(c.texto)} palabras)")
+            r = c
+        else:
+            avisos.append("La versión condensada no conservaba bien las citas: se mantiene la original")
     tiempos["responder"] = round(time.perf_counter() - t, 2)
 
     texto = r.texto.strip()
@@ -337,6 +389,11 @@ def responder(pregunta: str, llm: LLM | None = None, al_recibir: Callable[[str],
     if inventadas:
         avisos.append(f"El modelo citó bloques inexistentes: {', '.join(inventadas)}")
     abstencion = texto.rstrip(".").strip() == prompts.ABSTENCION
+    if not abstencion and INICIO_ABSTENCION.match(texto):
+        # Tras pedirle que decida, sigue empezando por «No hay evidencia…» y añadiendo contexto:
+        # se trata como abstención (regla 5).
+        avisos.append("La respuesta seguía empezando con la abstención y añadía contexto: se deja solo la abstención")
+        texto, abstencion, citadas = prompts.ABSTENCION, True, []
     if not abstencion and not citadas:
         avisos.append("Respuesta sin ninguna cita válida: se sustituye por la abstención")
         texto, abstencion = prompts.ABSTENCION, True

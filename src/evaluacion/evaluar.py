@@ -41,7 +41,7 @@ import yaml
 from src.evaluacion.cobertura import normalizar, patron
 from src.orquestador import prompts
 from src.orquestador.llm import coste, crear_llm
-from src.orquestador.orquestador import Resultado, responder
+from src.orquestador.orquestador import Resultado, palabras, responder
 
 RAIZ = Path(__file__).resolve().parents[2]
 CONJUNTOS = {"cobertura": RAIZ / "tests" / "preguntas_cobertura.yaml",
@@ -209,6 +209,7 @@ def informe(evaluaciones: list[Evaluacion], modelo: str, etiqueta: str) -> str:
     con_claves = [e for e in responder_ if e.claves and not e.abstencion]
     tiempos = sorted(e.tiempos.get("total", 0) for e in ok)
     jueces = [e.juez for e in ok if e.juez and "error" not in e.juez]
+    extension = sorted(palabras(e.respuesta) for e in ok if not e.abstencion)
     lineas = [
         f"# Evaluación del asistente{f' ({etiqueta})' if etiqueta else ''}",
         "",
@@ -228,6 +229,8 @@ def informe(evaluaciones: list[Evaluacion], modelo: str, etiqueta: str) -> str:
         f"| Citas válidas por respuesta (media) | {media([e.citas for e in ok if not e.abstencion])} |",
         f"| Frases sin cita por respuesta (media) | {media([e.frases_sin_cita for e in ok if not e.abstencion])} |",
         f"| Respuestas con cifras no localizadas en la evidencia | {porcentaje(sum(bool(e.cifras_sin_localizar) for e in ok), len(ok))} |",
+        f"| Extensión: palabras sin citas, mediana / máxima (objetivo ≤ {prompts.MAX_PALABRAS}) | "
+        f"{extension[len(extension) // 2] if extension else 0} / {max(extension, default=0)} |",
         f"| Latencia mediana / máxima | {tiempos[len(tiempos) // 2] if tiempos else 0:.1f} s / {max(tiempos, default=0):.1f} s |",
         f"| Coste total estimado | {sum(e.coste for e in ok):.3f} $ ({sum(e.coste for e in ok) / max(len(ok), 1) * 100:.2f} céntimos por pregunta) |",
     ]

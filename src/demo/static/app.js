@@ -212,7 +212,7 @@ function pintarDetalles(tarjeta, r) {
 // --- Flujo de una consulta ----------------------------------------------------------
 
 function marcarFase(tarjeta, fase) {
-  const indice = FASES.indexOf(fase === "regenerar" ? "responder" : fase);
+  const indice = FASES.indexOf((fase === "regenerar" || fase === "condensar") ? "responder" : fase);
   tarjeta.querySelectorAll(".fases li").forEach((li, i) => {
     li.classList.toggle("hecha", i < indice || indice === -1);
     li.classList.toggle("activa", i === indice);
