@@ -10,7 +10,7 @@ import pytest
 
 from src.orquestador import datos, prompts
 from src.orquestador.llm import Falso
-from src.orquestador.orquestador import normalizar_plan, responder
+from src.orquestador.orquestador import normalizar_plan, redondear_porcentajes, responder
 
 PLAN_MIXTO = {"tipo": "mixta", "subpreguntas": ["Pactos de la Moncloa: moderación salarial"],
               "series": [{"concepto": "Inflación", "ambitos": ["ESP"], "desde": 1976, "hasta": 1978}]}
@@ -305,3 +305,20 @@ def test_aviso_de_territorio_y_factor_multiplicador():
     texto = datos.resumir(s)
     assert "República Federal" in texto
     assert "se multiplica por 7,0" in texto
+
+
+def test_comparacion_anual_entre_paises_da_las_excepciones():
+    def serie(ambito, ys):
+        v = [(str(2008 + i), y, None, "") for i, y in enumerate(ys)]
+        return datos.Serie("WB_PIB_REAL_CREC", "Crecimiento del PIB real", "Crecimiento", "% anual", ambito, ambito,
+                           "BM", "", "", "", "", None, valores=v, valores_completos=v)
+    esp = serie("España", [0.8, -3.8, 0.1, -0.6, -2.9, -1.4])
+    deu = serie("Alemania", [0.9, -5.7, 4.1, 3.8, 0.5, 0.5])
+    assert "España por encima de Alemania en 1 de 6 años (solo en 2009)" in datos.comparar(esp, deu)
+
+
+def test_porcentajes_con_dos_decimales_se_redondean():
+    texto = "Cayó un 17,67 % en 2008 y un -30,76 % desde 1929 [D5]; la inflación, 3.046,14 %; el tipo, 0,68 %; diferencia de 2,35 puntos."
+    assert redondear_porcentajes(texto) == ("Cayó un 17,7 % en 2008 y un -30,8 % desde 1929 [D5]; la inflación, "
+                                           "3.046,1 %; el tipo, 0,68 %; diferencia de 2,4 puntos.")
+    assert redondear_porcentajes("Del 4,4 % al 1,75 billones [D1].") == "Del 4,4 % al 1,75 billones [D1]."

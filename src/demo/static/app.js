@@ -124,6 +124,18 @@ function marcas(min, max, cuantas = 5) {
   return resultado;
 }
 
+function marcasLog(t0, t1) {
+  // Marcas 1-2-5 por potencia de 10 dentro de [10^t0, 10^t1]; solo potencias de 10 si son muchas.
+  const todas = [];
+  for (let k = Math.floor(t0); k <= Math.ceil(t1); k++) {
+    for (const f of [1, 2, 5]) {
+      const v = f * 10 ** k;
+      if (Math.log10(v) >= t0 && Math.log10(v) <= t1) todas.push(Number(v.toPrecision(12)));
+    }
+  }
+  return todas.length > 8 ? todas.filter((v) => Number.isInteger(Math.log10(v))) : todas;
+}
+
 function dibujarGrafico(grafico) {
   const W = 640, H = 250, I = 62, D = 14, A = 12, B = 30;
   const series = grafico.series.map((s) => ({
@@ -133,21 +145,28 @@ function dibujarGrafico(grafico) {
   const xs = series.flatMap((s) => s.puntos.map((p) => p[0]));
   const ys = series.flatMap((s) => s.puntos.map((p) => p[1]));
   let [x0, x1] = [Math.min(...xs), Math.max(...xs)];
-  let [y0, y1] = [Math.min(...ys), Math.max(...ys)];
-  if (y0 > 0 && y0 < 0.35 * y1) y0 = 0;          // incluir el cero si no aplasta la serie
+  // Escala logarítmica si una serie es decenas de veces la otra (EE. UU. frente a China):
+  // en lineal la menor queda aplastada contra el eje y no se ve ni su evolución ni la distancia.
+  const log = ys.every((v) => v > 0) && Math.max(...ys) / Math.min(...ys) >= 20;
+  const t = log ? Math.log10 : (v) => v;
+  let [y0, y1] = [t(Math.min(...ys)), t(Math.max(...ys))];
+  // Incluir el cero si no aplasta la serie, y siempre en los % del PIB: con el eje empezando en
+  // 130, dos puntos de diferencia entre fuentes de deuda parecen enormes.
+  const desdeCero = y0 > 0 && (y0 < 0.35 * y1 || String(grafico.unidad).includes("% del PIB"));
+  if (!log && desdeCero) y0 = 0;
   const margen = (y1 - y0) * 0.06 || 1;
-  y0 -= y0 === 0 ? 0 : margen; y1 += margen;
+  y0 -= y0 === 0 && !log ? 0 : margen; y1 += margen;
   if (x0 === x1) { x0 -= 1; x1 += 1; }
   const X = (x) => I + (x - x0) / (x1 - x0) * (W - I - D);
-  const Y = (y) => A + (1 - (y - y0) / (y1 - y0)) * (H - A - B);
+  const Y = (y) => A + (1 - (t(y) - y0) / (y1 - y0)) * (H - A - B);
   const formato = (v) => Math.abs(v) >= 1e5 ? compacto.format(v) : numero.format(v);
 
   let svg = "";
-  for (const v of marcas(y0, y1)) {
+  for (const v of (log ? marcasLog(y0, y1) : marcas(y0, y1))) {
     svg += `<line class="rejilla" x1="${I}" x2="${W - D}" y1="${Y(v)}" y2="${Y(v)}"/>` +
            `<text x="${I - 6}" y="${Y(v) + 4}" text-anchor="end">${formato(v)}</text>`;
   }
-  if (y0 < 0 && y1 > 0) svg += `<line class="eje" x1="${I}" x2="${W - D}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+  if (!log && y0 < 0 && y1 > 0) svg += `<line class="eje" x1="${I}" x2="${W - D}" y1="${Y(0)}" y2="${Y(0)}"/>`;
   for (const v of marcas(x0, x1, 6).filter((v) => Number.isInteger(v))) {
     svg += `<text x="${X(v)}" y="${H - 10}" text-anchor="middle">${v}</text>`;
   }
@@ -164,7 +183,7 @@ function dibujarGrafico(grafico) {
   });
 
   const caja = elemento("div", { class: "grafico" });
-  caja.append(elemento("h4", {}, `${escapar(grafico.unidad)} · datos de la base (pasa el ratón por los puntos)`));
+  caja.append(elemento("h4", {}, `${escapar(grafico.unidad)}${log ? " · escala logarítmica" : ""} · datos de la base (pasa el ratón por los puntos)`));
   caja.append(elemento("div", {}, `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapar(grafico.unidad)}">${svg}</svg>`));
   const leyenda = elemento("div", { class: "leyenda" });
   series.forEach((s, i) => {

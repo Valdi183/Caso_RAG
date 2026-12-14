@@ -382,6 +382,24 @@ fuentes:
   fichero: es_gran_divergencia.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_guerra_de_divisas
+  tipo: documento
+  titulo: Guerra de divisas
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h1, h2, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 176644851, 2026-12-07)
+  url: https://es.wikipedia.org/w/index.php?title=Guerra_de_divisas&oldid=176644851
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176644851
+  pageid: 4830596
+  revision: 176644851
+  fecha_revision: '2026-12-07'
+  carpeta: wikipedia
+  fichero: es_guerra_de_divisas.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_henry_ford
   tipo: documento
   titulo: Henry Ford
@@ -1696,6 +1714,24 @@ fuentes:
   fichero: es_edad_de_oro_del_capitalismo.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_efecto_multiplicador
+  tipo: documento
+  titulo: Efecto multiplicador
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h2, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: la relación entre el cambio en la demanda agregada y el cambio en el gasto público que lo causó (revisión 168743473, 2025-07-31)'
+  url: https://es.wikipedia.org/w/index.php?title=Efecto_multiplicador&oldid=168743473
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=168743473
+  pageid: 709002
+  revision: 168743473
+  fecha_revision: '2025-07-31'
+  carpeta: wikipedia
+  fichero: es_efecto_multiplicador.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_energia_nuclear
   tipo: documento
   titulo: Energía nuclear
@@ -2163,6 +2199,24 @@ fuentes:
   fecha_revision: '2026-10-01'
   carpeta: wikipedia
   fichero: es_pactos_de_madrid_de_1953.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_paridad_de_poder_adquisitivo
+  tipo: documento
+  titulo: Paridad de poder adquisitivo
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h2, h3, h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: medida de los precios en diferentes países para comparar el poder adquisitivo (revisión 173434738, 2026-05-13)'
+  url: https://es.wikipedia.org/w/index.php?title=Paridad_de_poder_adquisitivo&oldid=173434738
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=173434738
+  pageid: 35236
+  revision: 173434738
+  fecha_revision: '2026-05-13'
+  carpeta: wikipedia
+  fichero: es_paridad_de_poder_adquisitivo.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_park_chung_hee
@@ -2994,6 +3048,24 @@ fuentes:
   fichero: es_gran_moderacion.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_hiperinflacion_argentina_de_1989_y_1990
+  tipo: documento
+  titulo: Hiperinflación argentina de 1989 y 1990
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h3]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: estallidos hiperinflacionarios en Argentina (revisión 176740650, 2026-12-14)'
+  url: https://es.wikipedia.org/w/index.php?title=Hiperinflaci%C3%B3n_argentina_de_1989_y_1990&oldid=176740650
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176740650
+  pageid: 2413753
+  revision: 176740650
+  fecha_revision: '2026-12-14'
+  carpeta: wikipedia
+  fichero: es_hiperinflacion_argentina_de_1989_y_1990.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_hipotesis_del_mercado_eficiente
   tipo: documento
   titulo: Hipótesis del mercado eficiente
@@ -3053,7 +3125,7 @@ fuentes:
   titulo: Inflación en Argentina
   autor: Colaboradores de Wikipedia
   idioma: es
-  hitos: [h3]
+  hitos: [h3, h4, h5]
   institucion: Wikipedia
   conjunto: Wikipedia en español
   descripcion: Artículo de Wikipedia (revisión 173681098, 2026-05-28)
@@ -3642,6 +3714,24 @@ fuentes:
   fichero: es_burbuja_puntocom.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_comercio_de_derechos_de_emision
+  tipo: documento
+  titulo: Comercio de derechos de emisión
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: herramienta administrativa utilizada para el control de emisiones de gases de efecto invernadero (revisión 175440768, 2026-09-19)'
+  url: https://es.wikipedia.org/w/index.php?title=Comercio_de_derechos_de_emisi%C3%B3n&oldid=175440768
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175440768
+  pageid: 1378715
+  revision: 175440768
+  fecha_revision: '2026-09-19'
+  carpeta: wikipedia
+  fichero: es_comercio_de_derechos_de_emision.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_controles_de_capital
   tipo: documento
   titulo: Controles de capital
@@ -3894,6 +3984,24 @@ fuentes:
   fichero: es_economia_de_portugal.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_economia_de_zimbabue
+  tipo: documento
+  titulo: Economía de Zimbabue
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: conjunto de actividades productivas desarrolladas en Zimbabue (revisión 175912158, 2026-10-20)'
+  url: https://es.wikipedia.org/w/index.php?title=Econom%C3%ADa_de_Zimbabue&oldid=175912158
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175912158
+  pageid: 233730
+  revision: 175912158
+  fecha_revision: '2026-10-20'
+  carpeta: wikipedia
+  fichero: es_economia_de_zimbabue.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_economia_de_la_republica_popular_china
   tipo: documento
   titulo: Economía de la República Popular China
@@ -4072,6 +4180,24 @@ fuentes:
   fecha_revision: '2024-02-16'
   carpeta: wikipedia
   fichero: es_long_term_capital_management.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_mecanismo_de_desarrollo_limpio
+  tipo: documento
+  titulo: Mecanismo de desarrollo limpio
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 167315316, 2025-05-10)
+  url: https://es.wikipedia.org/w/index.php?title=Mecanismo_de_desarrollo_limpio&oldid=167315316
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=167315316
+  pageid: 737811
+  revision: 167315316
+  fecha_revision: '2025-05-10'
+  carpeta: wikipedia
+  fichero: es_mecanismo_de_desarrollo_limpio.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_mecanismo_de_tipos_de_cambio
@@ -4255,6 +4381,24 @@ fuentes:
   fichero: es_perestroika.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_protocolo_de_kioto
+  tipo: documento
+  titulo: Protocolo de Kioto
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: tratado internacional de 1997 sobre cambio climático (revisión 173584710, 2026-05-22)'
+  url: https://es.wikipedia.org/w/index.php?title=Protocolo_de_Kioto&oldid=173584710
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=173584710
+  pageid: 74268
+  revision: 173584710
+  fecha_revision: '2026-05-22'
+  carpeta: wikipedia
+  fichero: es_protocolo_de_kioto.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_reunificacion_alemana
   tipo: documento
   titulo: Reunificación alemana
@@ -4289,6 +4433,24 @@ fuentes:
   fecha_revision: '2025-12-20'
   carpeta: wikipedia
   fichero: es_ronda_de_uruguay.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_regimen_de_comercio_de_derechos_de_emision_de_la_union_europea
+  tipo: documento
+  titulo: Régimen de comercio de derechos de emisión de la Unión Europea
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 165657365, 2025-02-24)
+  url: https://es.wikipedia.org/w/index.php?title=R%C3%A9gimen_de_comercio_de_derechos_de_emisi%C3%B3n_de_la_Uni%C3%B3n_Europea&oldid=165657365
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=165657365
+  pageid: 788178
+  revision: 165657365
+  fecha_revision: '2025-02-24'
+  carpeta: wikipedia
+  fichero: es_regimen_de_comercio_de_derechos_de_emision_de_la_union_europea.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_teoria_del_crecimiento_endogeno
@@ -4994,6 +5156,24 @@ fuentes:
   fichero: es_expansion_cuantitativa.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_expediente_de_regulacion_temporal_de_empleo
+  tipo: documento
+  titulo: Expediente de Regulación Temporal de Empleo
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: expediente de regulación de empleo en España (revisión 158914549, 2024-03-19)'
+  url: https://es.wikipedia.org/w/index.php?title=Expediente_de_Regulaci%C3%B3n_Temporal_de_Empleo&oldid=158914549
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=158914549
+  pageid: 9331763
+  revision: 158914549
+  fecha_revision: '2024-03-19'
+  carpeta: wikipedia
+  fichero: es_expediente_de_regulacion_temporal_de_empleo.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_frob
   tipo: documento
   titulo: FROB
@@ -5100,6 +5280,24 @@ fuentes:
   fecha_revision: '2026-10-14'
   carpeta: wikipedia
   fichero: es_guerra_comercial_entre_china_y_estados_unidos.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_hiperinflacion_en_zimbabue
+  tipo: documento
+  titulo: Hiperinflación en Zimbabue
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: periodo de inestabilidad cambiaria en Zimbabue (revisión 176740797, 2026-12-14)'
+  url: https://es.wikipedia.org/w/index.php?title=Hiperinflaci%C3%B3n_en_Zimbabue&oldid=176740797
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=176740797
+  pageid: 2503509
+  revision: 176740797
+  fecha_revision: '2026-12-14'
+  carpeta: wikipedia
+  fichero: es_hiperinflacion_en_zimbabue.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_impacto_economico_de_la_invasion_rusa_de_ucrania
@@ -5425,6 +5623,24 @@ fuentes:
   fecha_revision: '2026-10-14'
   carpeta: wikipedia
   fichero: es_referendum_de_grecia_de_2015.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_reforma_laboral_espanola_de_2012
+  tipo: documento
+  titulo: Reforma laboral española de 2012
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 175350592, 2026-09-14)
+  url: https://es.wikipedia.org/w/index.php?title=Reforma_laboral_espa%C3%B1ola_de_2012&oldid=175350592
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175350592
+  pageid: 5114795
+  revision: 175350592
+  fecha_revision: '2026-09-14'
+  carpeta: wikipedia
+  fichero: es_reforma_laboral_espanola_de_2012.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_reorganizacion_de_general_motors_bajo_el_capitulo_11

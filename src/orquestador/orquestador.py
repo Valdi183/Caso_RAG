@@ -419,9 +419,26 @@ def responder(pregunta: str, llm: LLM | None = None, al_recibir: Callable[[str],
         avisos.append("Respuesta sin ninguna cita válida: se sustituye por la abstención")
         texto, abstencion = prompts.ABSTENCION, True
     if not abstencion:
-        texto = nota_medias_anuales(texto, citadas, pruebas)
+        texto = nota_medias_anuales(redondear_porcentajes(texto), citadas, pruebas)
     return terminar(Resultado(pregunta, texto, abstencion, plan, pruebas, citadas, avisos, enviado=enviado),
                     tiempos, tokens, inicio, llm, None)
+
+
+# Porcentajes y puntos con dos decimales («17,67 %», «-30,76 %»): el modelo los copia de los
+# cálculos aunque la regla 3 pide uno. Se redondean a uno si el valor es 1 o más (en «0,68 %»
+# el segundo decimal sí distingue).
+DOS_DECIMALES = re.compile(r"(?<![\d.,])(-?)(\d{1,3}(?:\.\d{3})+|\d+),(\d{2})(?=\s?(?:%|puntos\b))")
+
+
+def redondear_porcentajes(texto: str) -> str:
+    def un_decimal(m: re.Match) -> str:
+        valor = float(m.group(2).replace(".", "") + "." + m.group(3))
+        if valor < 1:
+            return m.group(0)
+        cifra = f"{valor:,.1f}".replace(",", "_").replace(".", ",").replace("_", ".")
+        return m.group(1) + cifra
+    partes = re.split(r"(\[[DT]\d+\])", texto)  # las citas no se tocan
+    return "".join(t if CITA.fullmatch(t) else DOS_DECIMALES.sub(un_decimal, t) for t in partes)
 
 
 FINANCIERAS = ("Tipo de interés a largo plazo", "Tipo de interés a corto plazo",

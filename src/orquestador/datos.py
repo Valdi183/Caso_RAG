@@ -500,6 +500,15 @@ def comparar(s: Serie, ref: Serie) -> str:
     else:
         partes.append(f"{s.ambito} siempre {'por encima' if a0 > b0 else 'por debajo'} de {ref.ambito} en {p0}–{pn}")
     if es_tasa(s):
+        # Recuento año a año, con las excepciones: el modelo elegía qué años mostrar y omitía
+        # justo el que contradice la tendencia (2009: España cae menos que Alemania).
+        encima = [p for p, a, b in comunes if a > b]
+        if 0 < len(encima) < len(comunes):
+            debajo = [p for p, a, b in comunes if a <= b]
+            menos, texto = (encima, "solo en") if len(encima) <= len(debajo) else (debajo, "todos salvo")
+            if len(menos) <= 12:
+                partes.append(f"{s.ambito} por encima de {ref.ambito} en {len(encima)} de {len(comunes)} años "
+                              f"({texto} {', '.join(menos)})")
         difs = [(p, a - b) for p, a, b in comunes]
         p_max, d_max = max(difs, key=lambda x: x[1])
         p_min, d_min = min(difs, key=lambda x: x[1])

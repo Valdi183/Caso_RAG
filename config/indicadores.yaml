@@ -90,6 +90,30 @@ indicadores:
     definicion: Variación porcentual anual del índice de precios al consumo (fórmula de Laspeyres). Media anual, no variación diciembre sobre diciembre.
     origen: {serie: FP.CPI.TOTL.ZG}
 
+  - id: WB_INFLACION_DEFLACTOR
+    fuente: wb_inflacion_deflactor
+    concepto: Inflación
+    nombre: Inflación medida por el deflactor del PIB
+    unidad: '% anual'
+    frecuencia: anual
+    definicion: >-
+      Variación anual del deflactor implícito del PIB (precios de todos los bienes y servicios
+      producidos, no solo los de consumo). Cubre años y países sin serie de IPC en el Banco
+      Mundial (p. ej. Argentina antes de 2018); en hiperinflaciones difiere del IPC.
+    origen: {serie: NY.GDP.DEFL.KD.ZG}
+
+  - id: WB_CUENTA_CORRIENTE
+    fuente: wb_cuenta_corriente
+    concepto: Balanza por cuenta corriente
+    nombre: Saldo de la balanza por cuenta corriente
+    unidad: '% del PIB'
+    frecuencia: anual
+    definicion: >-
+      Saldo de las transacciones corrientes con el exterior (bienes, servicios, rentas y
+      transferencias) en porcentaje del PIB. Un déficit persistente indica que el país se
+      financia con ahorro exterior (p. ej. España antes de 2008).
+    origen: {serie: BN.CAB.XOKA.GD.ZS}
+
   - id: WB_DESEMPLEO
     fuente: wb_desempleo
     concepto: Desempleo

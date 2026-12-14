@@ -362,3 +362,19 @@ articulos:
     - Economía de Corea del Sur [h2, h3, h4]
     - Park Chung-hee [h2, h3]
     - Chaebol [h2, h3, h4]
+    # Tercera tanda de huecos (paro en España, hiperinflación argentina, comparaciones en PPA)
+    - Reforma laboral española de 2012 [h5]
+    - Hiperinflación argentina de 1989 y 1990 [h3]
+    - Inflación en Argentina [h3, h4, h5]
+    - Paridad de poder adquisitivo [h2, h3, h4, h5]
+    # Cuarta tanda de huecos (Kioto y mercados de carbono, Zimbabue)
+    - Protocolo de Kioto [h4, h5]
+    - Comercio de derechos de emisión [h4, h5]
+    - Régimen de comercio de derechos de emisión de la Unión Europea [h4, h5]
+    - Mecanismo de desarrollo limpio [h4, h5]
+    - Hiperinflación en Zimbabue [h5]
+    - Economía de Zimbabue [h4, h5]
+    # Quinta tanda (Bretton Woods frente a los años treinta, austeridad, ERTE)
+    - Guerra de divisas [h1, h2, h5]
+    - Efecto multiplicador [h2, h5]
+    - Expediente de Regulación Temporal de Empleo [h5]

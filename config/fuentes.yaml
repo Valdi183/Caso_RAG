@@ -102,6 +102,24 @@ fuentes:
     fichero: FP.CPI.TOTL.ZG.zip
     licencia: CC BY 4.0
 
+  - id: wb_inflacion_deflactor
+    institucion: Banco Mundial
+    conjunto: World Development Indicators
+    descripcion: Inflación, deflactor del PIB (% anual) - NY.GDP.DEFL.KD.ZG
+    url: https://api.worldbank.org/v2/country/all/indicator/NY.GDP.DEFL.KD.ZG?downloadformat=csv
+    carpeta: banco_mundial
+    fichero: NY.GDP.DEFL.KD.ZG.zip
+    licencia: CC BY 4.0
+
+  - id: wb_cuenta_corriente
+    institucion: Banco Mundial
+    conjunto: World Development Indicators
+    descripcion: Saldo de la balanza por cuenta corriente (% del PIB) - BN.CAB.XOKA.GD.ZS
+    url: https://api.worldbank.org/v2/country/all/indicator/BN.CAB.XOKA.GD.ZS?downloadformat=csv
+    carpeta: banco_mundial
+    fichero: BN.CAB.XOKA.GD.ZS.zip
+    licencia: CC BY 4.0
+
   - id: wb_desempleo
     institucion: Banco Mundial
     conjunto: World Development Indicators
