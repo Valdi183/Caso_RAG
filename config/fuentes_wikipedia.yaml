@@ -1264,6 +1264,24 @@ fuentes:
   fichero: es_causas_de_la_gran_depresion.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_chaebol
+  tipo: documento
+  titulo: Chaebol
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h2, h3, h4]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: modelo empresarial basado en grandes conglomerados con presencia en distintos sectores económicos (revisión 158138672, 2024-02-12)'
+  url: https://es.wikipedia.org/w/index.php?title=Chaebol&oldid=158138672
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=158138672
+  pageid: 3542512
+  revision: 158138672
+  fecha_revision: '2024-02-12'
+  carpeta: wikipedia
+  fichero: es_chaebol.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_ciclo_economico
   tipo: documento
   titulo: Ciclo económico
@@ -1604,6 +1622,24 @@ fuentes:
   fecha_revision: '2026-11-11'
   carpeta: wikipedia
   fichero: es_dolar_estadounidense.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_economia_de_corea_del_sur
+  tipo: documento
+  titulo: Economía de Corea del Sur
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h2, h3, h4]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: conjunto de actividades productivas desarrolladas en Corea del Sur (revisión 175910334, 2026-10-20)'
+  url: https://es.wikipedia.org/w/index.php?title=Econom%C3%ADa_de_Corea_del_Sur&oldid=175910334
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175910334
+  pageid: 200819
+  revision: 175910334
+  fecha_revision: '2026-10-20'
+  carpeta: wikipedia
+  fichero: es_economia_de_corea_del_sur.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_economia_de_espana_durante_el_periodo_de_autarquia
@@ -2127,6 +2163,24 @@ fuentes:
   fecha_revision: '2026-10-01'
   carpeta: wikipedia
   fichero: es_pactos_de_madrid_de_1953.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_park_chung_hee
+  tipo: documento
+  titulo: Park Chung-hee
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h2, h3]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: político y militar surcoreano; 3.º presidente y dictador de Corea del Sur (1961-1979) (revisión 174325757, 2026-07-11)'
+  url: https://es.wikipedia.org/w/index.php?title=Park_Chung-hee&oldid=174325757
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=174325757
+  pageid: 2378017
+  revision: 174325757
+  fecha_revision: '2026-07-11'
+  carpeta: wikipedia
+  fichero: es_park_chung_hee.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_plan_marshall

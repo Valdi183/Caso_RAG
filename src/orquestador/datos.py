@@ -364,6 +364,20 @@ def picos_y_valles(periodos: list[str], ys: list[float], ventana: int = 3, cuant
     return f"picos: {fmt(picos)}; valles: {fmt(valles)}" if picos and valles else ""
 
 
+# Territorio de las series de países divididos o con fronteras cambiantes, comprobado con la
+# población de cada fuente (JST: 61-63 millones hasta 1990 y 80 en 1991; Maddison: 77,8 en 1970).
+TERRITORIO = {
+    ("JST_", "DEU"): "Alemania en JST: hasta 1945, con las fronteras de cada época; de 1946 a 1990, solo la "
+                     "República Federal (Alemania Occidental, sin la RDA); desde 1991, la Alemania unificada",
+    ("MPD_", "DEU"): "Alemania en Maddison: con las fronteras actuales (incluye el territorio de la RDA) en todo el periodo",
+}
+
+
+def territorio(s: Serie) -> str:
+    return next((f"AVISO de territorio: {nota}" for (prefijo, ambito), nota in TERRITORIO.items()
+                 if s.indicador_id.startswith(prefijo) and s.ambito_id == ambito), "")
+
+
 def rupturas(s: Serie) -> str:
     marcados = {}
     for p, _, nota, _ in s.valores:
@@ -398,7 +412,9 @@ def resumir(s: Serie) -> str:
     else:
         if ys[0] > 0 and ys[-1] > 0:
             anios = len(ys) - 1
-            partes.append(f"variación total {formatear(100 * (ys[-1] / ys[0] - 1))} %; "
+            partes.append(f"variación total {formatear(100 * (ys[-1] / ys[0] - 1))} %"
+                          + (f" (se multiplica por {ys[-1] / ys[0]:.1f})".replace(".", ",") if ys[-1] / ys[0] >= 2 else "")
+                          + "; "
                           f"tasa media anual compuesta {formatear(100 * ((ys[-1] / ys[0]) ** (1 / anios) - 1))} %"
                           if anios else "")
         partes.append(por_decadas(periodos, ys, False))
@@ -415,6 +431,7 @@ def resumir(s: Serie) -> str:
     if n >= 2:
         partes.append(f"al final de la serie lleva {n} periodos seguidos {sentido}")
     partes.append(rupturas(s))
+    partes.append(territorio(s))
     return "; ".join(p for p in partes if p)
 
 

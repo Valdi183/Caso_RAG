@@ -291,3 +291,17 @@ def test_fases_de_una_serie_de_nivel_muestran_la_recaida():
     assert "sube 1933–1937 +36,1 %" in texto
     assert "cae 1937–1938" in texto and "sube 1938–1940" in texto
     assert datos.fases(periodos, [100 + i for i in range(12)]) == ""  # sin giros: nada que añadir
+
+
+def test_pregunta_ambigua_pide_concretar():
+    plan = {"tipo": "ambigua", "subpreguntas": [], "series": []}
+    r = responder("¿Qué pasó en la crisis?", Falso(lambda i, e, j: json.dumps(plan)))
+    assert r.respuesta == prompts.AMBIGUA and r.abstencion and not r.evidencias
+
+
+def test_aviso_de_territorio_y_factor_multiplicador():
+    s = datos.Serie("JST_PIB_PC_REAL", "PIB real por habitante", "PIB", "US$", "DEU", "Alemania", "JST", "", "", "", "",
+                    None, valores=[(str(a), 1000.0 + 300 * (a - 1960), None, "") for a in range(1960, 1981)])
+    texto = datos.resumir(s)
+    assert "República Federal" in texto
+    assert "se multiplica por 7,0" in texto

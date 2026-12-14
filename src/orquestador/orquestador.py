@@ -38,7 +38,7 @@ K_SUBPREGUNTA = 6        # fragmentos recuperados por subpregunta
 MAX_FRAGMENTOS = 10      # fragmentos tras combinar las subpreguntas
 AMPLIAR = 3              # de los mejores, cuántos se amplían con sus vecinos
 MAX_SERIES = 16          # series numéricas como máximo en la evidencia (con varias fuentes por concepto)
-TIPOS = ("datos", "texto", "mixta", "fuera_de_ambito")
+TIPOS = ("datos", "texto", "mixta", "fuera_de_ambito", "ambigua")
 CITA = re.compile(r"\[([DT]\d+)\]")
 # Letras de alfabetos no latinos (devanagari, cirílico, árabe, CJK...): no deben aparecer en una respuesta en español.
 OTRA_ESCRITURA = re.compile(r"[Ͱ-ϿЀ-ӿ֐-ۿऀ-෿฀-๿぀-ヿ一-鿿가-힯]")
@@ -115,7 +115,7 @@ def normalizar_plan(plan: dict, pregunta: str) -> tuple[dict, list[str]]:
         tipo = "texto"
     # Los documentos se consultan siempre, también en las preguntas de cifras: sin ellos la
     # respuesta describe los números pero no puede explicar sus picos y giros.
-    if tipo != "fuera_de_ambito" and not subpreguntas:
+    if tipo not in ("fuera_de_ambito", "ambigua") and not subpreguntas:
         subpreguntas = [pregunta]
     return {"tipo": tipo, "subpreguntas": subpreguntas, "series": series,
             "analisis": plan.get("analisis") is True}, avisos
@@ -328,6 +328,11 @@ def responder(pregunta: str, llm: LLM | None = None, al_recibir: Callable[[str],
 
     if plan["tipo"] == "fuera_de_ambito":
         return terminar(Resultado(pregunta, prompts.ABSTENCION, True, plan, [], [], avisos + ["Pregunta fuera del ámbito del caso"],
+                                  enviado=enviado), tiempos, tokens, inicio, llm, al_recibir)
+    if plan["tipo"] == "ambigua":
+        # «¿Qué pasó en la crisis?»: sin país, fecha ni episodio no hay a qué responder, y la
+        # abstención por falta de evidencia no describiría el problema.
+        return terminar(Resultado(pregunta, prompts.AMBIGUA, True, plan, [], [], avisos + ["Pregunta ambigua: no indica a qué episodio se refiere"],
                                   enviado=enviado), tiempos, tokens, inicio, llm, al_recibir)
 
     avisar("fase", "recuperar")

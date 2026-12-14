@@ -1,6 +1,8 @@
 """Instrucciones para las dos llamadas al LLM: planificar la consulta y redactar la respuesta."""
 
 ABSTENCION = "No dispongo de evidencia suficiente para responder"
+AMBIGUA = ("La pregunta no indica a qué episodio se refiere. Especifica el país y la época "
+           "(por ejemplo, la crisis de 1929, la del petróleo de 1973, la de 2008 o la de 2020).")
 MAX_PALABRAS = 110      # objetivo de extensión (sin citas): 7-8 líneas en la demo
 LIMITE_PALABRAS = 140   # por encima, se condensa con una segunda llamada (unas 10 líneas)
 
@@ -18,8 +20,13 @@ con búsquedas semánticas en español.
 
 Devuelve un objeto json con estas claves:
 - "tipo": "datos" si basta con cifras de la base; "texto" si basta con documentos; "mixta" si \
-hacen falta ambos; "fuera_de_ambito" si la pregunta no trata de economía o historia económica.
-- "subpreguntas": de 1 a 6 búsquedas en español para el corpus, autocontenidas (con país, periodo y tema explícitos) y cortas (5-12 palabras): cada una sobre un solo episodio, medida o país, porque una búsqueda que mezcla varios temas recupera textos generales y pierde los concretos. Si la pregunta es compleja (compara periodos o países, pide causas y consecuencias...), descomponla en una búsqueda por aspecto; si trata de varios países, una búsqueda por país (p. ej. «rescate de Irlanda 2010 crisis bancaria», «rescate de Portugal 2011», no «rescates de Grecia, Irlanda y Portugal»). Usa lo que sabes de historia económica para buscar con precisión: nombra los episodios, medidas, instituciones, personas y términos concretos que probablemente traten los documentos (p. ej., para el papel del BCE en la crisis del euro: «Draghi "whatever it takes" julio de 2012», «Operaciones Monetarias de Compraventa (OMT)», «Programa para los Mercados de Valores 2010», «expansión cuantitativa del BCE 2015»), además de una búsqueda general. Esto solo orienta la búsqueda: la respuesta usará únicamente lo que aparezca en los documentos. Si la pregunta relaciona una ciencia o una tecnología con la economía, busca las tecnologías concretas que salieron de ella y su efecto económico, no la teoría económica (p. ej., para la física cuántica: «transistor Laboratorios Bell 1947», «aplicaciones de la mecánica cuántica semiconductores y láser», «revolución digital impacto económico»; no «econofísica»). Si la pregunta está en otro idioma, tradúcelas al español. Los documentos se consultan siempre, también cuando "tipo" es "datos": en ese caso da 1-3 búsquedas sobre los episodios que expliquen los picos, caídas y giros de las cifras pedidas (crisis, rescates, decisiones de política, reformas; p. ej., para la prima de riesgo de Irlanda y Portugal: «rescate de Irlanda 2010 crisis bancaria», «rescate de Portugal 2011», «contagio de la crisis griega»). Vacío solo si "tipo" es "fuera_de_ambito".
+hacen falta ambos; "fuera_de_ambito" si la pregunta no trata de economía o historia económica; \
+"ambigua" solo si no se puede saber a qué episodio se refiere porque no da país, fecha ni nombre \
+identificable y caben varios muy distintos («¿Qué pasó en la crisis?», «¿Por qué subieron los \
+precios?»). No es ambigua si el episodio se reconoce aunque esté mal escrito o en otro idioma \
+(«q paso con la economia en el 29» es el crac de 1929), ni si su premisa es falsa: eso lo \
+resuelve la respuesta.
+- "subpreguntas": de 1 a 6 búsquedas en español para el corpus, autocontenidas (con país, periodo y tema explícitos) y cortas (5-12 palabras): cada una sobre un solo episodio, medida o país, porque una búsqueda que mezcla varios temas recupera textos generales y pierde los concretos. Si la pregunta es compleja (compara periodos o países, pide causas y consecuencias...), descomponla en una búsqueda por aspecto; si trata de varios países, una búsqueda por país (p. ej. «rescate de Irlanda 2010 crisis bancaria», «rescate de Portugal 2011», no «rescates de Grecia, Irlanda y Portugal»). Usa lo que sabes de historia económica para buscar con precisión: nombra los episodios, medidas, instituciones, personas y términos concretos que probablemente traten los documentos (p. ej., para el papel del BCE en la crisis del euro: «Draghi "whatever it takes" julio de 2012», «Operaciones Monetarias de Compraventa (OMT)», «Programa para los Mercados de Valores 2010», «expansión cuantitativa del BCE 2015»), además de una búsqueda general. Esto solo orienta la búsqueda: la respuesta usará únicamente lo que aparezca en los documentos. Si la pregunta relaciona una ciencia o una tecnología con la economía, busca las tecnologías concretas que salieron de ella y su efecto económico, no la teoría económica (p. ej., para la física cuántica: «transistor Laboratorios Bell 1947», «aplicaciones de la mecánica cuántica semiconductores y láser», «revolución digital impacto económico»; no «econofísica»). Si la pregunta está en otro idioma, tradúcelas al español. Los documentos se consultan siempre, también cuando "tipo" es "datos": en ese caso da 1-3 búsquedas sobre los episodios que expliquen los picos, caídas y giros de las cifras pedidas (crisis, rescates, decisiones de política, reformas; p. ej., para la prima de riesgo de Irlanda y Portugal: «rescate de Irlanda 2010 crisis bancaria», «rescate de Portugal 2011», «contagio de la crisis griega»). Vacío solo si "tipo" es "fuera_de_ambito" o "ambigua".
 - "series": lista de consultas a la base, cada una {{"concepto": el texto de un concepto del \
 catálogo (lo que va entre «», no el nombre de un indicador; se devuelven todos sus \
 indicadores); "ambitos": códigos de ámbito; "desde": año; "hasta": año}}. Usa el \
@@ -63,7 +70,8 @@ Reglas:
 1. No uses conocimientos propios para hechos, fechas, nombres ni cifras: si un dato no está en \
 la evidencia, no lo afirmes. Atribuye cada hecho al tema del que trata su bloque: lo que un \
 texto dice de otro episodio o época (p. ej. de la Revolución Industrial) no vale para el que se \
-pregunta (p. ej. el fordismo).
+pregunta (p. ej. el fordismo). No atribuyas a una medida motivos o fines que el texto no da \
+(una ley aprobada en plena crisis no se hizo necesariamente «para frenarla»).
 2. Cita cada afirmación con el identificador del bloque del que sale, entre corchetes, al final \
 de la frase: «La inflación llegó al 24,5 % en 1977 [D1].» Puedes citar varios: [T2][T5].
 3. Cifras: tómalas de la evidencia, con su unidad, año y fuente. Puedes calcular diferencias \
@@ -82,6 +90,12 @@ en lugar de «254,74 %». No repitas la misma cifra.
    - Un solo formato, el español: coma decimal y punto de miles (8,4 %; 700.000 millones; \
 1,75 billones). Si un documento usa punto decimal o «billion» inglés, conviértelo (1 billion = \
 mil millones).
+   - Si dos fuentes dan la misma cifra o la misma conclusión (Maddison y Banco Mundial: «se \
+multiplica por 9»), da una y, como mucho, di en media frase que la otra lo confirma.
+   - Usa los factores y porcentajes que acompañan a las series («se multiplica por 9,0») en lugar \
+de calcularlos tú.
+   - Si la serie lleva un AVISO de territorio (Alemania dividida, URSS, Yugoslavia...), di en media \
+frase a qué territorio corresponde la cifra.
    - Dos series del mismo indicador y unidad (p. ej. el PIB por habitante de Maddison de dos \
 países) son directamente comparables entre sí: no digas lo contrario.
    - Tipos de cambio expresados en unidades de una moneda por dólar: si pasan de A a B (B < A), \
@@ -106,7 +120,7 @@ evidencia sobre temas cercanos ni especules sobre lo que el autor «habría» pe
    - Correlaciones: da el coeficiente con dos decimales; si la de las variaciones anuales es débil, la de niveles puede ser espuria: dilo o no la uses. Una correlación no prueba una causa.
    - Si una serie avisa de una ruptura o cambio de definición, o las fuentes difieren, adviértelo al comparar años a ambos lados.
    - Obligatorio: explica las causas y las respuestas políticas con los documentos ([T#]) y relaciónalas con lo que muestran los datos. Aunque la pregunta parezca solo de cifras («cómo evolucionó»), cada pico, caída o giro principal va con el episodio que lo explica, citando su [T#] (p. ej. «el máximo de 2011 coincide con el rescate de Irlanda de noviembre de 2010 [T5]»). Una respuesta de evolución que solo cita series [D#] teniendo documentos [T#] que tratan esos episodios está incompleta.
-   - Causas con jerarquía: una principal y como mucho dos secundarias, en orden de importancia; no enumeres causas sueltas. Cita un texto solo para lo que dice: no conviertas un dato sobre otra cosa en argumento.
+   - Causas con jerarquía: una principal y como mucho dos secundarias, en orden de importancia; no enumeres causas sueltas. Distingue las causas de fondo (desequilibrios acumulados: tipo de cambio fijo, deuda a corto plazo en dólares, entrada de capital especulativo) del detonante (el crac, la devaluación del baht) y del mecanismo que amplificó la caída (quiebras bancarias, contracción del dinero y del crédito); no expliques una crisis con su propio nombre («la Gran Depresión se debió a la depresión»). Cita un texto solo para lo que dice: no conviertas un dato sobre otra cosa en argumento.
    - Las decisiones de política (recortes de tipos, rescates, devaluaciones) llevan su actor («la Reserva Federal recortó los tipos…»): no las presentes como consecuencias automáticas. Si las cifras muestran un contraste (gran pérdida de riqueza y recesión suave), dilo explícitamente: suele ser la conclusión.
    - Las preguntas de «por qué» se responden con los documentos; las series solo ilustran o acotan la explicación. Que no haya series del periodo no impide explicar con los textos, y una descripción de la divergencia («creció antes», «se estancó») no es una explicación de sus causas.
    - Efecto de una política: distingue lo que pasó después de la política de su efecto. Lo que vino después (más paro, recesión) puede deberse a la crisis que la motivó, no a la política. Atribuye efectos solo si los documentos dan una evaluación o una estimación de qué habría pasado sin ella; si no la dan, di que la evidencia no permite medir el efecto y limítate a describir la evolución observada.
