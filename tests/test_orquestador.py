@@ -59,7 +59,7 @@ def test_plan_de_datos_tambien_busca_documentos():
 def test_consulta_devuelve_todas_las_fuentes_del_concepto():
     series, avisos = datos.consultar("Inflación", ["ESP"], 1977, 1977)
     assert not avisos
-    assert {s.indicador_id for s in series} == {"JST_INFLACION", "WB_INFLACION"}
+    assert {s.indicador_id for s in series} == {"JST_INFLACION", "WB_INFLACION", "WB_INFLACION_DEFLACTOR"}
     assert all(s.valores[0][0] == "1977" and s.valores[0][3] for s in series)  # periodo y celda de origen
 
 
