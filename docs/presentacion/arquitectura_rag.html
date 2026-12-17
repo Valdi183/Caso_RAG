@@ -4,231 +4,251 @@
 <meta charset="utf-8">
 <title>La memoria económica · arquitectura del RAG</title>
 <!--
-  Imagen de la arquitectura (1920×1080). Fuente editable: este fichero.
-  PNG y PDF con Edge (o Chrome) sin ventana, desde la raíz del repositorio:
+  Imagen de la arquitectura (1920×1080) y, debajo, la franja con el enlace al repositorio (90 px).
+  Con Edge sin ventana: el PNG recorta solo la imagen; el PDF lleva la página entera, con el enlace.
     msedge --headless=new --hide-scrollbars --window-size=1920,1080 --screenshot=arquitectura_rag.png <URL file:/// de este fichero>
     msedge --headless=new --no-pdf-header-footer --print-to-pdf=arquitectura_rag.pdf <URL file:/// de este fichero>
-  Cifras comprobadas en el repositorio el 17-12-2026; ejemplos: salidas reales del sistema
-  (gpt-5.4-mini) para «¿Por qué el paro en España llegó al 40 % en 2013?» y
-  «¿Cuál fue la tasa de paro de la provincia de Teruel en 1987?».
+  Cifras del repositorio (data/raw/manifiesto.csv, SQLite y Chroma). Ejemplo: salida real (resumida) de
+  «¿Por qué el paro en España llegó al 40 % en 2013?» y de «¿Cuál fue la tasa de paro de Teruel en 1987?».
 -->
 <style>
-  @page { size: 1920px 1080px; margin: 0; }
+  @page { size: 1920px 1170px; margin: 0; }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body {
-    width: 1920px; height: 1080px; position: relative; overflow: hidden;
-    background: #f7f6f2; color: #1f2328; font-family: "Segoe UI", system-ui, sans-serif;
-    -webkit-print-color-adjust: exact; print-color-adjust: exact;
-    --flujo: #1d4e89; --si: #1a7f37; --si-claro: #e8f5ec; --no: #c62828; --no-claro: #fdecec;
-    --suave: #555d66; --linea: #d9d5cb;
+    width: 1920px; height: 1170px; position: relative; overflow: hidden; background: #fff; color: #1d3f6e;
+    font-family: "Segoe UI", system-ui, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
   .c { position: absolute; z-index: 2; }
-  svg.flechas { position: absolute; inset: 0; z-index: 1; }
+  svg.f { position: absolute; inset: 0; z-index: 1; }
 
-  h1 { margin: 0; font-size: 54px; line-height: 1.1; color: var(--flujo); letter-spacing: -.01em; }
-  .lema { margin: 6px 0 0; font-size: 27px; color: #2b3138; }
-  .lema b { color: var(--no); }
+  .banda { left: 0; top: 0; width: 1920px; height: 84px; background: #1d3f6e; color: #fff;
+           display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 800; }
+  .banda span { color: #5fd3bf; margin-left: 14px; }
+  .seccion { font-size: 26px; font-weight: 800; letter-spacing: .02em; }
+  .seccion i { font-style: normal; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+               background: #1d3f6e; color: #fff; margin-right: 10px; font-size: 22px; }
+  .seccion small { font-weight: 500; color: #6b7684; font-size: 20px; letter-spacing: 0; }
 
-  .zona { font-size: 25px; font-weight: 800; letter-spacing: .03em; color: #1f2328; }
-  .zona span { font-weight: 400; color: var(--suave); letter-spacing: 0; }
+  /* Ficheros de origen */
+  .fichero { width: 150px; text-align: center; }
+  .hoja { position: relative; width: 72px; height: 88px; margin: 0 auto; background: #fff; border: 4px solid #1d3f6e;
+          border-radius: 6px 22px 6px 6px; }
+  .hoja::before { content: ""; position: absolute; left: 12px; right: 12px; top: 16px; height: 34px;
+                  background: repeating-linear-gradient(#c7cfdb 0 3px, transparent 3px 10px); }
+  .hoja b { position: absolute; left: -12px; right: -12px; bottom: 8px; padding: 2px 0; border-radius: 5px;
+            color: #fff; font-size: 17px; font-weight: 800; background: var(--c); }
+  .fichero .n { margin-top: 6px; font-size: 21px; font-weight: 800; }
+  .fichero .de { font-size: 18px; color: #4b5563; line-height: 1.15; }
 
-  .bloque { background: #fff; border: 2px solid var(--linea); border-radius: 16px; padding: 14px 18px; }
-  .bloque .cab { display: flex; align-items: center; gap: 12px; font-size: 27px; font-weight: 800; }
-  .bloque .cab .emoji { font-size: 38px; }
-  .bloque .grande { font-size: 24px; font-weight: 700; margin-top: 4px; }
-  .bloque p { margin: 4px 0 0; font-size: 21px; color: var(--suave); line-height: 1.3; }
+  /* Limpieza */
+  .caja { border: 4px solid #1d3f6e; border-radius: 22px; background: #f6f8fb; }
+  .rotulo { padding: 4px 18px; border-radius: 999px; background: #1d3f6e; color: #fff; font-size: 22px; font-weight: 800; }
+  .tarjeta { background: #fff; border: 2px solid #c7cfdb; border-radius: 14px; padding: 10px 10px 6px; }
+  .tarjeta .cab { text-align: center; font-size: 19px; font-weight: 800; color: #fff; background: var(--c);
+                  border-radius: 8px; padding: 2px 0; margin-bottom: 8px; }
+  .fila { display: flex; align-items: center; gap: 10px; margin: 7px 0; font-size: 19px; font-weight: 600; color: #1d3f6e; }
+  .glifo { flex: none; position: relative; width: 62px; height: 38px; display: grid; place-items: center;
+           border-radius: 8px; background: #eef2f7; font: 700 17px Consolas, monospace; color: #1d3f6e; }
+  .glifo.fuera::after { content: ""; position: absolute; left: 4px; right: 4px; top: 50%; height: 2.5px; background: #d32f2f;
+                        transform: rotate(-24deg); border-radius: 2px; opacity: .85; }
+  .glifo.emo { font: 24px "Segoe UI Emoji", sans-serif; }
 
-  .cil-texto { text-align: center; font-size: 21px; color: var(--suave); line-height: 1.25; }
-  .cil-texto b { display: block; font-size: 25px; color: #1f2328; }
-  .candado { text-align: center; font-size: 23px; font-weight: 700; color: var(--flujo); }
+  /* Iconos y etiquetas de la parte baja */
+  .icono { text-align: center; font-size: 20px; font-weight: 700; line-height: 1.2; }
+  .icono small { display: block; font-weight: 500; color: #4b5563; font-size: 18px; }
 
-  .paso {
-    background: #fff; border: 3px solid var(--flujo); border-radius: 18px; text-align: center;
-    padding: 12px 10px 14px;
-  }
-  .paso .icono { font-size: 50px; line-height: 1; }
-  .paso .titulo { font-size: 30px; font-weight: 800; color: var(--flujo); margin-top: 6px; line-height: 1.12; }
-  .paso .num {
-    position: absolute; top: -20px; left: -20px; width: 44px; height: 44px; border-radius: 50%;
-    background: var(--flujo); color: #fff; font-size: 25px; font-weight: 800; display: grid; place-items: center;
-  }
-  .tag { display: inline-block; margin-top: 10px; padding: 3px 14px; border-radius: 999px; font-size: 20px; font-weight: 700; }
+  /* Cada pregunta */
+  .paso { display: flex; align-items: center; gap: 14px; height: 92px; padding: 0 16px; background: #fff;
+          border: 3px solid #1d3f6e; border-radius: 18px; }
+  .paso .bola { flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+                font-size: 34px; background: var(--c); }
+  .paso .t { font-size: 27px; font-weight: 800; line-height: 1.1; }
+  .paso .t small { display: block; font-size: 18px; font-weight: 600; color: #4b5563; }
+  .tag { margin-left: auto; flex: none; padding: 3px 12px; border-radius: 999px; font-size: 18px; font-weight: 800; }
   .tag.llm { background: #fff3e0; color: #8a4b00; border: 2px solid #f0b46a; }
-  .tag.local { background: #eef1f4; color: #3d4650; border: 2px solid #b7c0c9; }
+  .tag.local { background: #e8eef5; color: #1d3f6e; border: 2px solid #a9b8ca; }
+  .num { position: absolute; left: -14px; top: -14px; width: 34px; height: 34px; border-radius: 50%;
+         background: #1d3f6e; color: #fff; font-size: 20px; font-weight: 800; display: grid; place-items: center; }
 
-  .rama { border-radius: 18px; padding: 14px 20px; border: 3px solid; }
-  .rama.si { border-color: var(--si); background: var(--si-claro); }
-  .rama.no { border-color: var(--no); background: var(--no-claro); }
-  .rama .cab { font-size: 27px; font-weight: 800; }
-  .rama.si .cab { color: var(--si); }
-  .rama.no .cab { color: var(--no); }
-  .rama .q { font-size: 21px; color: var(--suave); margin-top: 6px; }
-  .rama .r { font-size: 23px; margin-top: 6px; line-height: 1.32; }
-  .rama.no .r { font-weight: 700; color: var(--no); }
-
-  .cita { display: inline-block; padding: 0 7px; border-radius: 6px; font-size: 19px; font-weight: 800; vertical-align: 2px; }
-  .cita.D { background: #d7efe7; color: #0f6b5c; }
-  .cita.T { background: #f6e4c8; color: #7a4a10; }
-
-  .ejemplo { background: #fff; border: 2px dashed #9aa6b2; border-radius: 18px; }
-  .ejemplo-cab { font-size: 23px; font-weight: 800; color: #1f2328; }
-  .ejemplo-cab span { font-weight: 400; color: var(--suave); }
-  .celda { font-size: 21px; line-height: 1.3; color: #2b3138; text-align: center; }
-  .celda b { color: var(--flujo); }
-
-  .garantias { left: 40px; right: 40px; top: 958px; display: flex; gap: 22px; }
-  .garantias > div {
-    flex: 1; display: flex; align-items: center; gap: 14px; background: #fff; border: 2px solid var(--linea);
-    border-radius: 16px; padding: 12px 18px; font-size: 22px; font-weight: 700; line-height: 1.22;
-  }
-  .garantias .emoji { font-size: 40px; }
-  .garantias small { display: block; font-weight: 400; color: var(--suave); font-size: 20px; }
+  .rama { border-radius: 18px; border: 4px solid; padding: 12px 14px; }
+  .rama.si { border-color: #1a7f37; background: #e8f5ec; }
+  .rama.no { border-color: #d32f2f; background: #fdecec; }
+  .rama .cab { font-size: 24px; font-weight: 800; }
+  .rama.si .cab { color: #1a7f37; } .rama.no .cab { color: #d32f2f; }
+  .rama .txt { font-size: 19px; line-height: 1.3; margin-top: 6px; color: #1f2328; }
+  .rama.no .txt b { color: #d32f2f; }
+  .cita { display: inline-block; padding: 0 6px; border-radius: 5px; font-size: 16px; font-weight: 800; }
+  .repo { left: 0; top: 1080px; width: 1920px; height: 90px; display: flex; align-items: center; justify-content: center;
+          gap: 18px; background: #1d3f6e; color: #fff; font-size: 30px; }
+  .repo a { color: #5fd3bf; font-weight: 700; text-decoration: none; border-bottom: 2px solid rgba(95,211,191,.6); }
+  .cita.D { background: #d7efe7; color: #0f6b5c; } .cita.T { background: #f6e4c8; color: #7a4a10; }
 </style>
 </head>
 <body>
 
-<svg class="flechas" width="1920" height="1080" viewBox="0 0 1920 1080">
+<svg class="f" width="1920" height="1080" viewBox="0 0 1920 1080">
   <defs>
-    <marker id="f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4e89"/></marker>
-    <marker id="g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555d66"/></marker>
-    <marker id="s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
-    <marker id="n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c62828"/></marker>
+    <marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d3f6e"/></marker>
+    <marker id="v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d32f2f"/></marker>
   </defs>
 
-  <!-- Separador entre las dos zonas -->
-  <line x1="612" y1="140" x2="612" y2="930" stroke="#d9d5cb" stroke-width="3"/>
-
-  <!-- Preparación: de cada bloque a su base -->
-  <g stroke="#555d66" stroke-width="5" fill="none">
-    <path d="M165,530 V494" marker-end="url(#g)"/>
-    <path d="M520,830 H590 V300 H532" marker-end="url(#g)"/>
+  <g stroke="#1d3f6e" stroke-width="4" fill="none">
+    <!-- Ficheros → limpieza (dos corchetes: textos y tablas) -->
+    <path d="M115,300 V318 H495 V300 M305,300 V318"/>
+    <path d="M305,318 V348" marker-end="url(#m)"/>
+    <path d="M725,300 V318 H1105 V300 M915,300 V318"/>
+    <path d="M915,318 V348" marker-end="url(#m)"/>
+    <!-- Limpieza → fragmentos / normalizar -->
+    <path d="M150,672 V716" marker-end="url(#m)"/>
+    <path d="M890,672 V716" marker-end="url(#m)"/>
+    <!-- Rama de textos y rama de tablas -->
+    <path d="M228,790 H300" marker-end="url(#m)"/>
+    <path d="M500,790 H574" marker-end="url(#m)"/>
+    <path d="M966,790 H1040" marker-end="url(#m)"/>
   </g>
+  <text x="537" y="772" text-anchor="middle" font-size="18" font-weight="700" fill="#1a9c8c" font-family="Segoe UI">vectores</text>
 
   <!-- Cilindros -->
   <g stroke-width="4">
-    <path d="M90,222 V372 A75,20 0 0 0 240,372 V222" fill="#dbe6f3" stroke="#1d4e89"/>
-    <ellipse cx="165" cy="222" rx="75" ry="20" fill="#b9cde6" stroke="#1d4e89"/>
-    <path d="M90,272 A75,20 0 0 0 240,272 M90,322 A75,20 0 0 0 240,322" fill="none" stroke="#1d4e89" opacity=".45"/>
-    <path d="M370,222 V372 A75,20 0 0 0 520,372 V222" fill="#dcefe9" stroke="#0f6b5c"/>
-    <ellipse cx="445" cy="222" rx="75" ry="20" fill="#b6ddd2" stroke="#0f6b5c"/>
-    <path d="M370,272 A75,20 0 0 0 520,272 M370,322 A75,20 0 0 0 520,322" fill="none" stroke="#0f6b5c" opacity=".45"/>
+    <path d="M590,742 V842 A70,18 0 0 0 730,842 V742" fill="#dbe6f3" stroke="#1d4e89"/>
+    <ellipse cx="660" cy="742" rx="70" ry="18" fill="#b9cde6" stroke="#1d4e89"/>
+    <path d="M1056,742 V842 A70,18 0 0 0 1196,842 V742" fill="#dcefe9" stroke="#0f6b5c"/>
+    <ellipse cx="1126" cy="742" rx="70" ry="18" fill="#b6ddd2" stroke="#0f6b5c"/>
   </g>
+  <text x="660" y="806" text-anchor="middle" font-size="27" font-weight="800" fill="#1d4e89" font-family="Segoe UI">Chroma</text>
+  <text x="1126" y="806" text-anchor="middle" font-size="27" font-weight="800" fill="#0f6b5c" font-family="Segoe UI">SQLite</text>
 
-  <!-- Una sola flecha: de la base local a «Recuperar y calcular», por encima de ① -->
-  <path d="M165,200 V188 H1093 V208" stroke="#1d4e89" stroke-width="6" fill="none" marker-end="url(#f)"/>
-  <path d="M445,200 V188" stroke="#1d4e89" stroke-width="6" fill="none"/>
-
-  <!-- Flujo principal -->
-  <g stroke="#1d4e89" stroke-width="7" fill="none">
-    <path d="M908,320 H950" marker-end="url(#f)"/>
-    <path d="M1222,320 H1264" marker-end="url(#f)"/>
-    <path d="M1536,320 H1578" marker-end="url(#f)"/>
+  <!-- Bases → «Recuperar y calcular» (una sola flecha, por debajo) -->
+  <g stroke="#1d3f6e" stroke-width="5" fill="none">
+    <path d="M660,926 V1000 H1126 M1126,926 V1000"/>
+    <path d="M1126,1000 H1260 V498 H1288" marker-end="url(#m)"/>
   </g>
+  <rect x="806" y="984" width="180" height="32" rx="16" fill="#fff"/>
+  <text x="896" y="1008" text-anchor="middle" font-size="21" font-weight="800" fill="#1d3f6e" font-family="Segoe UI">🔒 sin internet</text>
 
-  <!-- Bifurcación al final de ④ -->
-  <path d="M1721,428 V466" stroke="#1d4e89" stroke-width="6" fill="none"/>
-  <path d="M1721,466 H1045 V500" stroke="#1a7f37" stroke-width="6" fill="none" marker-end="url(#s)"/>
-  <path d="M1657,466 V500" stroke="#c62828" stroke-width="6" fill="none" marker-end="url(#n)"/>
-  <circle cx="1721" cy="466" r="9" fill="#1d4e89"/>
+  <!-- Flujo de cada pregunta -->
+  <g stroke="#1d3f6e" stroke-width="5" fill="none">
+    <path d="M1590,232 V256" marker-end="url(#m)"/>
+    <path d="M1590,350 V374" marker-end="url(#m)"/>
+    <path d="M1590,546 V570" marker-end="url(#m)"/>
+    <path d="M1590,664 V688" marker-end="url(#m)"/>
+    <path d="M1590,782 V800"/>
+  </g>
+  <path d="M1590,800 H1440 V826" stroke="#1a7f37" stroke-width="5" fill="none" marker-end="url(#v)"/>
+  <path d="M1590,800 H1745 V826" stroke="#d32f2f" stroke-width="5" fill="none" marker-end="url(#r)"/>
+  <circle cx="1590" cy="800" r="8" fill="#1d3f6e"/>
 </svg>
 
-<!-- ===== Cabecera ===== -->
-<div class="c" style="left:40px; top:28px; width:1840px">
-  <h1>La memoria económica</h1>
-  <p class="lema">Historia económica de los siglos XX y XXI respondida solo con fuentes verificadas.
-    <b>Si no hay evidencia, no responde.</b></p>
+<div class="c banda">La memoria económica <span>· cómo funciona nuestro RAG</span></div>
+
+<!-- ============ 1 · INGESTA ============ -->
+<div class="c seccion" style="left:40px; top:100px"><i>1</i>INGESTA <small>· se hace una vez</small></div>
+
+<div class="c fichero" style="left:40px; top:150px"><div class="hoja" style="--c:#d32f2f"><b>PDF</b></div>
+  <div class="n">10</div><div class="de">BdE, BCE…</div></div>
+<div class="c fichero" style="left:230px; top:150px"><div class="hoja" style="--c:#6b7684"><b>TXT</b></div>
+  <div class="n">8</div><div class="de">leyes, discursos</div></div>
+<div class="c fichero" style="left:420px; top:150px"><div class="hoja" style="--c:#3a5a8c"><b>HTML</b></div>
+  <div class="n">327</div><div class="de">Wikipedia</div></div>
+<div class="c fichero" style="left:650px; top:150px"><div class="hoja" style="--c:#1a9c8c"><b>CSV</b></div>
+  <div class="n">11</div><div class="de">Eurostat, FRED</div></div>
+<div class="c fichero" style="left:840px; top:150px"><div class="hoja" style="--c:#1d7044"><b>XLSX</b></div>
+  <div class="n">2</div><div class="de">Maddison, JST</div></div>
+<div class="c fichero" style="left:1030px; top:150px"><div class="hoja" style="--c:#c08a00"><b>ZIP</b></div>
+  <div class="n">12</div><div class="de">Banco Mundial</div></div>
+
+<!-- Limpieza -->
+<div class="c caja" style="left:40px; top:350px; width:1200px; height:322px"></div>
+<div class="c rotulo" style="left:560px; top:333px">🧹 LIMPIEZA</div>
+
+<div class="c tarjeta" style="left:60px; top:378px; width:186px; height:276px">
+  <div class="cab" style="--c:#d32f2f">PDF</div>
+  <div class="fila"><span class="glifo emo">✂️</span>cabeceras y pies</div>
+  <div class="fila"><span class="glifo">f i→fi</span>ligaduras</div>
+  <div class="fila"><span class="glifo emo">👁️</span>legibilidad</div>
+  <div class="fila"><span class="glifo fuera">1|2</span>tablas</div>
+</div>
+<div class="c tarjeta" style="left:258px; top:378px; width:186px; height:276px">
+  <div class="cab" style="--c:#6b7684">TXT</div>
+  <div class="fila"><span class="glifo fuera">{{ }}</span>plantillas</div>
+  <div class="fila"><span class="glifo fuera">&lt;ref&gt;</span>notas</div>
+  <div class="fila"><span class="glifo fuera">'''</span>marcado</div>
+  <div class="fila"><span class="glifo emo">¶</span>párrafos</div>
+</div>
+<div class="c tarjeta" style="left:456px; top:378px; width:186px; height:276px">
+  <div class="cab" style="--c:#3a5a8c">HTML</div>
+  <div class="fila"><span class="glifo fuera">▦</span>tablas, fichas</div>
+  <div class="fila"><span class="glifo fuera">[1]</span>notas</div>
+  <div class="fila"><span class="glifo fuera">§</span>referencias</div>
+  <div class="fila"><span class="glifo emo">¶</span>párrafos</div>
 </div>
 
-<!-- ===== Corpus local ===== -->
-<div class="c zona" style="left:40px; top:138px">CORPUS LOCAL <span>· se prepara una vez</span></div>
-<div class="c" style="left:125px; top:262px; font-size:44px">📄</div>
-<div class="c" style="left:405px; top:262px; font-size:44px">📊</div>
-
-<div class="c cil-texto" style="left:40px; top:398px; width:250px">
-  <b>Textos</b>búsqueda por significado<br>(multilingual‑e5‑base)
-</div>
-<div class="c cil-texto" style="left:320px; top:398px; width:250px">
-  <b>Series</b>base SQL<br>(SQLite)
-</div>
-<div class="c candado" style="left:320px; top:490px; width:250px">🔒 sin internet</div>
-
-<div class="c bloque" style="left:40px; top:532px; width:480px; height:186px">
-  <div class="cab"><span class="emoji">📄</span> 345 documentos</div>
-  <div class="grande">7.127 fragmentos de ~250 tokens</div>
-  <p>327 artículos de Wikipedia en español<br>18 primarios: bancos centrales, leyes, discursos</p>
-</div>
-<div class="c bloque" style="left:40px; top:742px; width:480px; height:186px">
-  <div class="cab"><span class="emoji">📊</span> 40 indicadores</div>
-  <div class="grande">239.896 cifras con su fuente</div>
-  <p>Banco Mundial · Eurostat · FMI<br>FRED · Maddison · JST</p>
+<div class="c tarjeta" style="left:670px; top:378px; width:550px; height:276px">
+  <div class="cab" style="--c:#1a9c8c">CSV · XLSX · ZIP</div>
+  <div style="display:grid; grid-template-columns:1fr 1fr; column-gap:14px">
+    <div class="fila"><span class="glifo">ES→ESP</span>país ISO</div>
+    <div class="fila"><span class="glifo emo">📅</span>año · periodo</div>
+    <div class="fila"><span class="glifo">% $ €</span>unidad, año base</div>
+    <div class="fila"><span class="glifo fuera">0</span>vacíos ≠ 0</div>
+    <div class="fila"><span class="glifo emo">📍</span>celda de origen</div>
+    <div class="fila"><span class="glifo emo">⭐</span>serie de referencia</div>
+  </div>
 </div>
 
-<!-- ===== Cada pregunta ===== -->
-<div class="c zona" style="left:650px; top:138px">CADA PREGUNTA</div>
+<!-- Ramas -->
+<div class="c icono" style="left:70px; top:716px; width:160px">
+  <div style="font-size:52px; line-height:1.1">🧩</div>7.127 fragmentos<small>~250 tokens</small></div>
+<div class="c icono" style="left:300px; top:716px; width:200px">
+  <div style="font-size:52px; line-height:1.1">🧠</div>embeddings<small>multilingual‑e5‑base</small></div>
+<div class="c icono" style="left:812px; top:716px; width:160px">
+  <div style="font-size:52px; line-height:1.1">⚙️</div>normalizar<small>esquema común</small></div>
+<div class="c icono" style="left:560px; top:870px; width:200px">búsqueda por<br>significado</div>
+<div class="c icono" style="left:1016px; top:870px; width:220px">40 indicadores<small>239.896 cifras</small></div>
 
-<div class="c paso" style="left:650px; top:214px; width:258px; height:214px">
-  <span class="num">1</span>
-  <div class="icono">🧭</div>
-  <div class="titulo">Interpretar</div>
-  <span class="tag llm">LLM · API</span>
-</div>
-<div class="c paso" style="left:964px; top:214px; width:258px; height:214px">
-  <span class="num">2</span>
-  <div class="icono">🔎🧮</div>
-  <div class="titulo">Recuperar<br>y calcular</div>
-  <span class="tag local" style="margin-top:6px">local</span>
-</div>
-<div class="c paso" style="left:1278px; top:214px; width:258px; height:214px">
-  <span class="num">3</span>
-  <div class="icono">✍️</div>
-  <div class="titulo">Redactar</div>
-  <span class="tag llm">LLM · API</span>
-</div>
-<div class="c paso" style="left:1592px; top:214px; width:258px; height:214px">
-  <span class="num">4</span>
-  <div class="icono">🛡️</div>
-  <div class="titulo">Verificar</div>
-  <span class="tag local">local</span> <span class="tag llm">+ LLM</span>
-</div>
+<!-- ============ 2 · CADA PREGUNTA ============ -->
+<div class="c seccion" style="left:1290px; top:100px"><i>2</i>CADA PREGUNTA</div>
 
-<!-- Bifurcación -->
-<div class="c rama si" style="left:650px; top:504px; width:790px; height:176px">
-  <div class="cab">✓ Hay evidencia: respuesta con citas</div>
-  <div class="r">«España no llegó al 40 % de paro: la tasa […] alcanzó su máximo en el 26,1 % en 2013
-    <span class="cita D">D1</span>. La subida vino sobre todo del pinchazo de la burbuja inmobiliaria […]
-    <span class="cita T">T1</span>»</div>
+<div class="c paso" style="left:1290px; top:150px; width:600px; height:82px; border-style:dashed">
+  <span class="bola" style="--c:#bfe9df">💬</span>
+  <span class="t">«¿Por qué el paro en España llegó al 40 % en 2013?»</span>
 </div>
-<div class="c rama no" style="left:1464px; top:504px; width:386px; height:176px">
-  <div class="cab">✗ No hay evidencia</div>
-  <div class="q">«¿Tasa de paro de Teruel en 1987?»</div>
-  <div class="r">«No dispongo de evidencia suficiente para responder»</div>
+<div class="c paso" style="left:1290px; top:258px; width:600px">
+  <span class="num">1</span><span class="bola" style="--c:#e6eaf0">🧭</span>
+  <span class="t">Interpretar<small>qué buscar: país, serie, años</small></span><span class="tag llm">LLM</span>
+</div>
+<div class="c paso" style="left:1290px; top:376px; width:600px; height:170px; align-items:flex-start; padding-top:14px">
+  <span class="num">2</span><span class="bola" style="--c:#d6e4f5">🔎</span>
+  <span class="t">Recuperar y calcular<small>textos (Chroma) + series (SQLite)</small>
+    <small style="margin-top:10px; color:#1d3f6e"><span class="cita D">D1</span> Eurostat: máx. 26,1 % (2013)</small>
+    <small style="color:#1d3f6e"><span class="cita T">T1</span> crisis inmobiliaria</small></span>
+  <span class="tag local">local</span>
+</div>
+<div class="c paso" style="left:1290px; top:572px; width:600px">
+  <span class="num">3</span><span class="bola" style="--c:#cdeccf">✍️</span>
+  <span class="t">Redactar<small>solo con la evidencia, citando</small></span><span class="tag llm">LLM</span>
+</div>
+<div class="c paso" style="left:1290px; top:690px; width:600px">
+  <span class="num">4</span><span class="bola" style="--c:#e8dcf5">🛡️</span>
+  <span class="t">Verificar<small>cifras y citas</small></span><span class="tag local">local</span><span class="tag llm" style="margin-left:6px">+ LLM</span>
 </div>
 
-<!-- Ejemplo paso a paso (salida real) -->
-<div class="c ejemplo" style="left:650px; top:704px; width:1200px; height:224px"></div>
-<div class="c ejemplo-cab" style="left:676px; top:716px">
-  Ejemplo real: «¿Por qué el paro en España llegó al 40 % en 2013?» <span>· la premisa es falsa</span>
+<div class="c rama si" style="left:1290px; top:830px; width:300px; height:226px">
+  <div class="cab">✓ Respuesta</div>
+  <div class="txt">«No llegó al 40 %: el máximo fue el 26,1 % en 2013 <span class="cita D">D1</span>, tras el pinchazo de
+    la burbuja inmobiliaria <span class="cita T">T1</span>»</div>
 </div>
-<div class="c celda" style="left:648px; top:772px; width:262px">
-  <b>①</b> España · paro,<br>PIB, deuda… 2000–2015<br>+ causas de la crisis
-</div>
-<div class="c celda" style="left:948px; top:772px; width:290px">
-  <b>②</b> Serie Eurostat <span class="cita D">D1</span><br>máximo: 26,1 % (2013)<br>
-  + texto <span class="cita T">T1</span>:<br>crisis inmobiliaria
-</div>
-<div class="c celda" style="left:1276px; top:772px; width:262px">
-  <b>③</b> Corrige la premisa:<br>«no llegó al 40 %:<br>26,1 % <span class="cita D">D1</span>»
-</div>
-<div class="c celda" style="left:1590px; top:772px; width:262px">
-  <b>④</b> ✓ 26,1 % está en D1<br>✓ las citas existen<br>✓ revisión del LLM: OK
+<div class="c rama no" style="left:1604px; top:830px; width:286px; height:226px">
+  <div class="cab">✗ Sin evidencia</div>
+  <div class="txt">«¿Paro de Teruel en 1987?»<br><b>«No dispongo de evidencia suficiente para responder»</b></div>
 </div>
 
-<!-- ===== Garantías ===== -->
-<div class="c garantias">
-  <div><span class="emoji">🔒</span><span>Búsqueda y datos 100 % locales<small>el LLM solo redacta con la evidencia recuperada</small></span></div>
-  <div><span class="emoji">📎</span><span>Cada dato con su fuente<small>documento y página, o serie e institución</small></span></div>
-  <div><span class="emoji">🧮</span><span>Cifras calculadas en código<small>y comprobadas antes de responder</small></span></div>
+<!-- Franja del enlace (fuera del PNG, dentro del PDF) -->
+<div class="c repo">
+  <svg width="38" height="38" viewBox="0 0 16 16" fill="#fff" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+  <span>Código, documentación e instrucciones:</span>
+  <a href="https://github.com/Valdi183/Caso_RAG">github.com/Valdi183/Caso_RAG</a>
 </div>
 
 </body>
