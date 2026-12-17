@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>La memoria económica · asistente RAG</title>
   <link rel="stylesheet" href="/static/estilo.css">
+  <!-- Tema antes de pintar la página (sin destello): oscuro por defecto, o el último elegido -->
+  <script>document.documentElement.dataset.tema = localStorage.getItem("tema") || "oscuro";</script>
 </head>
 <body>
   <header>
@@ -12,7 +14,10 @@
       <h1>La memoria económica</h1>
       <p class="subtitulo">Asistente de historia económica (1900–hoy) con respuestas citadas y verificables</p>
     </div>
-    <div id="estado" class="estado">Cargando…</div>
+    <div class="cabecera-derecha">
+      <div id="estado" class="estado">Cargando…</div>
+      <button id="tema" class="tema" type="button" title="Cambiar entre modo claro y oscuro"></button>
+    </div>
   </header>
 
   <main>
@@ -27,13 +32,14 @@
   </main>
 
   <footer>
+    <div id="sesion" class="sesion"></div>
     Recuperación local (Chroma + SQLite) · el LLM solo interpreta la pregunta y redacta con la evidencia que se le da ·
     <a href="/api/registro.csv">descargar registro de consultas (CSV)</a>
   </footer>
 
   <template id="plantilla-consulta">
     <article class="consulta">
-      <h2 class="titulo-pregunta"></h2>
+      <h2 class="titulo-pregunta" title="Pulsa para plegar o desplegar"></h2>
       <ol class="fases">
         <li data-fase="planificar">Interpretar la pregunta <small>LLM</small></li>
         <li data-fase="recuperar">Recuperar evidencia <small>local</small></li>
