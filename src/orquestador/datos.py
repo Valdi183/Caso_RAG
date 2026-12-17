@@ -12,6 +12,7 @@ debe poder mostrar las diferencias en lugar de elegir una cifra en silencio.
 
 from __future__ import annotations
 
+import math
 import sqlite3
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -36,6 +37,10 @@ class Serie:
     fichero: str
     fecha_descarga: str
     transformacion: str | None
+    medida: str | None = None      # media anual, fin de año, tasa anualizada... (indicadores.yaml)
+    prioridad: int = 9             # 1 = serie de referencia del concepto; mayor = contraste
+    frecuencia: str = "anual"
+    papel: str = ""                # «referencia» o «contraste (...)» cuando hay varias fuentes del concepto
     valores: list[tuple[str, float, str | None, str]] = field(default_factory=list)  # (periodo, valor, nota, ubicación)
     muestreo: int = 1   # 1 = todos los valores; n = uno de cada n
     resumen: str = ""   # estadísticos calculados sobre todos los valores (ver resumir)
@@ -135,7 +140,7 @@ def consultar(concepto: str, ambitos_ids: list[str], desde: int | None = None, h
         return [], avisos
     desde, hasta = desde or -10_000, hasta or 10_000
     filas = conexion().execute(f"""
-        SELECT v.*, i.frecuencia FROM v_observaciones v JOIN indicadores i USING (indicador_id)
+        SELECT v.*, i.frecuencia AS frecuencia FROM v_observaciones v JOIN indicadores i USING (indicador_id)
         WHERE v.concepto = ? AND v.ambito_id IN ({",".join("?" * len(validos))})
           AND v.anio BETWEEN ? AND ? AND (i.frecuencia = 'anual' OR ?)
         ORDER BY v.indicador_id, v.ambito_id, v.anio, v.trimestre""",
@@ -146,7 +151,8 @@ def consultar(concepto: str, ambitos_ids: list[str], desde: int | None = None, h
         if clave not in series:
             series[clave] = Serie(f["indicador_id"], f["concepto"], f["indicador"], f["unidad"], f["ambito_id"],
                                   f["ambito"], f["institucion"], f["conjunto"] or "", f["url"], f["fichero"],
-                                  f["fecha_descarga"], f["transformacion"])
+                                  f["fecha_descarga"], f["transformacion"], f["medida"], f["prioridad"] or 9,
+                                  f["frecuencia"])
         series[clave].valores.append((f["periodo"], f["valor"], f["nota"], f["ubicacion"]))
     for a in validos:
         if not any(s.ambito_id == a for s in series.values()):
@@ -370,6 +376,15 @@ TERRITORIO = {
     ("JST_", "DEU"): "Alemania en JST: hasta 1945, con las fronteras de cada época; de 1946 a 1990, solo la "
                      "República Federal (Alemania Occidental, sin la RDA); desde 1991, la Alemania unificada",
     ("MPD_", "DEU"): "Alemania en Maddison: con las fronteras actuales (incluye el territorio de la RDA) en todo el periodo",
+    ("WB_", "DEU"): "Alemania en el Banco Mundial: territorio de la Alemania unificada en todo el periodo (antes de "
+                    "1991 es una reconstrucción retrospectiva que suma la RFA y la RDA)",
+    ("ES_", "DEU"): "Alemania en Eurostat: territorio de la Alemania unificada (antes de 1991, reconstrucción retrospectiva)",
+    ("MPD_", "SUN"): "Unión Soviética en Maddison: territorio de la antigua URSS (sus 15 repúblicas) en todo el periodo, "
+                     "también después de 1991",
+    ("MPD_", "YUG"): "Yugoslavia en Maddison: territorio de la antigua Yugoslavia en todo el periodo, también tras su disolución",
+    ("MPD_", "CSK"): "Checoslovaquia en Maddison: territorio de la antigua Checoslovaquia (República Checa y Eslovaquia) en "
+                     "todo el periodo",
+    ("MPD_", "RUS"): "Rusia en Maddison: con las fronteras de la Federación de Rusia; no equivale a la URSS (SUN)",
 }
 
 
@@ -565,3 +580,103 @@ def proporcion(ratios: list[tuple[str, float]], nombre: str, ref: str) -> str:
         texto += (f"; últimos años: de {porcentaje(hace_10[1])} ({hace_10[0]}) a {porcentaje(rn)} ({pn}), "
                   f"la distancia relativa {sentido}")
     return texto
+
+
+# --- Ventana común ------------------------------------------------------------------
+# Para comparar países o medir el efecto de un episodio, todas las series se miden en el
+# mismo periodo, el que se pregunta. Sin esto, el modelo comparaba la mayor caída de cada
+# país, que tiene fechas distintas en cada uno (gripe de 1918: Alemania 1913-19, Francia
+# 1916-18, EE. UU. 1918-21), y no son comparables.
+
+def un_decimal(x: float, signo: bool = False) -> str:
+    texto = f"{x:+,.1f}" if signo else f"{x:,.1f}"
+    return texto.replace(",", "_").replace(".", ",").replace("_", ".").replace("-", "−")
+
+
+def en_ventana(s: Serie, desde: int, hasta: int) -> list[tuple[str, float]]:
+    return [(p, y) for p, y, *_ in s.valores_completos if desde <= anio(p) <= hasta]
+
+
+def es_tipo_de_cambio(s: Serie) -> bool:
+    return "por dólar" in s.unidad
+
+
+def depreciacion(y0: float, y1: float) -> str:
+    """Un tipo en unidades de moneda nacional por dólar que pasa de y0 a y1, en las dos direcciones
+    y con su nombre: de 42 a 60 pesetas por dólar, la peseta pierde un 30 % de su valor y el dólar se
+    encarece un 42,9 %. El modelo daba el 42,9 % como «devaluación de la peseta»."""
+    if y1 > y0:
+        return (f"la moneda nacional se deprecia un {un_decimal(100 * (1 - y0 / y1))} % frente al dólar "
+                f"(pierde ese porcentaje de su valor; el dólar se encarece un {un_decimal(100 * (y1 / y0 - 1))} %)")
+    if y1 < y0:
+        return (f"la moneda nacional se aprecia un {un_decimal(100 * (y0 / y1 - 1))} % frente al dólar "
+                f"(el dólar se abarata un {un_decimal(100 * (1 - y1 / y0))} %)")
+    return "sin cambio frente al dólar"
+
+
+def resumen_ventana(s: Serie, desde: int, hasta: int) -> str:
+    """Inicio, final, variación, máximo y mínimo de la serie dentro de la ventana."""
+    vals = en_ventana(s, desde, hasta)
+    if len(vals) < 2:
+        return ""
+    periodos, ys = [p for p, _ in vals], [y for _, y in vals]
+    (p0, y0), (pn, yn) = vals[0], vals[-1]
+    i_max, i_min = ys.index(max(ys)), ys.index(min(ys))
+    partes = []
+    if es_tasa(s):
+        partes.append(f"{formatear(y0)} en {p0} y {formatear(yn)} en {pn} ({un_decimal(yn - y0, True)} puntos)")
+        partes.append(f"media del periodo {un_decimal(media(ys))}")
+    elif y0 > 0 and yn > 0:
+        cambio = yn / y0
+        texto = f"de {formatear(y0)} en {p0} a {formatear(yn)} en {pn}: {un_decimal(100 * (cambio - 1), True)} %"
+        if cambio >= 2:
+            texto += f" (se multiplica por {un_decimal(cambio)})"
+        elif cambio <= 0.5:
+            texto += f" (se divide por {un_decimal(1 / cambio)})"
+        partes.append(texto)
+        if len(ys) >= 3 and (caida := mayor_caida(periodos, ys)):
+            partes.append(caida.split(";")[0] + " dentro del periodo")
+    partes.append(f"máximo {formatear(ys[i_max])} ({periodos[i_max]}), mínimo {formatear(ys[i_min])} ({periodos[i_min]})")
+    if es_tipo_de_cambio(s) and y0 > 0 and yn > 0:
+        partes.append(f"de {p0} a {pn}, {depreciacion(y0, yn)}")
+        saltos = [(a, b, ya, yb) for (a, ya), (b, yb) in zip(vals, vals[1:]) if ya > 0 and yb > 0]
+        if saltos:
+            a, b, ya, yb = max(saltos, key=lambda x: abs(math.log(x[3] / x[2])))
+            if abs(yb / ya - 1) >= 0.05:
+                partes.append(f"mayor cambio anual {a}–{b} (de {formatear(ya)} a {formatear(yb)}): {depreciacion(ya, yb)}")
+    return "; ".join(partes)
+
+
+def factor(s: Serie, a: str, b: str) -> float | None:
+    """Cuánto se multiplica la magnitud entre los periodos a y b: con los niveles (b / a) o, si
+    la serie es de crecimiento anual en %, acumulando las tasas de los años posteriores a a."""
+    valores = {p: y for p, y, *_ in s.valores_completos}
+    if es_tasa(s):
+        anios = [p for p in valores if anio(a) < anio(p) <= anio(b)]
+        if len(anios) != anio(b) - anio(a):
+            return None
+        return math.prod(1 + valores[p] / 100 for p in anios)
+    if a in valores and b in valores and valores[a] > 0 and valores[b] > 0:
+        return valores[b] / valores[a]
+    return None
+
+
+def por_habitante(pib: Serie, poblacion: Serie, desde: int, hasta: int) -> str:
+    """Crecimiento implícito por habitante: un PIB que crece un 1,7 % anual con una población que
+    crece un 2 % es una renta por habitante que cae (América Latina en los 80)."""
+    anios_pob = {anio(p) for p, *_ in poblacion.valores_completos}
+    anios_pib = {anio(p) for p, *_ in pib.valores_completos}
+    comunes = sorted(a for a in anios_pob & anios_pib if desde <= a <= hasta)
+    if len(comunes) < 2:
+        return ""
+    a, b = str(comunes[0]), str(comunes[-1])
+    f_pib, f_pob = factor(pib, a, b), factor(poblacion, a, b)
+    if not f_pib or not f_pob:
+        return ""
+    n = int(b) - int(a)
+    anual = lambda f: 100 * (f ** (1 / n) - 1)
+    f_pc = f_pib / f_pob
+    sentido = "crece" if f_pc > 1 else "cae"
+    return (f"{pib.ambito} {a}–{b}: PIB {un_decimal(anual(f_pib), True)} % anual y población "
+            f"{un_decimal(anual(f_pob), True)} % anual → el PIB por habitante {sentido} "
+            f"{un_decimal(anual(f_pc), True)} % anual ({un_decimal(100 * (f_pc - 1), True)} % acumulado)")

@@ -13,7 +13,16 @@ const COLORES = ["#1d4e89", "#c2571a", "#0f6b5c", "#8e3b8a", "#b8912f", "#4a6b2f
 
 const $ = (selector, raiz = document) => raiz.querySelector(selector);
 const numero = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
-const compacto = new Intl.NumberFormat("es-ES", { notation: "compact", maximumFractionDigits: 1 });
+const corto = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1 });
+// Abreviaturas en español: «mil M» (10^9) y «bill.» (10^12); Intl escribe «B» y se lee como billón inglés.
+function compacto(v) {
+  const a = Math.abs(v);
+  if (a >= 1e12) return `${corto.format(v / 1e12)} bill.`;
+  if (a >= 1e9) return `${corto.format(v / 1e9)} mil M`;
+  if (a >= 1e6) return `${corto.format(v / 1e6)} M`;
+  if (a >= 1e3) return `${corto.format(v / 1e3)} mil`;
+  return corto.format(v);
+}
 
 function escapar(texto) {
   return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -136,6 +145,15 @@ function marcasLog(t0, t1) {
   return todas.length > 8 ? todas.filter((v) => Number.isInteger(Math.log10(v))) : todas;
 }
 
+function marcasSymlog(t0, t1) {
+  // Escala simétrica: 0, ±1, ±10, ±100… (t = signo · log10(1 + |v|)).
+  const todas = [0];
+  for (let k = 0; k <= Math.ceil(Math.max(Math.abs(t0), Math.abs(t1))); k++) todas.push(10 ** k, -(10 ** k));
+  const dentro = todas.filter((v) => { const tv = Math.sign(v) * Math.log10(1 + Math.abs(v)); return tv >= t0 && tv <= t1; });
+  // Con un rango amplio, ±1 queda pegado al 0 y las etiquetas se pisan.
+  return dentro.filter((v) => t1 - t0 < 3 || Math.abs(v) !== 1).sort((a, b) => a - b);
+}
+
 function dibujarGrafico(grafico) {
   const W = 640, H = 250, I = 62, D = 14, A = 12, B = 30;
   const series = grafico.series.map((s) => ({
@@ -148,21 +166,27 @@ function dibujarGrafico(grafico) {
   // Escala logarítmica si una serie es decenas de veces la otra (EE. UU. frente a China):
   // en lineal la menor queda aplastada contra el eje y no se ve ni su evolución ni la distancia.
   const log = ys.every((v) => v > 0) && Math.max(...ys) / Math.min(...ys) >= 20;
-  const t = log ? Math.log10 : (v) => v;
+  // Con negativos no cabe el logaritmo: si hay valores extremos (hiperinflación de miles de %
+  // junto a años de deflación) se usa la escala simétrica, que conserva el signo y el cero.
+  const absolutos = ys.map(Math.abs).sort((a, b) => a - b);
+  const mediana = absolutos[Math.floor(absolutos.length / 2)] || 1;
+  const symlog = !log && ys.some((v) => v < 0) && absolutos[absolutos.length - 1] >= 100 &&
+    absolutos[absolutos.length - 1] / Math.max(mediana, 1) >= 20;
+  const t = log ? Math.log10 : symlog ? (v) => Math.sign(v) * Math.log10(1 + Math.abs(v)) : (v) => v;
   let [y0, y1] = [t(Math.min(...ys)), t(Math.max(...ys))];
   // Incluir el cero si no aplasta la serie, y siempre en los % del PIB: con el eje empezando en
   // 130, dos puntos de diferencia entre fuentes de deuda parecen enormes.
   const desdeCero = y0 > 0 && (y0 < 0.35 * y1 || String(grafico.unidad).includes("% del PIB"));
-  if (!log && desdeCero) y0 = 0;
+  if (!log && !symlog && desdeCero) y0 = 0;
   const margen = (y1 - y0) * 0.06 || 1;
-  y0 -= y0 === 0 && !log ? 0 : margen; y1 += margen;
+  y0 -= y0 === 0 && !log && !symlog ? 0 : margen; y1 += margen;
   if (x0 === x1) { x0 -= 1; x1 += 1; }
   const X = (x) => I + (x - x0) / (x1 - x0) * (W - I - D);
   const Y = (y) => A + (1 - (t(y) - y0) / (y1 - y0)) * (H - A - B);
-  const formato = (v) => Math.abs(v) >= 1e5 ? compacto.format(v) : numero.format(v);
+  const formato = (v) => Math.abs(v) >= 1e5 ? compacto(v) : numero.format(v);
 
   let svg = "";
-  for (const v of (log ? marcasLog(y0, y1) : marcas(y0, y1))) {
+  for (const v of (log ? marcasLog(y0, y1) : symlog ? marcasSymlog(y0, y1) : marcas(y0, y1))) {
     svg += `<line class="rejilla" x1="${I}" x2="${W - D}" y1="${Y(v)}" y2="${Y(v)}"/>` +
            `<text x="${I - 6}" y="${Y(v) + 4}" text-anchor="end">${formato(v)}</text>`;
   }
@@ -183,7 +207,7 @@ function dibujarGrafico(grafico) {
   });
 
   const caja = elemento("div", { class: "grafico" });
-  caja.append(elemento("h4", {}, `${escapar(grafico.unidad)}${log ? " · escala logarítmica" : ""} · datos de la base (pasa el ratón por los puntos)`));
+  caja.append(elemento("h4", {}, `${escapar(grafico.unidad)}${log ? " · escala logarítmica" : symlog ? " · escala logarítmica simétrica (conserva el signo)" : ""} · datos de la base (pasa el ratón por los puntos)`));
   caja.append(elemento("div", {}, `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapar(grafico.unidad)}">${svg}</svg>`));
   const leyenda = elemento("div", { class: "leyenda" });
   series.forEach((s, i) => {

@@ -123,8 +123,12 @@ def resumir_evento(tipo: str, contenido):
 def graficos(r: Resultado) -> list[dict]:
     """Series citadas con sus valores, agrupadas por unidad (un gráfico por unidad)."""
     por_unidad: dict[str, list] = {}
+    ventana = (r.plan or {}).get("ventana")
     for e in r.fuentes_citadas():
         valores = e.fuente.get("valores") or []
+        if ventana:  # mismo periodo en todas las series del gráfico (el que se pregunta)
+            recorte = [(p, v) for p, v in valores if ventana["desde"] <= int(str(p)[:4]) <= ventana["hasta"]]
+            valores = recorte if len(recorte) >= 2 else valores
         if e.tipo == "datos" and len(valores) >= 2:
             por_unidad.setdefault(e.fuente["unidad"], []).append({
                 "id": e.id, "nombre": f"{e.fuente['titulo']} ({e.fuente['institucion']})", "valores": valores})

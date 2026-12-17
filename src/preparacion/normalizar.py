@@ -68,7 +68,9 @@ CREATE TABLE indicadores (
     anio_base       INTEGER,
     frecuencia      TEXT NOT NULL CHECK (frecuencia IN ('anual', 'trimestral')),
     definicion      TEXT,
-    transformacion  TEXT
+    transformacion  TEXT,
+    medida          TEXT,     -- media anual, fin de año, diciembre sobre diciembre, tasa anualizada...
+    prioridad       INTEGER   -- 1 = serie de referencia del concepto; mayor = serie de contraste
 );
 
 CREATE TABLE ambitos (
@@ -117,7 +119,7 @@ SELECT o.observacion_id,
        a.tipo                            AS tipo_ambito,
        o.periodo, o.anio, o.trimestre,
        o.valor,
-       i.unidad, i.precios, i.anio_base, i.transformacion,
+       i.unidad, i.precios, i.anio_base, i.transformacion, i.medida, i.prioridad,
        o.nota,
        f.fuente_id, f.institucion, f.conjunto, f.url, f.fecha_descarga,
        f.fichero, o.ubicacion
@@ -363,7 +365,10 @@ def leer_fred(ruta: Path, indicadores: list[dict], ambitos: Ambitos) -> list[tup
     """CSV de FRED: observation_date + una columna por serie. Sin origen.pais, la serie es un
     precio de referencia internacional, que no pertenece a ningún territorio."""
     datos = pd.read_csv(ruta, dtype=str, keep_default_na=False)
-    if not datos["observation_date"].str.endswith("-01-01").all():
+    trimestral = any(ind["frecuencia"] == "trimestral" for ind in indicadores)
+    if trimestral and not datos["observation_date"].str[5:].isin(["01-01", "04-01", "07-01", "10-01"]).all():
+        raise ValueError(f"{ruta.name}: se esperaban observaciones trimestrales (AAAA-01-01, -04-01, -07-01, -10-01)")
+    if not trimestral and not datos["observation_date"].str.endswith("-01-01").all():
         raise ValueError(f"{ruta.name}: se esperaban observaciones anuales (fechas AAAA-01-01)")
     mercado = ambitos.agregado("MERCADO:INTERNACIONAL", "International market (benchmark price)", "FRED",
                               "Precio de referencia internacional; no corresponde a un territorio.")
@@ -375,7 +380,9 @@ def leer_fred(ruta: Path, indicadores: list[dict], ambitos: Ambitos) -> list[tup
             if fila[columna] in ("", "."):  # FRED marca los valores ausentes con "."
                 continue
             anio = int(fila["observation_date"][:4])
-            observaciones.append((indicador["id"], ambito, str(anio), anio, None, float(fila[columna]), None,
+            trimestre = (int(fila["observation_date"][5:7]) - 1) // 3 + 1 if trimestral else None
+            periodo = f"{anio}-Q{trimestre}" if trimestre else str(anio)
+            observaciones.append((indicador["id"], ambito, periodo, anio, trimestre, float(fila[columna]), None,
                                   f"{ruta.name}, línea {i + 2}"))
     return observaciones
 
@@ -482,9 +489,10 @@ def main() -> int:
             [(f, m["institucion"], m["conjunto"], m["descripcion"], m["url"], m["fichero"],
               m["fecha_descarga"], m["sha256"], m["licencia"]) for f in fuentes_usadas for m in [manifiesto[f]]])
         con.executemany(
-            "INSERT INTO indicadores VALUES (?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO indicadores VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
             [(i["id"], i["fuente"], i["concepto"], i["nombre"], i["unidad"], i.get("precios"),
-              i.get("anio_base"), i["frecuencia"], i.get("definicion"), i.get("transformacion")) for i in cargados])
+              i.get("anio_base"), i["frecuencia"], i.get("definicion"), i.get("transformacion"),
+              i.get("medida"), i.get("prioridad", 9)) for i in cargados])
         con.executemany(
             "INSERT INTO ambitos VALUES (:ambito_id, :nombre, :nombre_es, :tipo, :definido_por, :nota)",
             list(ambitos.filas.values()))

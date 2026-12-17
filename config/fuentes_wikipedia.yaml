@@ -1174,6 +1174,24 @@ fuentes:
   fichero: es_asociacion_europea_de_libre_comercio.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_austeridad_economica
+  tipo: documento
+  titulo: Austeridad económica
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h2, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: conjunto de políticas que tienen como objetivo reducir los déficits presupuestarios del gobierno (revisión 174771567, 2026-08-09)'
+  url: https://es.wikipedia.org/w/index.php?title=Austeridad_econ%C3%B3mica&oldid=174771567
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=174771567
+  pageid: 5579263
+  revision: 174771567
+  fecha_revision: '2026-08-09'
+  carpeta: wikipedia
+  fichero: es_austeridad_economica.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_banco_internacional_de_reconstruccion_y_fomento
   tipo: documento
   titulo: Banco Internacional de Reconstrucción y Fomento
@@ -2018,6 +2036,24 @@ fuentes:
   fecha_revision: '2026-04-17'
   carpeta: wikipedia
   fichero: es_milagro_economico_aleman.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_milagro_economico_coreano
+  tipo: documento
+  titulo: Milagro económico coreano
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h2, h3]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: fenómeno económico (revisión 175436856, 2026-09-19)'
+  url: https://es.wikipedia.org/w/index.php?title=Milagro_econ%C3%B3mico_coreano&oldid=175436856
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175436856
+  pageid: 4946950
+  revision: 175436856
+  fecha_revision: '2026-09-19'
+  carpeta: wikipedia
+  fichero: es_milagro_economico_coreano.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_milagro_economico_espanol
@@ -3966,6 +4002,42 @@ fuentes:
   fichero: es_economia_de_grecia.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_economia_de_irlanda
+  tipo: documento
+  titulo: Economía de Irlanda
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: conjunto de actividades productivas desarrolladas en Irlanda (revisión 175910817, 2026-10-20)'
+  url: https://es.wikipedia.org/w/index.php?title=Econom%C3%ADa_de_Irlanda&oldid=175910817
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175910817
+  pageid: 70627
+  revision: 175910817
+  fecha_revision: '2026-10-20'
+  carpeta: wikipedia
+  fichero: es_economia_de_irlanda.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_economia_de_islandia
+  tipo: documento
+  titulo: Economía de Islandia
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h4, h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: conjunto de actividades productivas desarrolladas en Islandia (revisión 174025170, 2026-06-20)'
+  url: https://es.wikipedia.org/w/index.php?title=Econom%C3%ADa_de_Islandia&oldid=174025170
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=174025170
+  pageid: 26700
+  revision: 174025170
+  fecha_revision: '2026-06-20'
+  carpeta: wikipedia
+  fichero: es_economia_de_islandia.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_economia_de_portugal
   tipo: documento
   titulo: Economía de Portugal
@@ -4577,6 +4649,24 @@ fuentes:
   fecha_revision: '2024-02-06'
   carpeta: wikipedia
   fichero: es_organo_de_solucion_de_diferencias.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_allied_irish_banks
+  tipo: documento
+  titulo: Allied Irish Banks
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: 'Artículo de Wikipedia: banco comercial en Irlanda (revisión 174380335, 2026-07-15)'
+  url: https://es.wikipedia.org/w/index.php?title=Allied_Irish_Banks&oldid=174380335
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=174380335
+  pageid: 830869
+  revision: 174380335
+  fecha_revision: '2026-07-15'
+  carpeta: wikipedia
+  fichero: es_allied_irish_banks.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_american_international_group
@@ -5370,6 +5460,24 @@ fuentes:
   fecha_revision: '2026-09-18'
   carpeta: wikipedia
   fichero: es_juicio_de_los_fondos_buitre_contra_argentina.json
+  formato: json
+  licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
+- id: wp_es_landsbanki
+  tipo: documento
+  titulo: Landsbanki
+  autor: Colaboradores de Wikipedia
+  idioma: es
+  hitos: [h5]
+  institucion: Wikipedia
+  conjunto: Wikipedia en español
+  descripcion: Artículo de Wikipedia (revisión 175251276, 2026-09-08)
+  url: https://es.wikipedia.org/w/index.php?title=Landsbanki&oldid=175251276
+  url_descarga: https://es.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text|sections|categories|displaytitle&disableeditsection=1&disabletoc=1&disablelimitreport=1&oldid=175251276
+  pageid: 2067305
+  revision: 175251276
+  fecha_revision: '2026-09-08'
+  carpeta: wikipedia
+  fichero: es_landsbanki.json
   formato: json
   licencia: CC BY-SA 4.0 (autoría en el historial del artículo; citar el enlace de la revisión)
 - id: wp_es_lehman_brothers

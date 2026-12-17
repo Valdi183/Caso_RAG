@@ -53,3 +53,18 @@ def test_pregunta_completa_con_fases_grafico_y_registro(cliente):
 
 def test_pregunta_demasiado_corta(cliente):
     assert cliente.get("/api/preguntar", params={"q": "x"}).status_code == 422
+
+
+def test_graficos_recortados_a_la_ventana_de_la_pregunta():
+    from src.orquestador.orquestador import Evidencia, Resultado
+    def serie(id_, desde, hasta):
+        return Evidencia(id_, "datos", "", {"titulo": id_, "institucion": "X", "unidad": "%",
+                                            "valores": [[str(a), float(a)] for a in range(desde, hasta + 1)]})
+    evid = [serie("D1", 1950, 2020), serie("D2", 1970, 2020), serie("D3", 1990, 2020)]
+    r = Resultado("p", "r", False, {"ventana": {"desde": 1973, "hasta": 1979}}, evid, ["D1", "D2", "D3"])
+    series = servidor.graficos(r)[0]["series"]
+    assert [s["valores"][0][0] for s in series[:2]] == ["1973", "1973"]
+    assert all(s["valores"][-1][0] == "1979" for s in series[:2])
+    assert series[2]["valores"][0][0] == "1990"  # sin datos en la ventana: se deja entera
+    r.plan = {}
+    assert servidor.graficos(r)[0]["series"][0]["valores"][0][0] == "1950"

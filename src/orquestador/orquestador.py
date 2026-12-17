@@ -31,7 +31,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Callable
 
-from src.orquestador import datos, prompts
+from src.orquestador import datos, prompts, verificar
 from src.orquestador.llm import LLM, Respuesta, crear_llm
 
 K_SUBPREGUNTA = 6        # fragmentos recuperados por subpregunta
@@ -117,8 +117,12 @@ def normalizar_plan(plan: dict, pregunta: str) -> tuple[dict, list[str]]:
     # respuesta describe los números pero no puede explicar sus picos y giros.
     if tipo not in ("fuera_de_ambito", "ambigua") and not subpreguntas:
         subpreguntas = [pregunta]
+    ventana = plan.get("ventana") if isinstance(plan.get("ventana"), dict) else {}
+    desde, hasta = entero(ventana.get("desde")), entero(ventana.get("hasta"))
+    ventana = {"desde": desde, "hasta": hasta} if desde and hasta and desde <= hasta else None
     return {"tipo": tipo, "subpreguntas": subpreguntas, "series": series,
-            "analisis": plan.get("analisis") is True}, avisos
+            "analisis": plan.get("analisis") is True, "ventana": ventana,
+            "trimestral": plan.get("trimestral") is True}, avisos
 
 
 def entero(valor) -> int | None:
@@ -174,11 +178,11 @@ LARGO_PLAZO = {"PIB real": "PIB real por habitante", "Crecimiento del PIB real":
                "PIB nominal": "PIB real por habitante", "PIB por habitante nominal": "PIB real por habitante"}
 
 
-def recuperar_series(consultas: list[dict]) -> tuple[list[datos.Serie], list[str]]:
+def recuperar_series(consultas: list[dict], trimestral: bool = False) -> tuple[list[datos.Serie], list[str]]:
     series, avisos = [], []
     pedidos = {datos.resolver_concepto(c["concepto"]) for c in consultas}
     for c in consultas:
-        s, a = datos.consultar(c["concepto"], c["ambitos"], c["desde"], c["hasta"])
+        s, a = datos.consultar(c["concepto"], c["ambitos"], c["desde"], c["hasta"], trimestral)
         series += s
         avisos += a
         # Si ninguna serie del concepto llega al inicio del periodo pedido (p. ej. el PIB real
@@ -194,9 +198,41 @@ def recuperar_series(consultas: list[dict]) -> tuple[list[datos.Serie], list[str
                 series += extra
                 avisos.append(f"Las series de «{concepto}» empiezan después de {c['desde']}: se añade "
                               f"«{alternativo}», que cubre el periodo anterior")
+    series, omitidas = referencias(series)
+    avisos += omitidas
     if len(series) > MAX_SERIES:
         avisos.append(f"Se han encontrado {len(series)} series; se usan las {MAX_SERIES} primeras")
     return series[:MAX_SERIES], avisos
+
+
+def referencias(series: list[datos.Serie]) -> tuple[list[datos.Serie], list[str]]:
+    """Una serie de referencia por concepto, país y frecuencia (la de menor «prioridad» en
+    indicadores.yaml que tenga datos); las demás quedan como contraste. Así la misma variable da
+    la misma cifra en preguntas distintas (el paro irlandés de 2007 salía 4,2 % o 5,0 % según la
+    serie que eligiera el modelo). Una serie de contraste en % que coincide con la de referencia
+    (diferencias de 0,3 puntos como mucho) no aporta nada y se omite."""
+    grupos: dict[tuple, list[datos.Serie]] = {}
+    for s in series:
+        grupos.setdefault((s.concepto, s.ambito_id, s.frecuencia), []).append(s)
+    principales, contraste, avisos = [], [], []
+    for grupo in grupos.values():
+        grupo.sort(key=lambda s: s.prioridad)
+        ref = grupo[0]
+        ref.papel = "referencia" if len(grupo) > 1 else ""
+        principales.append(ref)
+        for s in grupo[1:]:
+            if datos.es_tasa(s) and datos.es_tasa(ref) and casi_iguales(s, ref):
+                avisos.append(f"Se omite {s.indicador} de {s.ambito}: coincide con la serie de referencia ({ref.institucion})")
+                continue
+            s.papel = f"contraste (la serie de referencia de {s.ambito} es la de {ref.institucion})"
+            contraste.append(s)
+    return principales + contraste, avisos
+
+
+def casi_iguales(a: datos.Serie, b: datos.Serie, tolerancia: float = 0.3) -> bool:
+    vb = {p: v for p, v, *_ in b.valores_completos}
+    difs = [abs(v - vb[p]) for p, v, *_ in a.valores_completos if p in vb]
+    return len(difs) >= 3 and max(difs) <= tolerancia
 
 
 def correlaciones(series: list[datos.Serie], maximo: int = 6) -> list[str]:
@@ -253,11 +289,50 @@ def comparaciones(series: list[datos.Serie], maximo: int = 8) -> list[str]:
     return lineas[:maximo]
 
 
-def evidencias(series: list[datos.Serie], textos: list[dict]) -> list[Evidencia]:
+def calculos_en_ventana(series: list[datos.Serie], ventana: dict | None, maximo: int = 14) -> tuple[str, list[str]]:
+    """Las mismas medidas para todas las series en un mismo periodo: el que pregunta el usuario
+    (plan["ventana"]) o, si no lo hay, el periodo común de las series de un mismo indicador en
+    varios países. Incluye el crecimiento por habitante si hay PIB y población del mismo país."""
+    ids = {id(s): f"D{n}" for n, s in enumerate(series, 1)}
+    usar = [s for s in series if not s.unidad.startswith("indicador")]
+    if ventana:
+        desde, hasta = ventana["desde"], ventana["hasta"]
+        titulo = f"{desde}–{hasta} (el periodo que trata la pregunta)"
+        grupos = {"todas": usar}
+    else:
+        grupos: dict[str, list[datos.Serie]] = {}
+        for s in usar:
+            grupos.setdefault(s.indicador_id, []).append(s)
+        grupos = {k: g for k, g in grupos.items() if len({s.ambito_id for s in g}) >= 2}
+        titulo = "común a los países comparados"
+    lineas = []
+    for grupo in grupos.values():
+        if not ventana:  # el periodo en que todas las series del indicador tienen datos
+            desde = max(datos.anio(s.valores_completos[0][0]) for s in grupo)
+            hasta = min(datos.anio(s.valores_completos[-1][0]) for s in grupo)
+            if hasta - desde < 2:
+                continue
+        for s in grupo:
+            if texto := datos.resumen_ventana(s, desde, hasta):
+                lineas.append(f"- {s.indicador} — {s.ambito} [{ids[id(s)]}], {desde}–{hasta}: {texto}")
+    if ventana:  # crecimiento por habitante: PIB (nivel o tasa) y población del mismo país
+        for s in usar:
+            if s.concepto in ("PIB real", "Crecimiento del PIB real") and s.frecuencia == "anual":
+                pob = next((p for p in usar if p.concepto == "Población" and p.ambito_id == s.ambito_id), None)
+                if pob and (texto := datos.por_habitante(s, pob, ventana["desde"], ventana["hasta"])):
+                    lineas.append(f"- Por habitante [{ids[id(s)]}][{ids[id(pob)]}]: {texto}")
+    return titulo, lineas[:maximo]
+
+
+def evidencias(series: list[datos.Serie], textos: list[dict], ventana: dict | None = None) -> list[Evidencia]:
     resultado = []
     for n, s in enumerate(series, 1):
         cabecera = (f"[D{n}] {s.indicador} — {s.ambito} ({s.ambito_id}). Unidad: {s.unidad}. "
                     f"Fuente: {s.institucion}{', ' + s.conjunto if s.conjunto else ''}.")
+        if s.medida:
+            cabecera += f" Medida: {s.medida}."
+        if s.papel:
+            cabecera += f" Serie de {s.papel}."
         if s.transformacion:
             cabecera += f" Transformación: {s.transformacion}."
         if s.muestreo > 1:
@@ -268,10 +343,15 @@ def evidencias(series: list[datos.Serie], textos: list[dict]) -> list[Evidencia]
             "titulo": f"{s.indicador} — {s.ambito}", "institucion": s.institucion, "conjunto": s.conjunto,
             "unidad": s.unidad, "url": s.url, "fichero": s.fichero, "fecha_descarga": s.fecha_descarga,
             "periodos": f"{s.valores[0][0]}–{s.valores[-1][0]}", "ubicacion": s.valores[0][3],
-            "indicador_id": s.indicador_id, "ambito": s.ambito, "concepto": s.concepto,
+            "indicador_id": s.indicador_id, "ambito": s.ambito, "concepto": s.concepto, "medida": s.medida,
             "valores": [[p, v] for p, v, *_ in s.valores_completos],  # serie completa, para los gráficos
         }))
+    titulo_ventana, lineas_ventana = calculos_en_ventana(series, ventana)
     calculados = [
+        (lineas_ventana, f"Cálculos en el mismo periodo para todas las series, {titulo_ventana}. Para "
+         "comparar países o medir el efecto de un episodio usa estos valores, no la mayor caída de cada serie "
+         "(tiene fechas distintas en cada país):",
+         "Cálculos del asistente en un periodo común"),
         (comparaciones(series), "Comparaciones calculadas entre ámbitos (cruces: año en que una serie pasa "
          "a estar por encima o por debajo de la otra; diferencias en puntos para las tasas; para los niveles, "
          "proporción entre ambos a lo largo de todo el periodo, con su máxima cercanía y distancia):",
@@ -337,9 +417,10 @@ def responder(pregunta: str, llm: LLM | None = None, al_recibir: Callable[[str],
 
     avisar("fase", "recuperar")
     t = time.perf_counter()
-    series, avisos_datos = recuperar_series(plan["series"]) if plan["tipo"] in ("datos", "mixta") else ([], [])
+    series, avisos_datos = (recuperar_series(plan["series"], plan.get("trimestral", False))
+                            if plan["tipo"] in ("datos", "mixta") else ([], []))
     textos = recuperar_textos(plan["subpreguntas"])  # siempre, también en las de «datos»
-    pruebas = evidencias(series, textos)
+    pruebas = evidencias(series, textos, plan.get("ventana"))
     avisos += avisos_datos
     tiempos["recuperar"] = round(time.perf_counter() - t, 2)
     avisar("evidencias", pruebas)
@@ -351,7 +432,9 @@ def responder(pregunta: str, llm: LLM | None = None, al_recibir: Callable[[str],
     t = time.perf_counter()
     entrada = (f"Pregunta: {pregunta}\n\n"
                + (f"Avisos de la consulta a la base de datos:\n" + "\n".join(f"- {a}" for a in avisos_datos) + "\n\n" if avisos_datos else "")
-               + "Evidencia:\n\n" + "\n\n".join(e.texto for e in pruebas))
+               # Los documentos primero: detrás de muchas series largas, el modelo pasaba por alto
+               # textos clave (la Ley de Convertibilidad en la pregunta sobre el Tequila y Argentina).
+               + "Evidencia:\n\n" + "\n\n".join(e.texto for e in sorted(pruebas, key=lambda e: e.tipo != "texto")))
     enviado["respuesta"] = {"instrucciones": prompts.RESPONDER, "entrada": entrada}
     avisar("fase", "responder")
     r = llm.completar(prompts.RESPONDER, entrada, max_tokens=2500, al_recibir=al_recibir)
@@ -419,7 +502,20 @@ def responder(pregunta: str, llm: LLM | None = None, al_recibir: Callable[[str],
         avisos.append("Respuesta sin ninguna cita válida: se sustituye por la abstención")
         texto, abstencion = prompts.ABSTENCION, True
     if not abstencion:
-        texto = nota_medias_anuales(redondear_porcentajes(texto), citadas, pruebas)
+        # Cifras, tendencias y devaluaciones contra los bloques citados (reglas) y, si
+        # VERIFICAR_LLM=si, revisión y corrección con el LLM (ver verificar.py).
+        avisar("fase", "verificar")
+        t = time.perf_counter()
+        v = verificar.verificar(pregunta, texto, pruebas, llm)
+        tokens["entrada"] += v.tokens_entrada
+        tokens["salida"] += v.tokens_salida
+        avisos += [f"Verificación: {p}" for p in v.problemas]
+        if v.corregida:
+            avisos.append("La respuesta se ha corregido tras la verificación")
+        texto = v.texto
+        citadas = list(dict.fromkeys(c for c in CITA.findall(texto) if c in validos))
+        tiempos["verificar"] = round(time.perf_counter() - t, 2)
+        texto = nota_territorio(nota_medias_anuales(redondear_porcentajes(texto), citadas, pruebas), citadas, pruebas)
     return terminar(Resultado(pregunta, texto, abstencion, plan, pruebas, citadas, avisos, enviado=enviado),
                     tiempos, tokens, inicio, llm, None)
 
@@ -443,19 +539,50 @@ def redondear_porcentajes(texto: str) -> str:
 
 FINANCIERAS = ("Tipo de interés a largo plazo", "Tipo de interés a corto plazo",
                "Tipo de cambio frente al dólar", "Precio del petróleo")
-MEDIAS_ANUALES = re.compile(r"medias? anual", re.IGNORECASE)
+YA_ADVERTIDO = re.compile(r"medias? anual|fin de año|datos? anual|final de(l| cada) año", re.IGNORECASE)
 
 
 def nota_medias_anuales(texto: str, citadas: list[str], pruebas: list[Evidencia]) -> str:
-    """Si la respuesta cita series financieras anuales y no lo advierte, se añade la nota fija:
-    la media anual esconde los picos de una crisis (el tipo irlandés a 10 años de 2011 es del 9,6 %
-    en media anual y rozó el 14 % en julio). El modelo no la incluye de forma fiable."""
+    """Si la respuesta cita series financieras anuales y no lo advierte, se añade una nota fija
+    según su medida (indicadores.yaml): la media anual suaviza los picos de una crisis (el tipo
+    irlandés a 10 años de 2011 es del 9,6 % en media anual y rozó el 14 % en julio), y un valor de
+    fin de año no muestra lo que pasó durante el año. El modelo no la incluye de forma fiable, y
+    antes se decía «medias anuales» también de un tipo de cambio que es de fin de año."""
     por_id = {e.id: e for e in pruebas}
     financieras = [c for c in citadas if por_id[c].fuente.get("concepto") in FINANCIERAS]
-    if not financieras or MEDIAS_ANUALES.search(texto):
+    if not financieras or YA_ADVERTIDO.search(texto):
         return texto
-    return (texto + f"\n\nNota: las cifras de {''.join(f'[{c}]' for c in financieras)} son medias anuales, "
-            "que suavizan los picos: los máximos dentro de cada año fueron mayores.")
+    por_medida: dict[str, list[str]] = {}
+    for c in financieras:
+        medida = por_id[c].fuente.get("medida") or ""
+        clase = ("media" if medida.startswith("media anual") else "fin" if medida.startswith("fin de año")
+                 else "anual")
+        por_medida.setdefault(clase, []).append(f"[{c}]")
+    frases = {
+        "media": "son medias anuales, que suavizan los picos: los máximos dentro de cada año fueron mayores",
+        "fin": "son valores de fin de año, que no muestran los movimientos dentro de cada año",
+        "anual": "son datos anuales, que no muestran los picos dentro de cada año",
+    }
+    notas = [f"las cifras de {''.join(ids)} {frases[clase]}" for clase, ids in por_medida.items()]
+    return texto + "\n\nNota: " + "; ".join(notas) + "."
+
+
+TERRITORIO_DICHO = re.compile(r"frontera|territorio|unificad|occidental|RFA|RDA|URSS|repúblicas", re.IGNORECASE)
+
+
+def nota_territorio(texto: str, citadas: list[str], pruebas: list[Evidencia]) -> str:
+    """Si una serie citada lleva AVISO de territorio (Alemania dividida, URSS, Yugoslavia...) y la
+    respuesta no dice a qué territorio corresponde la cifra, se añade la nota: el PIB por habitante
+    de Alemania en 1970 de Maddison es el de las fronteras actuales, no el de la RFA."""
+    if TERRITORIO_DICHO.search(texto):
+        return texto
+    por_id = {e.id: e for e in pruebas}
+    notas = []
+    for c in citadas:
+        m = re.search(r"AVISO de territorio: ([^.\n]+)", por_id[c].texto) if por_id[c].tipo == "datos" else None
+        if m and m.group(1) not in notas:
+            notas.append(m.group(1))
+    return texto + "".join(f"\n\nNota: {n}." for n in notas) if notas else texto
 
 
 def terminar(resultado: Resultado, tiempos, tokens, inicio, llm: LLM, al_recibir) -> Resultado:

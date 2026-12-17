@@ -28,7 +28,8 @@ def simulado(plan: dict, respuesta: str, llamadas: list | None = None) -> Falso:
 
 def test_plan_no_valido_busca_la_pregunta_en_documentos():
     plan, avisos = normalizar_plan({"tipo": "otra cosa"}, "¿Qué fue el Plan Marshall?")
-    assert plan == {"tipo": "texto", "subpreguntas": ["¿Qué fue el Plan Marshall?"], "series": [], "analisis": False}
+    assert plan == {"tipo": "texto", "subpreguntas": ["¿Qué fue el Plan Marshall?"], "series": [], "analisis": False,
+                    "ventana": None, "trimestral": False}
     assert avisos
 
 
@@ -322,3 +323,71 @@ def test_porcentajes_con_dos_decimales_se_redondean():
     assert redondear_porcentajes(texto) == ("Cayó un 17,7 % en 2008 y un -30,8 % desde 1929 [D5]; la inflación, "
                                            "3.046,1 %; el tipo, 0,68 %; diferencia de 2,4 puntos.")
     assert redondear_porcentajes("Del 4,4 % al 1,75 billones [D1].") == "Del 4,4 % al 1,75 billones [D1]."
+
+
+# --- Ventana común, tipos de cambio, por habitante y series de referencia -------------
+
+def test_ventana_comun_para_comparar_paises():
+    """Gripe de 1918: todos los países en el mismo periodo, no la mayor caída de cada uno."""
+    from src.orquestador.orquestador import evidencias, normalizar_plan
+
+    plan, _ = normalizar_plan({"tipo": "datos", "ventana": {"desde": 1918, "hasta": "1920"}, "series": [
+        {"concepto": "PIB real por habitante", "ambitos": ["DEU", "FRA", "GBR", "USA"]}]}, "p")
+    assert plan["ventana"] == {"desde": 1918, "hasta": 1920}
+    series, _ = datos.consultar("PIB real por habitante", ["DEU", "FRA", "GBR", "USA"], 1910, 1925)
+    maddison = [s for s in series if s.indicador_id == "MPD_PIB_PC_REAL"]
+    bloque = next(e.texto for e in evidencias(maddison, [], plan["ventana"]) if "mismo periodo" in e.texto)
+    assert bloque.count("1918–1920: de ") == 4
+
+
+def test_ventana_comun_sin_ventana_en_el_plan():
+    from src.orquestador.orquestador import calculos_en_ventana
+
+    series, _ = datos.consultar("Desempleo", ["IRL", "ISL"], 2005, 2012)
+    wb = [s for s in series if s.indicador_id == "WB_DESEMPLEO"]
+    _, lineas = calculos_en_ventana(wb, None)
+    assert len(lineas) == 2 and all("2005–2012" in l for l in lineas)
+
+
+def test_depreciacion_en_las_dos_direcciones():
+    """De 42 a 60 pesetas por dólar: la peseta pierde un 30 %, el dólar se encarece un 42,9 %."""
+    texto = datos.depreciacion(42, 60)
+    assert "se deprecia un 30,0 %" in texto and "el dólar se encarece un 42,9 %" in texto
+    assert "se aprecia un 60,0 %" in datos.depreciacion(200, 125)
+
+
+def test_crecimiento_por_habitante():
+    """Argentina en los 80: el PIB crece menos que la población y la renta por habitante cae."""
+    pib, _ = datos.consultar("Crecimiento del PIB real", ["ARG"], 1980, 1990)
+    pob, _ = datos.consultar("Población", ["ARG"], 1980, 1990)
+    wb_pib = next(s for s in pib if s.indicador_id == "WB_PIB_REAL_CREC")
+    wb_pob = next(s for s in pob if s.indicador_id == "WB_POBLACION")
+    texto = datos.por_habitante(wb_pib, wb_pob, 1980, 1990)
+    assert "1980–1990" in texto and "el PIB por habitante cae" in texto
+
+
+def test_serie_de_referencia_por_pais_y_concepto():
+    """La misma variable da la misma cifra: Eurostat es la referencia del paro en la UE."""
+    from src.orquestador.orquestador import recuperar_series
+
+    series, _ = recuperar_series([{"concepto": "Desempleo", "ambitos": ["IRL"], "desde": 2005, "hasta": 2010}])
+    assert series[0].indicador_id == "ES_DESEMPLEO" and series[0].papel == "referencia"
+    assert all(s.papel.startswith("contraste") for s in series[1:])
+
+
+def test_nota_segun_la_medida_de_la_serie():
+    """El tipo de cambio de JST es de fin de año: no se dice que sea una media anual."""
+    plan = {"tipo": "datos", "subpreguntas": ["Plan de Estabilización 1959"],
+            "series": [{"concepto": "Tipo de cambio frente al dólar", "ambitos": ["ESP"], "desde": 1955, "hasta": 1962}]}
+    r = responder("peseta 1959", simulado(plan, "La peseta pasó a 60,75 por dólar en 1959 [D1]."))
+    assert "valores de fin de año" in r.respuesta and "medias anuales" not in r.respuesta
+
+
+def test_nota_de_territorio_si_la_respuesta_no_lo_dice():
+    from src.orquestador.orquestador import Evidencia, nota_territorio
+    pruebas = [Evidencia("D1", "datos", "PIB por habitante. AVISO de territorio: Alemania en Maddison: con las "
+                         "fronteras actuales (incluye el territorio de la RDA) en todo el periodo. Valores: ...", {})]
+    texto = nota_territorio("Fue de 17.277 dólares [D1].", ["D1"], pruebas)
+    assert texto.endswith("Nota: Alemania en Maddison: con las fronteras actuales (incluye el territorio de la RDA) "
+                          "en todo el periodo.")
+    assert nota_territorio("Con las fronteras actuales, 17.277 [D1].", ["D1"], pruebas).count("Nota") == 0

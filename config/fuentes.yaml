@@ -293,6 +293,18 @@ fuentes:
     licencia: Términos de uso de FRED; datos del Bureau of Labor Statistics (dominio público)
     redistribuible: false
 
+  # PIB trimestral de EE. UU. en tasa anualizada, como lo publica el BEA: para episodios
+  # cortos (2008 T4, 2020 T2, 2025 T1) que la media anual esconde.
+  - id: fred_pib_trimestral_usa
+    institucion: Federal Reserve Bank of St. Louis - FRED (BEA)
+    conjunto: Real Gross Domestic Product, Percent Change from Preceding Period, Seasonally Adjusted Annual Rate (A191RL1Q225SBEA)
+    descripcion: Crecimiento trimestral del PIB real de EE. UU. en tasa anualizada y desestacionalizada (%), desde 1947
+    url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=A191RL1Q225SBEA
+    carpeta: restringido/fred
+    fichero: A191RL1Q225SBEA_trimestral.csv
+    licencia: Términos de uso de FRED; datos del Bureau of Economic Analysis (dominio público)
+    redistribuible: false
+
   # Historical Public Debt Database del FMI. La API del FMI bloquea las
   # descargas automáticas (403), así que se obtiene de DBnomics, réplica
   # pública que reproduce los datos del FMI sin modificarlos.
