@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>La memoria económica · arquitectura del RAG</title>
+<!--
+  Imagen de la arquitectura (1920×1080). Fuente editable: este fichero.
+  PNG y PDF con Edge (o Chrome) sin ventana, desde la raíz del repositorio:
+    msedge --headless=new --hide-scrollbars --window-size=1920,1080 --screenshot=arquitectura_rag.png <URL file:/// de este fichero>
+    msedge --headless=new --no-pdf-header-footer --print-to-pdf=arquitectura_rag.pdf <URL file:/// de este fichero>
+  Cifras comprobadas en el repositorio el 17-12-2026; ejemplos: salidas reales del sistema
+  (gpt-5.4-mini) para «¿Por qué el paro en España llegó al 40 % en 2013?» y
+  «¿Cuál fue la tasa de paro de la provincia de Teruel en 1987?».
+-->
+<style>
+  @page { size: 1920px 1080px; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    width: 1920px; height: 1080px; position: relative; overflow: hidden;
+    background: #f7f6f2; color: #1f2328; font-family: "Segoe UI", system-ui, sans-serif;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    --flujo: #1d4e89; --si: #1a7f37; --si-claro: #e8f5ec; --no: #c62828; --no-claro: #fdecec;
+    --suave: #555d66; --linea: #d9d5cb;
+  }
+  .c { position: absolute; z-index: 2; }
+  svg.flechas { position: absolute; inset: 0; z-index: 1; }
+
+  h1 { margin: 0; font-size: 54px; line-height: 1.1; color: var(--flujo); letter-spacing: -.01em; }
+  .lema { margin: 6px 0 0; font-size: 27px; color: #2b3138; }
+  .lema b { color: var(--no); }
+
+  .zona { font-size: 25px; font-weight: 800; letter-spacing: .03em; color: #1f2328; }
+  .zona span { font-weight: 400; color: var(--suave); letter-spacing: 0; }
+
+  .bloque { background: #fff; border: 2px solid var(--linea); border-radius: 16px; padding: 14px 18px; }
+  .bloque .cab { display: flex; align-items: center; gap: 12px; font-size: 27px; font-weight: 800; }
+  .bloque .cab .emoji { font-size: 38px; }
+  .bloque .grande { font-size: 24px; font-weight: 700; margin-top: 4px; }
+  .bloque p { margin: 4px 0 0; font-size: 21px; color: var(--suave); line-height: 1.3; }
+
+  .cil-texto { text-align: center; font-size: 21px; color: var(--suave); line-height: 1.25; }
+  .cil-texto b { display: block; font-size: 25px; color: #1f2328; }
+  .candado { text-align: center; font-size: 23px; font-weight: 700; color: var(--flujo); }
+
+  .paso {
+    background: #fff; border: 3px solid var(--flujo); border-radius: 18px; text-align: center;
+    padding: 12px 10px 14px;
+  }
+  .paso .icono { font-size: 50px; line-height: 1; }
+  .paso .titulo { font-size: 30px; font-weight: 800; color: var(--flujo); margin-top: 6px; line-height: 1.12; }
+  .paso .num {
+    position: absolute; top: -20px; left: -20px; width: 44px; height: 44px; border-radius: 50%;
+    background: var(--flujo); color: #fff; font-size: 25px; font-weight: 800; display: grid; place-items: center;
+  }
+  .tag { display: inline-block; margin-top: 10px; padding: 3px 14px; border-radius: 999px; font-size: 20px; font-weight: 700; }
+  .tag.llm { background: #fff3e0; color: #8a4b00; border: 2px solid #f0b46a; }
+  .tag.local { background: #eef1f4; color: #3d4650; border: 2px solid #b7c0c9; }
+
+  .rama { border-radius: 18px; padding: 14px 20px; border: 3px solid; }
+  .rama.si { border-color: var(--si); background: var(--si-claro); }
+  .rama.no { border-color: var(--no); background: var(--no-claro); }
+  .rama .cab { font-size: 27px; font-weight: 800; }
+  .rama.si .cab { color: var(--si); }
+  .rama.no .cab { color: var(--no); }
+  .rama .q { font-size: 21px; color: var(--suave); margin-top: 6px; }
+  .rama .r { font-size: 23px; margin-top: 6px; line-height: 1.32; }
+  .rama.no .r { font-weight: 700; color: var(--no); }
+
+  .cita { display: inline-block; padding: 0 7px; border-radius: 6px; font-size: 19px; font-weight: 800; vertical-align: 2px; }
+  .cita.D { background: #d7efe7; color: #0f6b5c; }
+  .cita.T { background: #f6e4c8; color: #7a4a10; }
+
+  .ejemplo { background: #fff; border: 2px dashed #9aa6b2; border-radius: 18px; }
+  .ejemplo-cab { font-size: 23px; font-weight: 800; color: #1f2328; }
+  .ejemplo-cab span { font-weight: 400; color: var(--suave); }
+  .celda { font-size: 21px; line-height: 1.3; color: #2b3138; text-align: center; }
+  .celda b { color: var(--flujo); }
+
+  .garantias { left: 40px; right: 40px; top: 958px; display: flex; gap: 22px; }
+  .garantias > div {
+    flex: 1; display: flex; align-items: center; gap: 14px; background: #fff; border: 2px solid var(--linea);
+    border-radius: 16px; padding: 12px 18px; font-size: 22px; font-weight: 700; line-height: 1.22;
+  }
+  .garantias .emoji { font-size: 40px; }
+  .garantias small { display: block; font-weight: 400; color: var(--suave); font-size: 20px; }
+</style>
+</head>
+<body>
+
+<svg class="flechas" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4e89"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555d66"/></marker>
+    <marker id="s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+    <marker id="n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c62828"/></marker>
+  </defs>
+
+  <!-- Separador entre las dos zonas -->
+  <line x1="612" y1="140" x2="612" y2="930" stroke="#d9d5cb" stroke-width="3"/>
+
+  <!-- Preparación: de cada bloque a su base -->
+  <g stroke="#555d66" stroke-width="5" fill="none">
+    <path d="M165,530 V494" marker-end="url(#g)"/>
+    <path d="M520,830 H590 V300 H532" marker-end="url(#g)"/>
+  </g>
+
+  <!-- Cilindros -->
+  <g stroke-width="4">
+    <path d="M90,222 V372 A75,20 0 0 0 240,372 V222" fill="#dbe6f3" stroke="#1d4e89"/>
+    <ellipse cx="165" cy="222" rx="75" ry="20" fill="#b9cde6" stroke="#1d4e89"/>
+    <path d="M90,272 A75,20 0 0 0 240,272 M90,322 A75,20 0 0 0 240,322" fill="none" stroke="#1d4e89" opacity=".45"/>
+    <path d="M370,222 V372 A75,20 0 0 0 520,372 V222" fill="#dcefe9" stroke="#0f6b5c"/>
+    <ellipse cx="445" cy="222" rx="75" ry="20" fill="#b6ddd2" stroke="#0f6b5c"/>
+    <path d="M370,272 A75,20 0 0 0 520,272 M370,322 A75,20 0 0 0 520,322" fill="none" stroke="#0f6b5c" opacity=".45"/>
+  </g>
+
+  <!-- Una sola flecha: de la base local a «Recuperar y calcular», por encima de ① -->
+  <path d="M165,200 V188 H1093 V208" stroke="#1d4e89" stroke-width="6" fill="none" marker-end="url(#f)"/>
+  <path d="M445,200 V188" stroke="#1d4e89" stroke-width="6" fill="none"/>
+
+  <!-- Flujo principal -->
+  <g stroke="#1d4e89" stroke-width="7" fill="none">
+    <path d="M908,320 H950" marker-end="url(#f)"/>
+    <path d="M1222,320 H1264" marker-end="url(#f)"/>
+    <path d="M1536,320 H1578" marker-end="url(#f)"/>
+  </g>
+
+  <!-- Bifurcación al final de ④ -->
+  <path d="M1721,428 V466" stroke="#1d4e89" stroke-width="6" fill="none"/>
+  <path d="M1721,466 H1045 V500" stroke="#1a7f37" stroke-width="6" fill="none" marker-end="url(#s)"/>
+  <path d="M1657,466 V500" stroke="#c62828" stroke-width="6" fill="none" marker-end="url(#n)"/>
+  <circle cx="1721" cy="466" r="9" fill="#1d4e89"/>
+</svg>
+
+<!-- ===== Cabecera ===== -->
+<div class="c" style="left:40px; top:28px; width:1840px">
+  <h1>La memoria económica</h1>
+  <p class="lema">Historia económica de los siglos XX y XXI respondida solo con fuentes verificadas.
+    <b>Si no hay evidencia, no responde.</b></p>
+</div>
+
+<!-- ===== Corpus local ===== -->
+<div class="c zona" style="left:40px; top:138px">CORPUS LOCAL <span>· se prepara una vez</span></div>
+<div class="c" style="left:125px; top:262px; font-size:44px">📄</div>
+<div class="c" style="left:405px; top:262px; font-size:44px">📊</div>
+
+<div class="c cil-texto" style="left:40px; top:398px; width:250px">
+  <b>Textos</b>búsqueda por significado<br>(multilingual‑e5‑base)
+</div>
+<div class="c cil-texto" style="left:320px; top:398px; width:250px">
+  <b>Series</b>base SQL<br>(SQLite)
+</div>
+<div class="c candado" style="left:320px; top:490px; width:250px">🔒 sin internet</div>
+
+<div class="c bloque" style="left:40px; top:532px; width:480px; height:186px">
+  <div class="cab"><span class="emoji">📄</span> 345 documentos</div>
+  <div class="grande">7.127 fragmentos de ~250 tokens</div>
+  <p>327 artículos de Wikipedia en español<br>18 primarios: bancos centrales, leyes, discursos</p>
+</div>
+<div class="c bloque" style="left:40px; top:742px; width:480px; height:186px">
+  <div class="cab"><span class="emoji">📊</span> 40 indicadores</div>
+  <div class="grande">239.896 cifras con su fuente</div>
+  <p>Banco Mundial · Eurostat · FMI<br>FRED · Maddison · JST</p>
+</div>
+
+<!-- ===== Cada pregunta ===== -->
+<div class="c zona" style="left:650px; top:138px">CADA PREGUNTA</div>
+
+<div class="c paso" style="left:650px; top:214px; width:258px; height:214px">
+  <span class="num">1</span>
+  <div class="icono">🧭</div>
+  <div class="titulo">Interpretar</div>
+  <span class="tag llm">LLM · API</span>
+</div>
+<div class="c paso" style="left:964px; top:214px; width:258px; height:214px">
+  <span class="num">2</span>
+  <div class="icono">🔎🧮</div>
+  <div class="titulo">Recuperar<br>y calcular</div>
+  <span class="tag local" style="margin-top:6px">local</span>
+</div>
+<div class="c paso" style="left:1278px; top:214px; width:258px; height:214px">
+  <span class="num">3</span>
+  <div class="icono">✍️</div>
+  <div class="titulo">Redactar</div>
+  <span class="tag llm">LLM · API</span>
+</div>
+<div class="c paso" style="left:1592px; top:214px; width:258px; height:214px">
+  <span class="num">4</span>
+  <div class="icono">🛡️</div>
+  <div class="titulo">Verificar</div>
+  <span class="tag local">local</span> <span class="tag llm">+ LLM</span>
+</div>
+
+<!-- Bifurcación -->
+<div class="c rama si" style="left:650px; top:504px; width:790px; height:176px">
+  <div class="cab">✓ Hay evidencia: respuesta con citas</div>
+  <div class="r">«España no llegó al 40 % de paro: la tasa […] alcanzó su máximo en el 26,1 % en 2013
+    <span class="cita D">D1</span>. La subida vino sobre todo del pinchazo de la burbuja inmobiliaria […]
+    <span class="cita T">T1</span>»</div>
+</div>
+<div class="c rama no" style="left:1464px; top:504px; width:386px; height:176px">
+  <div class="cab">✗ No hay evidencia</div>
+  <div class="q">«¿Tasa de paro de Teruel en 1987?»</div>
+  <div class="r">«No dispongo de evidencia suficiente para responder»</div>
+</div>
+
+<!-- Ejemplo paso a paso (salida real) -->
+<div class="c ejemplo" style="left:650px; top:704px; width:1200px; height:224px"></div>
+<div class="c ejemplo-cab" style="left:676px; top:716px">
+  Ejemplo real: «¿Por qué el paro en España llegó al 40 % en 2013?» <span>· la premisa es falsa</span>
+</div>
+<div class="c celda" style="left:648px; top:772px; width:262px">
+  <b>①</b> España · paro,<br>PIB, deuda… 2000–2015<br>+ causas de la crisis
+</div>
+<div class="c celda" style="left:948px; top:772px; width:290px">
+  <b>②</b> Serie Eurostat <span class="cita D">D1</span><br>máximo: 26,1 % (2013)<br>
+  + texto <span class="cita T">T1</span>:<br>crisis inmobiliaria
+</div>
+<div class="c celda" style="left:1276px; top:772px; width:262px">
+  <b>③</b> Corrige la premisa:<br>«no llegó al 40 %:<br>26,1 % <span class="cita D">D1</span>»
+</div>
+<div class="c celda" style="left:1590px; top:772px; width:262px">
+  <b>④</b> ✓ 26,1 % está en D1<br>✓ las citas existen<br>✓ revisión del LLM: OK
+</div>
+
+<!-- ===== Garantías ===== -->
+<div class="c garantias">
+  <div><span class="emoji">🔒</span><span>Búsqueda y datos 100 % locales<small>el LLM solo redacta con la evidencia recuperada</small></span></div>
+  <div><span class="emoji">📎</span><span>Cada dato con su fuente<small>documento y página, o serie e institución</small></span></div>
+  <div><span class="emoji">🧮</span><span>Cifras calculadas en código<small>y comprobadas antes de responder</small></span></div>
+</div>
+
+</body>
+</html>

@@ -2,6 +2,43 @@
 
 Asistente RAG sobre historia económica de los siglos XX y XXI (caso práctico *La memoria económica*).
 
+Responde en español a preguntas sobre historia económica desde 1900 con **solo** la evidencia de sus fuentes locales (345 documentos y 40 indicadores estadísticos), cita cada afirmación y, si la evidencia no basta, responde «No dispongo de evidencia suficiente para responder».
+
+| Documentación técnica | Dónde |
+|---|---|
+| Diagrama de arquitectura | [Arquitectura](#arquitectura) · [docs/presentacion/arquitectura_rag.png](docs/presentacion/arquitectura_rag.png) |
+| Justificación de las decisiones | [Decisiones de diseño](#decisiones-de-diseño) |
+| Inventario de fuentes | [docs/inventario_fuentes.md](docs/inventario_fuentes.md) (URL, fecha de descarga, licencia) |
+| Ingesta | [Adquisición](#adquisición-de-datos), [Normalización](#normalización-de-series) e [Indexación](#indexación-del-corpus-documental) |
+| Recuperación y generación | [Orquestador](#orquestador-preguntas-y-respuestas) |
+| Configuración del LLM | [Instalación](#instalación) (`.env`) y [src/orquestador/llm.py](src/orquestador/llm.py) |
+| Pruebas y evaluación | [Pruebas](#pruebas), [Evaluación](#evaluación-del-asistente) |
+| Limitaciones | [Limitaciones](#limitaciones) |
+
+## Arquitectura
+
+![Arquitectura del RAG](docs/presentacion/arquitectura_rag.png)
+
+- **Preparación (una vez, sin conexión durante el uso):** las fuentes se descargan con su URL, fecha, hash y licencia. Las series (CSV, Excel y ZIP de Banco Mundial, Eurostat, FMI, FRED, Maddison y JST) se normalizan en **SQLite**; los textos (PDF, TXT y artículos de Wikipedia) se extraen, se dividen en fragmentos de ~250 tokens y se indexan en **Chroma** con `multilingual-e5-base`, calculado en local.
+- **Cada pregunta:** ① el LLM la interpreta y devuelve un plan en JSON; ② el código recupera fragmentos (Chroma) y series (SQLite) y calcula variaciones, comparaciones y periodos comunes; ③ el LLM redacta solo con esa evidencia numerada, citando `[D#]` (series) y `[T#]` (textos); ④ el código comprueba las cifras y las citas y el LLM revisa la respuesta. Si no hay evidencia, se abstiene.
+- **Un único LLM** (`gpt-5.4-mini` por API de OpenAI) que solo interpreta, redacta y revisa: sin herramientas, sin búsqueda web y con `store=False`. La imagen se edita en [docs/presentacion/arquitectura_rag.html](docs/presentacion/arquitectura_rag.html).
+
+## Decisiones de diseño
+
+| Decisión | Por qué |
+|---|---|
+| **Dos bases: SQLite para las cifras y Chroma para los textos** | Las cifras no se buscan por parecido: se consultan por indicador, país y año, y cada valor guarda la celda exacta de su fichero original. Los cálculos se hacen en código sobre esos valores (el enunciado exige consultas reproducibles); los textos sí se buscan por significado |
+| **Todas las fuentes de un mismo concepto, con una de referencia** | Banco Mundial, Eurostat, JST o FMI miden a veces lo mismo con otra definición. Se recuperan todas (no se elige una en silencio), se marca una serie de referencia por concepto y país (Eurostat en la UE, después Banco Mundial…) y se omiten las que coinciden con ella. Unidad, medida (media anual, fin de año) y año base van en cada bloque de evidencia, para no mezclar nominal y real |
+| **Embeddings locales `multilingual-e5-base`** | Gratis, sin conexión y con buen rendimiento en español; 512 tokens de contexto. Se calculan una vez y se guardan en caché |
+| **Corpus en español** | Indicación del profesor: un solo idioma en los embeddings evita conciliar textos en inglés y en español. Las preguntas en otro idioma las traduce el planificador |
+| **Fragmentos de ~250 tokens cortados en párrafos, con título y fecha** | Lo bastante cortos para ser precisos y lo bastante largos para conservar el contexto; la cabecera del documento evita fragmentos huérfanos. Se recuperan además los fragmentos vecinos de los mejores resultados |
+| **Varias búsquedas por pregunta, fusionadas por rangos (RRF)** | Una pregunta compleja («diferencias entre 1929 y 2008») necesita búsquedas distintas; el planificador las escribe en español y con los términos que usan los documentos |
+| **Cálculos hechos por código, no por el LLM** | Variaciones, medias, periodos comunes, devaluaciones, crecimiento por habitante y comparaciones entre países llegan ya calculados como evidencia citable; el modelo no hace aritmética |
+| **Verificación después de redactar** | Reglas sin coste (cada cifra en el bloque que cita, tendencias, sentido de las devaluaciones) y una revisión del mismo LLM que corrige si hace falta. Una respuesta sin citas válidas se convierte en abstención |
+| **Abstención con frase fija** | El requisito prioritario del enunciado: si nada de la evidencia responde, «No dispongo de evidencia suficiente para responder»; si solo responde una parte, la respuesta lo distingue |
+| **Un único LLM, `gpt-5.4-mini`, por API** | Buena calidad en español con latencia (6–12 s) y coste (1,5–3 céntimos por pregunta) adecuados para la demo; un modelo local de calidad similar exigiría una GPU para responder con esa latencia. El acceso está aislado en una clase: cambiar de proveedor es una clase nueva |
+| **Procedencia en cada paso** | Manifiesto con URL, fecha, tamaño, SHA-256 y licencia de cada fichero; cada fragmento con su documento y página o párrafo; cada cifra con su celda. La interfaz muestra el texto exacto que se envía al LLM y el registro de auditoría guarda cada consulta |
+
 ## Estructura del proyecto
 
 ```text
@@ -18,7 +55,7 @@ Caso_RAG/
 │   │   ├── wikipedia/    # Artículos de Wikipedia (JSON de la API, revisión fija)
 │   │   └── restringido/  # Fuentes sin permiso de redistribución (no se versiona)
 │   └── processed/    # economia.sqlite, chroma/ y textos/ (generados, no se versionan)
-├── docs/             # Documentación: arquitectura, decisiones, inventario de fuentes
+├── docs/             # Inventario de fuentes, evaluaciones y diagrama de arquitectura (presentacion/)
 ├── notebooks/        # Exploración y análisis
 ├── src/
 │   ├── adquisicion/  # Descarga de fuentes y manifiesto
@@ -226,3 +263,29 @@ python -m src.evaluacion.cobertura --modo busqueda   # ¿la encuentra el buscado
 - **Modo texto**: busca las claves en el texto extraído del corpus. Una clave solo cuenta si aparece en los 2 documentos que reúnen más claves de la pregunta (un «1944» suelto no prueba nada). Un ❌ indica con seguridad que el dato falta; un ✅ es una cota optimista.
 - **Modo búsqueda**: busca las claves en los fragmentos que devuelve el buscador; muestra además la similitud máxima, útil para fijar el umbral a partir del cual el asistente debe responder «no tengo información».
 - No evalúa la redacción del LLM: eso requiere generar las respuestas.
+
+## Pruebas
+
+```bash
+python -m pytest tests          # 128 pruebas; el LLM se sustituye por uno simulado: sin red ni coste
+```
+
+| Fichero | Qué comprueba |
+|---|---|
+| [tests/test_trazabilidad.py](tests/test_trazabilidad.py) | Cada cifra de la SQLite coincide con su celda original y los ficheros no han cambiado desde su descarga (hash) |
+| [tests/test_corpus.py](tests/test_corpus.py) | La base vectorial está al día, cada fragmento es texto literal de su página, ninguno supera los 512 tokens y una batería de preguntas recupera el documento esperado |
+| [tests/test_orquestador.py](tests/test_orquestador.py) | Plan, recuperación de series con todas sus fuentes, cálculos (periodo común, devaluaciones, por habitante), abstenciones y notas fijas |
+| [tests/test_verificar.py](tests/test_verificar.py) | El verificador detecta cifras no citadas, tendencias contrarias a la serie, devaluaciones al revés y formato no español, y acepta redondeos y operaciones simples |
+| [tests/test_demo.py](tests/test_demo.py) | Flujo de la aplicación web, gráficos, texto enviado al LLM y registro de auditoría |
+
+Además, la [evaluación del asistente](#evaluación-del-asistente) hace 66 preguntas reales al sistema completo (incluidas trampas de abstención) y la [cobertura](#cobertura-de-la-documentación) mide si el corpus contiene las respuestas.
+
+## Limitaciones
+
+- **El LLM necesita conexión y es no determinista.** La recuperación es local, pero interpretar, redactar y revisar requieren la API de OpenAI; la misma pregunta puede dar respuestas algo distintas, sobre todo en los casos límite entre responder en parte y abstenerse.
+- **La verificación no es total.** Comprueba cifras, citas, tendencias y devaluaciones, y el LLM revisa el resto; pero que cada frase interpretativa esté respaldada por el texto citado lo juzga el mismo modelo, no una regla.
+- **Corpus documental con mucho peso de Wikipedia** (327 de 345 documentos, fuente terciaria). Los documentos primarios (bancos centrales, leyes, tratados, discursos) son 18 y cubren sobre todo España y Europa. Algunos temas no tienen artículo en la Wikipedia en español (p. ej. la Gold Reserve Act o el Kurzarbeit).
+- **Datos anuales y nacionales.** Salvo el PIB trimestral de EE. UU., las series son anuales: los picos dentro del año (tipos de interés en una crisis) quedan suavizados y se avisa de ello. No hay datos regionales ni provinciales (el asistente se abstiene). Antes de 1960 la cobertura depende de Maddison y JST, con menos países.
+- **Recuperación imperfecta.** Algunos detalles concretos que están en el corpus no siempre llegan a la evidencia (son las claves que faltan en la evaluación); entonces la respuesta es menos completa, no inventada.
+- **Evaluación con juez del mismo modelo:** las notas del juez son orientativas, no una referencia independiente.
+- **Reproducción:** la primera indexación tarda de 20 minutos a 2 horas en CPU, y las fuentes no redistribuibles deben descargarse con el script (no están en el repositorio).
