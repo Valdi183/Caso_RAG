@@ -6,7 +6,7 @@ Responde en español a preguntas sobre historia económica desde 1900 con **solo
 
 | Documentación técnica | Dónde |
 |---|---|
-| Diagrama de arquitectura | [Arquitectura](#arquitectura) · [docs/presentacion/arquitectura_rag.png](docs/presentacion/arquitectura_rag.png) |
+| Diagrama de arquitectura | [Arquitectura](#arquitectura) · [docs/presentacion/arquitectura_rag.png](docs/presentacion/arquitectura_rag.png) · [abrir la presentación en HTML](https://htmlpreview.github.io/?https://github.com/Valdi183/Caso_RAG/blob/main/docs/presentacion/arquitectura_rag.html) |
 | Justificación de las decisiones | [Decisiones de diseño](#decisiones-de-diseño) |
 | Inventario de fuentes | [docs/inventario_fuentes.md](docs/inventario_fuentes.md) (URL, fecha de descarga, licencia) |
 | Ingesta | [Adquisición](#adquisición-de-datos), [Normalización](#normalización-de-series) e [Indexación](#indexación-del-corpus-documental) |
@@ -18,6 +18,8 @@ Responde en español a preguntas sobre historia económica desde 1900 con **solo
 ## Arquitectura
 
 ![Arquitectura del RAG](docs/presentacion/arquitectura_rag.png)
+
+**[▶ Abrir la presentación en HTML](https://htmlpreview.github.io/?https://github.com/Valdi183/Caso_RAG/blob/main/docs/presentacion/arquitectura_rag.html)** (en local: abrir [docs/presentacion/arquitectura_rag.html](docs/presentacion/arquitectura_rag.html) con el navegador)
 
 - **Preparación (una vez, sin conexión durante el uso):** las fuentes se descargan con su URL, fecha, hash y licencia. Las series (CSV, Excel y ZIP de Banco Mundial, Eurostat, FMI, FRED, Maddison y JST) se normalizan en **SQLite**; los textos (PDF, TXT y artículos de Wikipedia) se extraen, se dividen en fragmentos de ~250 tokens y se indexan en **Chroma** con `multilingual-e5-base`, calculado en local.
 - **Cada pregunta:** ① el LLM la interpreta y devuelve un plan en JSON; ② el código recupera fragmentos (Chroma) y series (SQLite) y calcula variaciones, comparaciones y periodos comunes; ③ el LLM redacta solo con esa evidencia numerada, citando `[D#]` (series) y `[T#]` (textos); ④ el código comprueba las cifras y las citas y el LLM revisa la respuesta. Si no hay evidencia, se abstiene.
