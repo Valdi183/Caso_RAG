@@ -238,16 +238,21 @@ Hace cada pregunta al asistente completo y mide la respuesta (no solo la recuper
 | Juez LLM (`--juez`) | El mismo modelo puntúa de 1 a 5 fidelidad, completitud y análisis. Orientativo: no es una referencia independiente |
 | Latencia y coste | Tiempo total por pregunta y coste estimado por tokens |
 
-Resultados con `gpt-5.4-mini` ([docs/evaluacion_base.md](docs/evaluacion_base.md): antes de la capa de análisis; [docs/evaluacion.md](docs/evaluacion.md): con ella):
+Resultados con `gpt-5.4-mini` ([docs/evaluacion_base.md](docs/evaluacion_base.md): antes de la capa de análisis; [docs/evaluacion.md](docs/evaluacion.md): con ella, 9 de diciembre; [docs/evaluacion_final.md](docs/evaluacion_final.md): **versión entregada**, 18 de diciembre, tras ampliar el corpus, las series, los cálculos y las reglas con las pruebas manuales):
 
-| | Base | Con análisis |
-|---|---|---|
-| Comportamiento correcto | 66/66 | 65/66 (x01: corregido después con un ejemplo en la regla de abstención; 3 de 3 pasadas correctas) |
-| Abstenciones indebidas | 0/58 | 0/58 |
-| Claves en la respuesta (media) / respuestas con todas | 0,80 / 45 % | 0,86 / 57 % |
-| Juez: fidelidad / completitud / análisis | 4,81 / 4,66 / 4,60 | 4,80 / 4,73 / 4,70 |
-| Latencia mediana | 4,1 s | 5,2 s |
-| Coste por pregunta | 0,78 céntimos | 0,99 céntimos |
+| | Base | Con análisis | Final |
+|---|---|---|---|
+| Comportamiento correcto | 66/66 | 65/66 (x01: corregido después con un ejemplo en la regla de abstención; 3 de 3 pasadas correctas) | 64/66 (u08 y u20, casos límite: repetidas dos veces, u08 responde 2 de 2 y u20 1 de 2) |
+| Abstenciones correctas (preguntas sin respuesta) | 7/7 | 6/7 | 7/7 |
+| Abstenciones indebidas | 0/58 | 0/58 | 2/58 |
+| Claves en la respuesta (media) / respuestas con todas | 0,80 / 45 % | 0,86 / 57 % | 0,84 / 56 % |
+| Frases sin cita por respuesta (media) | 0,60 | 0,71 | 0,21 |
+| Respuestas con cifras no localizadas en la evidencia | 12 % | 18 % | 9 % |
+| Juez: fidelidad / completitud / análisis | 4,81 / 4,66 / 4,60 | 4,80 / 4,73 / 4,70 | 4,75 / 4,57 / 4,10 |
+| Latencia mediana / máxima | 4,1 s / 12,6 s | 5,2 s / 12,9 s | 6,4 s / 18,3 s |
+| Coste por pregunta | 0,78 céntimos | 0,99 céntimos | 1,74 céntimos |
+
+La versión final cita mejor: hay menos frases sin cita y menos cifras sin localizar, y responde bien todas las preguntas de análisis (11/11). A cambio es más lenta y más cara, porque las reglas de redacción y revisión han crecido. También es más prudente: en las preguntas al límite tiende a abstenerse en vez de dar una respuesta parcial. El juez puntúa el análisis más bajo, pero es una nota orientativa sobre solo 10 preguntas y la da el mismo modelo.
 
 Las claves que faltan son sobre todo detalles que no llegan a recuperarse (p. ej. «Kaplan», «whatever it takes»): el margen de mejora está en la recuperación, no en el modelo. El modelo es no determinista: las preguntas al límite (respuesta parcial o abstención) pueden cambiar de una ejecución a otra, por eso las correcciones se comprueban con varias pasadas.
 
